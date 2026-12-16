@@ -84,6 +84,7 @@ function hpr_icon( $name ) {
         'mail'=>'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>',
         'phone'=>'<path d="m7 3-4 3q-1 1 0 4 3 8 12 12 3 1 4-1l2-4-6-3-2 3q-4-2-6-6l3-2z"/>',
         'pin'=>'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+        'search'=>'<circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/>',
     );
     $path = isset( $paths[$name] ) ? $paths[$name] : $paths['document'];
     return '<svg class="hpr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path . '</svg>';
@@ -132,7 +133,9 @@ add_action( 'init', function () {
     wp_register_script( 'hpr-editor', $uri . 'editor.js', array( 'wp-blocks','wp-element','wp-components','wp-block-editor','wp-i18n' ), '1.0.0', true );
     wp_add_inline_script( 'hpr-editor', 'window.HPRBlockConfig = ' . wp_json_encode( hpr_block_config() ) . ';', 'before' );
     wp_add_inline_script( 'hpr-editor', 'window.HPRThemeImages = ' . wp_json_encode( trailingslashit( get_theme_file_uri( 'assets/images' ) ) ) . ';', 'before' );
-    wp_register_script( 'hpr-view', $uri . 'view.js', array(), '1.0.0', true );
+    // Version the frontend behavior by file content so browsers refresh it when
+    // interactive blocks (search, sliders, lightboxes) change between deploys.
+    wp_register_script( 'hpr-view', $uri . 'view.js', array(), (string) filemtime( get_theme_file_path( 'assets/js/view.js' ) ), true );
     foreach ( hpr_block_config() as $name => $spec ) {
         $attributes = array();
         foreach ( $spec['fields'] as $key => $field ) {
@@ -164,8 +167,15 @@ function hpr_render_block( $a, $content, $block ) {
     } elseif ( 'info-card' === $name ) {
         $rows = array_values( array_filter( is_array( $a['rows'] ?? null ) ? $a['rows'] : array(), function ( $row ) { return is_array( $row ) && ! empty( $row['label'] ); } ) );
         $has_values = (bool) array_filter( $rows, function ( $row ) { return ! empty( $row['value'] ); } );
-        echo '<section ' . $wrap . '><h2>' . esc_html( $a['title'] ?? '' ) . '</h2>';
+        echo '<section ' . $wrap . '><div class="hpr-info-card-heading"><h2>' . esc_html( $a['title'] ?? '' ) . '</h2>';
         if ( ! empty( $a['description'] ) ) echo '<p class="hpr-info-card-intro">' . esc_html( $a['description'] ) . '</p>';
+        echo '</div>';
+        $preview_url = hpr_image_url( $a['image'] ?? array() );
+        if ( $preview_url ) {
+            wp_enqueue_script( 'hpr-view' );
+            echo '<button type="button" class="hpr-info-card-preview" data-hpr-lightbox-src="' . esc_url( $preview_url ) . '" data-hpr-lightbox-alt="' . esc_attr( $a['title'] ?? 'Certificate preview' ) . '" aria-label="Enlarge ' . esc_attr( $a['title'] ?? 'certificate image' ) . '">';
+            echo '<img src="' . esc_url( $preview_url ) . '" alt="" loading="lazy" decoding="async"><span class="hpr-info-card-preview-label">View report</span><span class="hpr-info-card-preview-icon" aria-hidden="true">' . hpr_icon( 'search' ) . '</span></button>';
+        }
         if ( $has_values ) {
             echo '<dl class="hpr-info-card-rows">';
             foreach ( $rows as $row ) echo '<div><dt>' . esc_html( $row['label'] ) . '</dt><dd>' . esc_html( $row['value'] ?? '' ) . '</dd></div>';
@@ -176,6 +186,21 @@ function hpr_render_block( $a, $content, $block ) {
             echo '</ul>';
         }
         echo '</section>';
+    } elseif ( 'section-nav' === $name ) {
+        $items = is_array( $a['items'] ?? null ) ? $a['items'] : array();
+        $nav_wrap = get_block_wrapper_attributes( array( 'class' => 'hpr-block hpr-section-nav', 'style' => $style ) );
+        echo '<nav ' . $nav_wrap . ' aria-label="' . esc_attr( $a['title'] ?: 'On this page' ) . '">';
+        echo '<h2>' . esc_html( $a['title'] ?: 'On this page' ) . '</h2><div class="hpr-section-nav-links">';
+        foreach ( $items as $item ) {
+            if ( ! is_array( $item ) || empty( $item['title'] ) || empty( $item['anchor'] ) ) continue;
+            $anchor = sanitize_title( ltrim( (string) $item['anchor'], '#' ) );
+            if ( '' === $anchor ) continue;
+            echo '<a href="#' . esc_attr( $anchor ) . '">' . esc_html( $item['title'] ) . '</a>';
+        }
+        echo '</div></nav>';
+    } elseif ( 'knowledge-search' === $name ) {
+        wp_enqueue_script( 'hpr-view' );
+        echo '<form class="hpr-knowledge-search" role="search" data-hpr-knowledge-search><label>' . esc_html( $a['label'] ?: 'Search topics' ) . '<input type="search" placeholder="' . esc_attr( $a['placeholder'] ?: 'Search topics...' ) . '" autocomplete="off" data-hpr-knowledge-query></label><button type="submit" class="hpr-button">Search</button><p class="hpr-knowledge-search-empty" data-hpr-knowledge-empty hidden>No matching topics.</p></form>';
     } elseif ( 'faq' === $name ) {
         wp_enqueue_script( 'hpr-view' );
         echo '<section ' . $wrap . ' data-hpr-faq><h2>' . esc_html( $a['title'] ) . '</h2>';
@@ -209,13 +234,30 @@ function hpr_render_block( $a, $content, $block ) {
         $descriptions = array( 'contact-us'=>'Get help with documentation, orders or your account.',
             'coa'=>'Hot Peppers – Peptide Research', 'faq'=>'Find answers about research materials, documentation and orders.',
             'fda-disclaimer'=>'Hot Peppers Research',
-            'scientific-educational-knowledge-base'=>'Access guides, documentation, and key information for our research materials.' );
+            'terms-and-conditions-2'=>'Terms of service for Hot Peppers – Peptide Research.',
+            'privacy'=>'How we collect, use and protect your information.',
+            'refunds-returns-policy'=>'Order cancellations, returns and refund information.',
+            'shipping-policy'=>'Shipping & Delivery Policy · Hot Peppers Research (HPR)',
+            'scientific-educational-knowledge-base'=>'RESEARCH · DISCOVER · ADVANCE  Access guides, documentation, and key information for our research materials.',
+            'peptide-science-fundamentals'=>'Explore amino acids, peptide bonds, molecular structures, and the foundational chemistry of peptides.',
+            'research-compounds'=>'Learn about the chemical characteristics, molecular properties, and analytical considerations of individual research compounds.',
+            'analytical-testing-quality'=>'Understand chromatography, mass spectrometry, purity evaluation, identity testing, and Certificates of Analysis.',
+            'laboratory-methods'=>'Explore lyophilization, laboratory storage, sample stability, and general laboratory handling principles.',
+            'research-integrity'=>'Learn about scientific documentation, reproducibility, experimental controls, and responsible research practices.',
+            'scientific-terminology'=>'A reference library explaining commonly used terms in peptide chemistry, analytical testing, and laboratory science.' );
         $description = $a['description'] ?: ( get_post_meta( $page_id, '_hpr_heading_description', true ) ?: ( $descriptions[$slug] ?? '' ) );
-        $heading_modifier = array( 'contact-us'=>'contact', 'fda-disclaimer'=>'fda', 'coa'=>'coa' );
+        $heading_modifier = array( 'contact-us'=>'contact', 'fda-disclaimer'=>'fda', 'coa'=>'coa',
+            'terms-and-conditions-2'=>'legal', 'privacy'=>'legal', 'refunds-returns-policy'=>'legal',
+            'shipping-policy'=>'legal', 'scientific-educational-knowledge-base'=>'knowledge',
+            'peptide-science-fundamentals'=>'knowledge', 'research-compounds'=>'knowledge',
+            'analytical-testing-quality'=>'knowledge', 'laboratory-methods'=>'knowledge',
+            'research-integrity'=>'knowledge', 'scientific-terminology'=>'knowledge' );
         $heading_class = 'hpr-block hpr-page-heading' . ( isset( $heading_modifier[$slug] ) ? ' hpr-page-heading--' . $heading_modifier[$slug] : '' );
         $heading_wrap = get_block_wrapper_attributes( array( 'class' => $heading_class, 'style' => $style ) );
         if ( 'contact-us' === $slug && 'Contact us' === trim( $title ) ) {
             $heading_markup = 'Contact <span class="hpr-heading-accent">us</span>';
+        } elseif ( 'scientific-educational-knowledge-base' === $slug && empty( $a['title'] ) && empty( get_post_meta( $page_id, '_hpr_heading_title', true ) ) ) {
+            $heading_markup = 'Knowledge<br><span class="hpr-heading-accent">Base</span>';
         } elseif ( 'fda-disclaimer' === $slug && empty( $a['title'] ) && empty( get_post_meta( $page_id, '_hpr_heading_title', true ) ) ) {
             $heading_markup = 'FDA &amp; Regulatory<br><span class="hpr-heading-accent">Disclaimer</span>';
         } elseif ( 'coa' === $slug && empty( $a['title'] ) && empty( get_post_meta( $page_id, '_hpr_heading_title', true ) ) ) {

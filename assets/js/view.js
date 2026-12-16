@@ -89,4 +89,47 @@
       });
     });
   });
+  document.querySelectorAll('[data-hpr-knowledge-search]').forEach(form => {
+    const input = form.querySelector('[data-hpr-knowledge-query]');
+    const home = form.closest('.hpr-knowledge-home');
+    const cards = home ? [...home.querySelectorAll('.hpr-knowledge-topic-grid > p')] : [];
+    const empty = form.querySelector('[data-hpr-knowledge-empty]');
+    if (!input || !cards.length) return;
+    const filter = () => {
+      const query = input.value.trim().toLocaleLowerCase();
+      let visible = 0;
+      cards.forEach(card => {
+        const match = card.textContent.toLocaleLowerCase().includes(query);
+        card.hidden = !match;
+        if (match) visible++;
+      });
+      if (empty) empty.hidden = visible > 0;
+    };
+    input.addEventListener('input', filter);
+    form.addEventListener('submit', event => { event.preventDefault(); filter(); });
+  });
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-hpr-lightbox-src]');
+    if (!trigger) return;
+    const src = trigger.getAttribute('data-hpr-lightbox-src');
+    if (!src) return;
+    event.preventDefault();
+    let dialog = document.querySelector('[data-hpr-lightbox]');
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.className = 'hpr-lightbox';
+      dialog.setAttribute('data-hpr-lightbox', '');
+      dialog.innerHTML = '<button type="button" class="hpr-lightbox-close" aria-label="Close image preview">×</button><img alt=""><p></p>';
+      dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+      dialog.querySelector('.hpr-lightbox-close').addEventListener('click', () => dialog.close());
+      document.body.append(dialog);
+    }
+    const image = dialog.querySelector('img');
+    image.src = src;
+    image.alt = trigger.getAttribute('data-hpr-lightbox-alt') || 'Document preview';
+    const caption = dialog.querySelector('p');
+    caption.textContent = image.alt;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else window.open(src, '_blank', 'noopener');
+  });
 })();

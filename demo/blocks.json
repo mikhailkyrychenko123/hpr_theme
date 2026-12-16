@@ -157,6 +157,12 @@
         "label": "Intro text",
         "control": "textarea"
       },
+      "image": {
+        "type": "object",
+        "default": { "id": 0, "url": "", "file": "" },
+        "label": "Preview image",
+        "control": "media"
+      },
       "rows": {
         "type": "array",
         "default": [],
@@ -192,6 +198,67 @@
         "default": "#c90020",
         "label": "Accent color",
         "control": "color"
+      }
+    }
+  },
+  "section-nav": {
+    "title": "HPR section navigation",
+    "fields": {
+      "title": {
+        "type": "string",
+        "default": "On this page",
+        "label": "Navigation heading"
+      },
+      "items": {
+        "type": "array",
+        "default": [],
+        "label": "Page sections",
+        "control": "list",
+        "children": {
+          "title": {
+            "type": "string",
+            "default": "Section",
+            "label": "Link text"
+          },
+          "anchor": {
+            "type": "string",
+            "default": "section",
+            "label": "Section anchor ID"
+          }
+        }
+      },
+      "background": {
+        "type": "string",
+        "default": "#eeeeee",
+        "label": "Background color",
+        "control": "color"
+      },
+      "foreground": {
+        "type": "string",
+        "default": "#111212",
+        "label": "Text color",
+        "control": "color"
+      },
+      "accentColor": {
+        "type": "string",
+        "default": "#c90020",
+        "label": "Link accent",
+        "control": "color"
+      }
+    }
+  },
+  "knowledge-search": {
+    "title": "HPR knowledge topic search",
+    "fields": {
+      "label": {
+        "type": "string",
+        "default": "Search topics",
+        "label": "Search label"
+      },
+      "placeholder": {
+        "type": "string",
+        "default": "Search the knowledge base...",
+        "label": "Placeholder"
       }
     }
   },
