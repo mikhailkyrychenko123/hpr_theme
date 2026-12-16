@@ -183,6 +183,8 @@ body{margin:0;background:var(--hpr-paper)}
 .hpr-fda-content h2{margin:0 0 9px;font-size:clamp(22px,2.4vw,34px);letter-spacing:-.045em}
 .hpr-fda-content p+p{margin-top:10px}
 .hpr-content .hpr-coa-layout{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:clamp(22px,3.5vw,48px);align-items:start}
+.hpr-content:has(.hpr-coa-layout){width:min(1200px,calc(100% - 84px));max-width:none!important;margin-inline:auto!important}
+.hpr-content:has(.hpr-coa-layout)>.wp-block-post-content,.hpr-content:has(.hpr-coa-layout) .hpr-coa-layout{width:100%!important;max-width:none!important;margin-inline:0!important}
 .hpr-coa-layout>.wp-block-column{min-width:0;flex-basis:auto!important}
 .hpr-coa-copy>.hpr-coa-section+.hpr-coa-section{margin-top:26px}
 .hpr-coa-copy h2{margin:0 0 10px;font-size:clamp(21px,2.3vw,34px);letter-spacing:-.045em}
