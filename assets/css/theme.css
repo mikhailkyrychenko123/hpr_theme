@@ -121,6 +121,29 @@ body{margin:0;background:var(--hpr-paper)}
 .hpr-contact-info .hpr-icon{color:var(--hpr-red)}
 .hpr-contact-info strong,.hpr-contact-info a{display:block}
 .hpr-contact-layout>.wp-block-column:last-child{background:#f0f0f0;border:1px solid #d5d5d5;border-radius:12px;padding:clamp(16px,2vw,28px)}
+.hpr-contact-layout>.wp-block-column:last-child h2{font-size:clamp(24px,2.4vw,36px);line-height:1.1;letter-spacing:-.045em}
+.hpr-contact-layout>.wp-block-column:last-child>p{margin:10px 0 18px;line-height:1.5}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container){margin:0}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) form.contact-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .wp-block-jetpack-contact-form-container{display:contents}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-wrap{min-width:0;margin:0!important}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-name-wrap,
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-email-wrap{grid-column:span 1}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-wrap:has(input[type="tel"]),
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-text-wrap,
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-wrap:has(textarea),
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-submit-wrap{grid-column:1/-1}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-wrap label{display:block;margin:0;color:var(--hpr-ink);font-size:15px;font-weight:700;line-height:1.4}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-wrap label .grunion-label-required{font-size:13px;font-weight:400}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-wrap :where(input:not([type=checkbox]):not([type=submit]),textarea,select){display:block;width:100%;min-width:0;box-sizing:border-box;margin:7px 0 0;padding:11px 13px;border:1px solid #bdbdbd;border-radius:7px;background:#fafafa;color:#161616;font:inherit;font-size:15px;line-height:1.4;box-shadow:none}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-wrap :where(input:not([type=checkbox]):not([type=submit]),select){min-height:48px}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-wrap textarea{min-height:188px;resize:vertical}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-wrap :where(input,textarea,select):focus{border-color:var(--hpr-red);outline:2px solid color-mix(in srgb,var(--hpr-red) 18%,transparent);outline-offset:1px}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-submit-wrap{grid-column:1/-1;margin:0!important}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .contact-submit{grid-column:1/-1;margin:0!important}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) :where(input[type="submit"],button[type="submit"]){display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:200px;min-height:46px;padding:11px 24px;border:0;border-radius:999px;background:var(--hpr-red);color:#fff;font:inherit;font-weight:750;cursor:pointer;box-shadow:none;transition:background .18s ease,transform .18s ease}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) :where(input[type="submit"],button[type="submit"]):hover{background:#a6001a;color:#fff;transform:translateY(-1px)}
+.hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .contact-form-submission{grid-column:1/-1}
 .hpr-native-contact{display:grid;gap:16px;margin-top:20px}
 .hpr-native-contact .hpr-contact-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .hpr-native-contact label{display:block;font-weight:700}
@@ -141,6 +164,9 @@ body{margin:0;background:var(--hpr-paper)}
 .hpr-policy-icon{display:grid;place-items:center;width:clamp(64px,9vw,120px);aspect-ratio:1;border-radius:50%;background:#e8e8e8;color:var(--hpr-red)}
 .hpr-policy-icon .hpr-icon{width:50%;height:50%}
 .hpr-page-heading:after{content:"";display:block;margin-top:16px;height:2px;background:var(--hpr-red)}
+.hpr-page-heading--contact{padding-bottom:0}
+.hpr-page-heading--contact:after{height:30px;margin-top:18px;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 56' preserveAspectRatio='none'%3E%3Cpath d='M-5 43 C290 -36 710 110 1205 9' fill='none' stroke='%23c90020' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");background-position:center;background-repeat:no-repeat;background-size:100% 100%}
+.hpr-page-heading--contact .hpr-heading-accent{color:var(--hpr-red)}
 .hpr-content :where(.wp-block-jetpack-contact-form input:not([type=checkbox]),.wp-block-jetpack-contact-form textarea,.wp-block-jetpack-contact-form select,.grunion-field,.wc-block-components-text-input input){border:1px solid #bdbdbd;border-radius:7px;background:#fff;color:#111;padding:10px 12px}
 .hpr-content :where(input,textarea,select):focus-visible,.hpr-footer input:focus-visible,.hpr-block button:focus-visible,.hpr-block a:focus-visible{outline:2px solid var(--hpr-red);outline-offset:2px}
 .woocommerce .hpr-content .button,.wc-block-components-button:not(.is-link){border-radius:999px}
@@ -528,4 +554,10 @@ body{margin:0;background:var(--hpr-paper)}
  .woocommerce-account .hpr-account-hero:after{height:32px}
  .woocommerce-account .woocommerce-MyAccount-content .woocommerce-Addresses{grid-template-columns:1fr}
  .woocommerce-account .woocommerce-MyAccount-content .woocommerce-Addresses .woocommerce-Address:nth-child(1),.woocommerce-account .woocommerce-MyAccount-content .woocommerce-Addresses .woocommerce-Address:nth-child(2){grid-column:1;grid-row:auto}
+}
+@media(max-width:680px){
+ .hpr-contact-layout{display:grid!important;grid-template-columns:1fr;gap:20px!important}
+ .hpr-contact-info{border-right:0;border-bottom:1px solid var(--hpr-red);padding:4px 0 18px}
+ .hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) form.contact-form{grid-template-columns:1fr}
+ .hpr-contact-layout :is(.wp-block-jetpack-contact-form,.jetpack-contact-form-container) .grunion-field-wrap{grid-column:1/-1}
 }

@@ -189,7 +189,12 @@ function hpr_render_block( $a, $content, $block ) {
             'coa'=>'Hot Peppers – Peptide Research', 'faq'=>'Find answers about research materials, documentation and orders.',
             'scientific-educational-knowledge-base'=>'Access guides, documentation, and key information for our research materials.' );
         $description = $a['description'] ?: ( get_post_meta( $page_id, '_hpr_heading_description', true ) ?: ( $descriptions[$slug] ?? '' ) );
-        echo '<section ' . $wrap . '><div class="hpr-container hpr-page-heading-inner"><div><h1>' . esc_html( $title ) . '</h1>';
+        $heading_class = 'hpr-block hpr-page-heading' . ( 'contact-us' === $slug ? ' hpr-page-heading--contact' : '' );
+        $heading_wrap = get_block_wrapper_attributes( array( 'class' => $heading_class, 'style' => $style ) );
+        $heading_markup = 'contact-us' === $slug && 'Contact us' === trim( $title )
+            ? 'Contact <span class="hpr-heading-accent">us</span>'
+            : esc_html( $title );
+        echo '<section ' . $heading_wrap . '><div class="hpr-container hpr-page-heading-inner"><div><h1>' . $heading_markup . '</h1>';
         if ( $description ) echo '<p>' . esc_html( $description ) . '</p>';
         echo '</div>';
         if ( $a['showArt'] && '1' !== get_post_meta( $page_id, '_hpr_heading_hide_art', true ) ) {
