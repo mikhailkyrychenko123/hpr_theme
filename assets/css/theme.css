@@ -388,9 +388,9 @@ body{margin:0;background:var(--hpr-paper)}
 .hpr-catalog-results .wp-block-post-title{margin:0 0 2px!important;text-align:left!important;font-size:23px!important;font-weight:800;line-height:1.2}
 .hpr-catalog-results .wp-block-post-title a{color:#111;text-decoration:none}
 .hpr-catalog-results .hpr-product-meta{margin:0 0 2px!important;color:#555;font-size:14px;line-height:1.35}
-.hpr-catalog-results .wp-block-woocommerce-product-price{justify-self:start;width:100%;margin:0 0 6px!important;text-align:left!important;font-size:15px!important}
-.hpr-catalog-results .wp-block-woocommerce-product-price .wc-block-components-product-price{display:block;width:100%;margin-inline:0!important;text-align:left!important;justify-content:flex-start!important}
-.hpr-catalog-results .wp-block-woocommerce-product-price :is(p,span,del,ins){text-align:left!important}
+.hpr-catalog-results .wp-block-woocommerce-product-price{justify-self:start;width:100%;margin:0 0 6px!important;text-align:left!important;font-size:15px!important;font-weight:800!important}
+.hpr-catalog-results .wp-block-woocommerce-product-price .wc-block-components-product-price{display:block;width:100%;margin-inline:0!important;text-align:left!important;justify-content:flex-start!important;font-weight:800!important}
+.hpr-catalog-results .wp-block-woocommerce-product-price :is(p,span,del,ins,bdi){text-align:left!important;font-weight:800!important}
 .hpr-catalog-results .wp-block-woocommerce-product-button{display:flex!important;justify-self:start;width:100%;margin:8px 0 0!important;justify-content:flex-start!important;text-align:left!important}
 .hpr-catalog-results .wp-block-woocommerce-product-button>*{justify-self:start!important;margin-left:0!important;margin-right:auto!important;text-align:left!important}
 .hpr-catalog-results .wp-block-woocommerce-product-button .wp-block-button{display:block!important;width:max-content;margin:0 auto 0 0!important;text-align:left!important}
