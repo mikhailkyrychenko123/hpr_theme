@@ -737,6 +737,16 @@ body{margin:0;background:var(--hpr-paper)}
 .wc-block-mini-cart__drawer .wc-block-mini-cart__items .wc-block-cart-item__total .wc-block-components-product-price bdi{font-weight:850!important}
 .wc-block-mini-cart__drawer .wc-block-mini-cart__items .wc-block-components-product-name{font-size:20px!important;font-weight:850!important}
 .wc-block-mini-cart__drawer .wc-block-mini-cart__items table.wc-block-cart-items td.wc-block-cart-item__total{padding:14px 14px 4px 4px!important}
+.wc-block-mini-cart__drawer .wc-block-mini-cart__items:has(.wc-block-cart-items__row)::after{display:none!important;content:none!important}
+.wc-block-mini-cart__drawer .hpr-mini-cart-extras{flex:none;padding:0 24px 12px;background:#fafafa}
+.wc-block-mini-cart__drawer .hpr-mini-cart-coupon{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 10px}
+.wc-block-mini-cart__drawer .hpr-mini-cart-coupon input{box-sizing:border-box;width:100%;height:42px;min-width:0;padding:0 12px;border:1px solid #cfcaca;border-radius:7px;background:#fff;color:#171717;font:inherit;font-size:14px}
+.wc-block-mini-cart__drawer .hpr-mini-cart-coupon button{height:42px;padding:0 17px;border:0;border-radius:999px;background:var(--hpr-red);color:#fff;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+.wc-block-mini-cart__drawer .hpr-mini-cart-coupon button:disabled{opacity:.65;cursor:wait}
+.wc-block-mini-cart__drawer .hpr-mini-cart-coupon-message{grid-column:1/-1;margin:0;color:#a90020;font-size:12px;line-height:1.35}
+.wc-block-mini-cart__drawer .hpr-mini-cart-coupon-message:empty{display:none}
+.wc-block-mini-cart__drawer .hpr-mini-cart-shipping-note{display:flex;box-sizing:border-box;align-items:center;justify-content:center;gap:18px;min-height:52px;padding:8px 12px;border-radius:9px;background:#f5e6e9;color:#171717;font-size:14px;line-height:1.35;font-weight:750;text-align:center}
+.wc-block-mini-cart__drawer .hpr-mini-cart-shipping-note svg{flex:0 0 54px;width:54px;height:34px}
 @media(max-width:560px){
  .wc-block-mini-cart__drawer .wc-block-mini-cart__items table.wc-block-cart-items tr.wc-block-cart-items__row{min-height:88px}
  .wc-block-mini-cart__drawer .wc-block-mini-cart__items table.wc-block-cart-items td.wc-block-cart-item__image{min-height:88px}
@@ -827,3 +837,4 @@ body{margin:0;background:var(--hpr-paper)}
  .hpr-single-product [data-collection="woocommerce/product-collection/related"] li.wc-block-product{flex-basis:calc((100% - 16px)/2)}
  .hpr-single-product form.cart .single_add_to_cart_button{width:100%;max-width:none}
 }
+@media(max-width:560px){.wc-block-mini-cart__drawer .hpr-mini-cart-extras{padding-right:16px;padding-left:16px}}

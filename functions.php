@@ -69,6 +69,15 @@ add_action( 'wp_enqueue_scripts', function () {
     if ( function_exists( 'is_product' ) && is_product() ) {
         wp_enqueue_script( 'hpr-single-product', get_theme_file_uri( 'assets/js/single-product.js' ), array(), (string) filemtime( get_theme_file_path( 'assets/js/single-product.js' ) ), true );
     }
+    wp_add_inline_script( 'hpr-mini-cart-title', 'window.hprMiniCartSettings = ' . wp_json_encode( array(
+        'couponEnabled' => (bool) get_theme_mod( 'hpr_mini_cart_coupon_enabled', true ),
+        'shippingEnabled' => (bool) get_theme_mod( 'hpr_mini_cart_shipping_enabled', true ),
+        'shippingMessage' => (string) get_theme_mod( 'hpr_mini_cart_shipping_message', 'Shipping calculated at checkout' ),
+        'applyCouponUrl' => rest_url( 'wc/store/v1/cart/apply-coupon' ),
+        'restNonce' => wp_create_nonce( 'wc_store_api' ),
+        'couponPlaceholder' => 'Enter coupon code',
+        'applyLabel' => 'Apply',
+    ) ) . ';', 'before' );
 } );
 function hpr_ticker_is_visible() {
     if ( is_singular( array( 'page', 'product' ) ) ) {
@@ -90,6 +99,22 @@ add_action( 'customize_register', function ( $customize ) {
         $customize->add_setting( $setting, array( 'default'=>false, 'sanitize_callback'=>'wp_validate_boolean', 'transport'=>'refresh' ) );
         $customize->add_control( $setting, array( 'section'=>'hpr_ticker_visibility', 'label'=>$label, 'type'=>'checkbox' ) );
     }
+} );
+add_action( 'customize_register', function ( $customize ) {
+    $customize->add_section( 'hpr_mini_cart', array(
+        'title' => 'Mini-cart drawer',
+        'priority' => 38,
+        'description' => 'Choose which helpful controls appear in the slide-out cart.',
+    ) );
+    foreach ( array(
+        'hpr_mini_cart_coupon_enabled' => array( 'Show coupon field', true ),
+        'hpr_mini_cart_shipping_enabled' => array( 'Show shipping note and icon', true ),
+    ) as $setting => $option ) {
+        $customize->add_setting( $setting, array( 'default' => $option[1], 'sanitize_callback' => 'wp_validate_boolean', 'transport' => 'refresh' ) );
+        $customize->add_control( $setting, array( 'section' => 'hpr_mini_cart', 'label' => $option[0], 'type' => 'checkbox' ) );
+    }
+    $customize->add_setting( 'hpr_mini_cart_shipping_message', array( 'default' => 'Shipping calculated at checkout', 'sanitize_callback' => 'sanitize_text_field', 'transport' => 'refresh' ) );
+    $customize->add_control( 'hpr_mini_cart_shipping_message', array( 'section' => 'hpr_mini_cart', 'label' => 'Shipping note text', 'type' => 'text' ) );
 } );
 add_action( 'customize_register', function ( $customize ) {
     $customize->add_section( 'hpr_product_page', array(
@@ -141,6 +166,19 @@ add_filter( 'body_class', function ( $classes ) {
     }
     return $classes;
 } );
+add_filter( 'render_block', function ( $content, $block ) {
+    if ( is_admin() || 'woocommerce/mini-cart-items-block' !== ( $block['blockName'] ?? '' ) || false === strpos( $content, 'wc-block-mini-cart__items' ) ) return $content;
+    $settings = '<div class="hpr-mini-cart-extras">';
+    if ( get_theme_mod( 'hpr_mini_cart_coupon_enabled', true ) ) {
+        $settings .= '<form class="hpr-mini-cart-coupon" novalidate><label class="screen-reader-text" for="hpr-mini-cart-coupon-code">Coupon code</label><input id="hpr-mini-cart-coupon-code" name="coupon_code" type="text" placeholder="Enter coupon code" autocomplete="off"><button type="submit">Apply</button><p class="hpr-mini-cart-coupon-message" aria-live="polite"></p></form>';
+    }
+    if ( get_theme_mod( 'hpr_mini_cart_shipping_enabled', true ) ) {
+        $message = get_theme_mod( 'hpr_mini_cart_shipping_message', 'Shipping calculated at checkout' );
+        $settings .= '<div class="hpr-mini-cart-shipping-note"><svg aria-hidden="true" viewBox="0 0 60 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 6h27l-4 19H15l3-12M45 12h8l6 9v4H43M47 15h5l4 6H45M4 10h13M1 16h13M6 22h7"/><circle cx="22" cy="27" r="4"/><circle cx="50" cy="27" r="4"/></svg><span>' . esc_html( $message ) . '</span></div>';
+    }
+    $settings .= '</div>';
+    return $content . $settings;
+}, 20, 2 );
 add_action( 'add_meta_boxes', function () {
     foreach ( array( 'page', 'product' ) as $type ) add_meta_box( 'hpr-ticker-visibility', 'Announcement ticker', 'hpr_ticker_visibility_box', $type, 'side' );
 } );
@@ -272,7 +310,7 @@ add_action( 'woocommerce_admin_process_product_object', function ( $product ) {
 function hpr_render_product_description_tab() {
     $content = (string) get_post_field( 'post_content', get_the_ID() );
     $content = preg_replace( '~<h[1-6][^>]*>\s*Description\s*</h[1-6]>~i', '', $content, 1 );
-    $content = preg_replace( '~<h[1-6][^>]*>.*?FDA Disclaimer.*?</h[1-6]>\s*<h[1-6][^>]*>.*?FOR RESEARCH USE ONLY.*?</h[1-6]>\s*<p\b[^>]*>.*?laboratory research purposes by qualified professionals.*?</p>~is', '', $content, 1 );
+    $content = preg_replace( '~<h[1-6]\b[^>]*>\s*(?:<[^>]+>\s*)*FDA Disclaimer(?:\s*</[^>]+>)*\s*</h[1-6]>\s*<h[1-6]\b[^>]*>.*?FOR RESEARCH USE ONLY.*?</h[1-6]>\s*<p\b[^>]*>.*?laboratory research purposes by qualified professionals.*?</p>~is', '', $content, 1 );
     $content = apply_filters( 'the_content', $content );
     $plain   = trim( wp_strip_all_tags( $content ) );
     $enabled = get_theme_mod( 'hpr_product_read_more_enabled', true );
