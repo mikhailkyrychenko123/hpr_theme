@@ -44,6 +44,7 @@
     if (field.control === 'color') return el('div',{key},el('p',{},field.label),
       el(ColorPalette,{colors,value,onChange:v=>change(v || field.default),clearable:false}));
     if (field.control === 'icon') return el(SelectControl,{...props,value,options:icons});
+    if (field.control === 'select') return el(SelectControl,{...props,value,options:field.options || []});
     if (field.type === 'boolean') return el(ToggleControl,{...props,checked:!!value});
     if (field.type === 'number') return el(RangeControl,{...props,value:Number(value),min:field.min,max:field.max});
     if (field.control === 'textarea') return el(TextareaControl,{...props,value:value || ''});

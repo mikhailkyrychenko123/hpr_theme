@@ -155,7 +155,28 @@ function hpr_render_block( $a, $content, $block ) {
     if ( ! empty( $a['accentColor'] ) && sanitize_hex_color( $a['accentColor'] ) ) $style .= '--hpr-accent:' . sanitize_hex_color( $a['accentColor'] ) . ';';
     $wrap = get_block_wrapper_attributes( array( 'class' => 'hpr-block hpr-' . $name, 'style' => $style ) );
     ob_start();
-    if ( 'faq' === $name ) {
+    if ( 'notice' === $name ) {
+        $variant = in_array( $a['variant'] ?? '', array( 'warning', 'note' ), true ) ? $a['variant'] : 'warning';
+        $notice_wrap = get_block_wrapper_attributes( array( 'class' => 'hpr-block hpr-notice hpr-notice--' . $variant, 'style' => $style ) );
+        echo '<aside ' . $notice_wrap . ' role="note">';
+        if ( ! empty( $a['title'] ) ) echo '<h2>' . esc_html( $a['title'] ) . '</h2>';
+        echo '<div class="hpr-notice-text">' . wp_kses_post( wpautop( (string) ( $a['text'] ?? '' ) ) ) . '</div></aside>';
+    } elseif ( 'info-card' === $name ) {
+        $rows = array_values( array_filter( is_array( $a['rows'] ?? null ) ? $a['rows'] : array(), function ( $row ) { return is_array( $row ) && ! empty( $row['label'] ); } ) );
+        $has_values = (bool) array_filter( $rows, function ( $row ) { return ! empty( $row['value'] ); } );
+        echo '<section ' . $wrap . '><h2>' . esc_html( $a['title'] ?? '' ) . '</h2>';
+        if ( ! empty( $a['description'] ) ) echo '<p class="hpr-info-card-intro">' . esc_html( $a['description'] ) . '</p>';
+        if ( $has_values ) {
+            echo '<dl class="hpr-info-card-rows">';
+            foreach ( $rows as $row ) echo '<div><dt>' . esc_html( $row['label'] ) . '</dt><dd>' . esc_html( $row['value'] ?? '' ) . '</dd></div>';
+            echo '</dl>';
+        } else {
+            echo '<ul class="hpr-info-card-rows">';
+            foreach ( $rows as $row ) echo '<li>' . esc_html( $row['label'] ) . '</li>';
+            echo '</ul>';
+        }
+        echo '</section>';
+    } elseif ( 'faq' === $name ) {
         wp_enqueue_script( 'hpr-view' );
         echo '<section ' . $wrap . ' data-hpr-faq><h2>' . esc_html( $a['title'] ) . '</h2>';
         echo '<label>Search questions<input type="search" placeholder="Search FAQ…" data-faq-search></label><div class="hpr-faq-list">';
@@ -187,13 +208,21 @@ function hpr_render_block( $a, $content, $block ) {
         $title = $a['title'] ?: ( get_post_meta( $page_id, '_hpr_heading_title', true ) ?: get_the_title( $page_id ) );
         $descriptions = array( 'contact-us'=>'Get help with documentation, orders or your account.',
             'coa'=>'Hot Peppers – Peptide Research', 'faq'=>'Find answers about research materials, documentation and orders.',
+            'fda-disclaimer'=>'Hot Peppers Research',
             'scientific-educational-knowledge-base'=>'Access guides, documentation, and key information for our research materials.' );
         $description = $a['description'] ?: ( get_post_meta( $page_id, '_hpr_heading_description', true ) ?: ( $descriptions[$slug] ?? '' ) );
-        $heading_class = 'hpr-block hpr-page-heading' . ( 'contact-us' === $slug ? ' hpr-page-heading--contact' : '' );
+        $heading_modifier = array( 'contact-us'=>'contact', 'fda-disclaimer'=>'fda', 'coa'=>'coa' );
+        $heading_class = 'hpr-block hpr-page-heading' . ( isset( $heading_modifier[$slug] ) ? ' hpr-page-heading--' . $heading_modifier[$slug] : '' );
         $heading_wrap = get_block_wrapper_attributes( array( 'class' => $heading_class, 'style' => $style ) );
-        $heading_markup = 'contact-us' === $slug && 'Contact us' === trim( $title )
-            ? 'Contact <span class="hpr-heading-accent">us</span>'
-            : esc_html( $title );
+        if ( 'contact-us' === $slug && 'Contact us' === trim( $title ) ) {
+            $heading_markup = 'Contact <span class="hpr-heading-accent">us</span>';
+        } elseif ( 'fda-disclaimer' === $slug && empty( $a['title'] ) && empty( get_post_meta( $page_id, '_hpr_heading_title', true ) ) ) {
+            $heading_markup = 'FDA &amp; Regulatory<br><span class="hpr-heading-accent">Disclaimer</span>';
+        } elseif ( 'coa' === $slug && empty( $a['title'] ) && empty( get_post_meta( $page_id, '_hpr_heading_title', true ) ) ) {
+            $heading_markup = 'Certificate of Analysis<br><span class="hpr-heading-accent">(COA)</span>';
+        } else {
+            $heading_markup = esc_html( $title );
+        }
         echo '<section ' . $heading_wrap . '><div class="hpr-container hpr-page-heading-inner"><div><h1>' . $heading_markup . '</h1>';
         if ( $description ) echo '<p>' . esc_html( $description ) . '</p>';
         echo '</div>';

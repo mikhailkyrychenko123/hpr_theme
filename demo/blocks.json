@@ -99,6 +99,102 @@
       }
     }
   },
+  "notice": {
+    "title": "HPR notice or callout",
+    "fields": {
+      "title": {
+        "type": "string",
+        "default": "",
+        "label": "Optional heading"
+      },
+      "text": {
+        "type": "string",
+        "default": "",
+        "label": "Notice text",
+        "control": "textarea"
+      },
+      "variant": {
+        "type": "string",
+        "default": "warning",
+        "label": "Appearance",
+        "control": "select",
+        "options": [
+          { "label": "Research warning", "value": "warning" },
+          { "label": "Neutral note", "value": "note" }
+        ]
+      },
+      "background": {
+        "type": "string",
+        "default": "",
+        "label": "Background color",
+        "control": "color"
+      },
+      "foreground": {
+        "type": "string",
+        "default": "",
+        "label": "Text color",
+        "control": "color"
+      },
+      "accentColor": {
+        "type": "string",
+        "default": "",
+        "label": "Accent color",
+        "control": "color"
+      }
+    }
+  },
+  "info-card": {
+    "title": "HPR information card",
+    "fields": {
+      "title": {
+        "type": "string",
+        "default": "Information",
+        "label": "Heading"
+      },
+      "description": {
+        "type": "string",
+        "default": "",
+        "label": "Intro text",
+        "control": "textarea"
+      },
+      "rows": {
+        "type": "array",
+        "default": [],
+        "label": "Information rows",
+        "control": "list",
+        "children": {
+          "label": {
+            "type": "string",
+            "default": "",
+            "label": "Label"
+          },
+          "value": {
+            "type": "string",
+            "default": "",
+            "label": "Value (optional)"
+          }
+        }
+      },
+      "background": {
+        "type": "string",
+        "default": "#eeeeee",
+        "label": "Background",
+        "control": "color"
+      },
+      "foreground": {
+        "type": "string",
+        "default": "#111212",
+        "label": "Text color",
+        "control": "color"
+      },
+      "accentColor": {
+        "type": "string",
+        "default": "#c90020",
+        "label": "Accent color",
+        "control": "color"
+      }
+    }
+  },
   "product-referral": {
     "title": "HPR product referral",
     "fields": {}
