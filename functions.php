@@ -302,6 +302,13 @@ add_filter( 'render_block_woocommerce/product-image', function ( $html, $block )
     $pos = strrpos( $html, '</' );
     return false === $pos ? $html . $markup : substr( $html, 0, $pos ) . $markup . substr( $html, $pos );
 }, 20, 2 );
+add_filter( 'render_block_woocommerce/product-button', function ( $html, $block ) {
+    if ( ! function_exists( 'wc_get_product' ) || ( ! is_shop() && ! is_product_taxonomy() ) ) return $html;
+    $product = wc_get_product( get_the_ID() );
+    if ( ! $product || $product->is_in_stock() ) return $html;
+
+    return '<div class="wp-block-woocommerce-product-button hpr-outofstock-cta"><p class="hpr-outofstock-waitlist"><a href="' . esc_url( $product->get_permalink() ) . '">Join the waitlist</a> to be notified when this product becomes available.</p></div>';
+}, 20, 2 );
 add_action( 'woocommerce_product_options_general_product_data', function () {
     if ( function_exists( 'woocommerce_wp_text_input' ) ) {
         woocommerce_wp_text_input( array( 'id'=>'_hpr_coa_url', 'label'=>'Batch COA URL',
@@ -325,6 +332,7 @@ function hpr_render_product_description_tab() {
     $length  = function_exists( 'mb_strlen' ) ? mb_strlen( $plain ) : strlen( $plain );
 
     echo '<h2>' . esc_html__( 'Description', 'hpr-theme' ) . '</h2>';
+    echo '<div class="hpr-product-description-feature"><img src="' . esc_url( get_theme_file_uri( 'assets/images/knowledge-banner.webp' ) ) . '" alt="" loading="lazy"><div class="hpr-product-description-feature-copy"><strong>Lyophilized compound supplied for laboratory research.</strong><div class="hpr-description-rule" aria-hidden="true"><span>◆</span></div><p>For laboratory research use only.<br>Not for human consumption.</p></div></div>';
     echo '<div class="hpr-product-description-copy"' . ( $enabled && $length > $limit ? ' data-hpr-read-more="1" data-character-limit="' . esc_attr( $limit ) . '"' : '' ) . '>' . $content . '</div>';
     if ( $enabled && $length > $limit ) echo '<button type="button" class="hpr-read-more-button" hidden>' . esc_html__( 'Read more', 'hpr-theme' ) . '</button>';
 }
@@ -369,6 +377,11 @@ add_filter( 'woocommerce_product_tabs', function ( $tabs ) {
     }
     return $tabs;
 }, 30 );
+
+add_action( 'cwg_instock_before_heading', function ( $product_id, $variation_id ) {
+    if ( ! function_exists( 'is_product' ) || ! is_product() ) return;
+    echo '<p class="hpr-waitlist-intro">Out of stock. Join the waitlist to be notified when this product becomes available.</p>';
+}, 10, 2 );
 add_action( 'init', function () {
     $pattern = file_get_contents( get_theme_file_path( 'demo/home.html' ) );
     register_block_pattern_category( 'hpr', array( 'label' => __( 'HPR Theme', 'hpr-theme' ) ) );
