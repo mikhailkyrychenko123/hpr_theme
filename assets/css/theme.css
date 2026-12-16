@@ -385,7 +385,7 @@ body{margin:0;background:var(--hpr-paper)}
 .hpr-catalog-results .wc-block-product{min-width:0}
 .hpr-catalog-results .wp-block-woocommerce-product-image{position:relative;aspect-ratio:1/1;margin:0 0 10px!important;background:#fff;border:1px solid #d6d6d6;border-radius:12px;overflow:hidden}
 .hpr-catalog-results .wp-block-woocommerce-product-image img{display:block;width:100%;height:100%;object-fit:contain}
-.hpr-catalog-results .wp-block-post-title{margin:0 0 2px!important;text-align:left!important;font-size:23px!important;font-weight:800;line-height:1.2}
+.hpr-catalog-results .wp-block-post-title{margin:0 0 2px!important;text-align:left!important;font-size:19.5px!important;font-weight:800;line-height:1.2}
 .hpr-catalog-results .wp-block-post-title a{color:#111;text-decoration:none}
 .hpr-catalog-results .hpr-product-meta{margin:0 0 2px!important;color:#555;font-size:14px;line-height:1.35}
 .hpr-catalog-results .wp-block-woocommerce-product-price{justify-self:start;width:100%;margin:0 0 6px!important;text-align:left!important;font-size:15px!important;font-weight:800!important}
