@@ -45,6 +45,13 @@
     document.querySelectorAll('.hpr-single-product form.cart .quantity').forEach(function (quantity) {
       const input = quantity.querySelector('input.qty');
       if (!input || quantity.querySelector('.hpr-qty-step')) return;
+      const cartForm = quantity.closest('.woocommerce-variation-add-to-cart');
+      if (cartForm && !cartForm.querySelector('.hpr-quantity-label')) {
+        const label = document.createElement('span');
+        label.className = 'hpr-quantity-label';
+        label.textContent = 'Quantity';
+        cartForm.insertBefore(label, quantity);
+      }
       const makeButton = function (label, direction) {
         const button = document.createElement('button');
         button.type = 'button';
@@ -73,10 +80,14 @@
     const track = related.querySelector('.wc-block-product-template');
     const heading = related.querySelector(':scope > .wp-block-heading');
     if (!track || !heading || track.children.length < 2) return;
+    const header = document.createElement('div');
+    header.className = 'hpr-related-header';
+    heading.parentNode.insertBefore(header, heading);
+    header.appendChild(heading);
     const controls = document.createElement('div');
     controls.className = 'hpr-related-controls';
     controls.innerHTML = '<button type="button" class="hpr-related-prev" aria-label="Previous related products">←</button><span class="hpr-related-count" aria-live="polite"></span><button type="button" class="hpr-related-next" aria-label="Next related products">→</button>';
-    heading.after(controls);
+    header.appendChild(controls);
     const previous = controls.querySelector('.hpr-related-prev');
     const next = controls.querySelector('.hpr-related-next');
     const count = controls.querySelector('.hpr-related-count');

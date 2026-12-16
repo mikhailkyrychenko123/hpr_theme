@@ -166,6 +166,12 @@ add_filter( 'body_class', function ( $classes ) {
     }
     return $classes;
 } );
+add_filter( 'woocommerce_product_get_default_attributes', function ( $attributes, $product ) {
+    if ( $product instanceof WC_Product_Variable && '5-amino' === $product->get_slug() && empty( $attributes['pa_vial-weight'] ) ) {
+        $attributes['pa_vial-weight'] = '5mg';
+    }
+    return $attributes;
+}, 20, 2 );
 add_filter( 'render_block', function ( $content, $block ) {
     if ( is_admin() || 'woocommerce/mini-cart-items-block' !== ( $block['blockName'] ?? '' ) || false === strpos( $content, 'wc-block-mini-cart__items' ) ) return $content;
     $settings = '<div class="hpr-mini-cart-extras">';
