@@ -55,5 +55,6 @@ add_filter( 'body_class', function ( $classes ) {
 	$slug = (string) get_post_field( 'post_name', get_queried_object_id() );
 	$knowledge_pages = array( 'scientific-educational-knowledge-base', 'peptide-science-fundamentals', 'research-compounds', 'analytical-testing-quality', 'laboratory-methods', 'research-integrity', 'scientific-terminology' );
 	if ( in_array( $slug, $knowledge_pages, true ) ) $classes[] = 'hpr-knowledge-page';
+	if ( 'scientific-educational-knowledge-base' === $slug ) $classes[] = 'hpr-knowledge-home-page';
 	return $classes;
 } );

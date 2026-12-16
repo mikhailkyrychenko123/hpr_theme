@@ -167,14 +167,18 @@ function hpr_render_block( $a, $content, $block ) {
     } elseif ( 'info-card' === $name ) {
         $rows = array_values( array_filter( is_array( $a['rows'] ?? null ) ? $a['rows'] : array(), function ( $row ) { return is_array( $row ) && ! empty( $row['label'] ); } ) );
         $has_values = (bool) array_filter( $rows, function ( $row ) { return ! empty( $row['value'] ); } );
-        echo '<section ' . $wrap . '><div class="hpr-info-card-heading"><h2>' . esc_html( $a['title'] ?? '' ) . '</h2>';
+        $preview_url = hpr_image_url( $a['image'] ?? array() );
+        $card_wrap = get_block_wrapper_attributes( array(
+            'class' => 'hpr-block hpr-info-card' . ( $preview_url ? ' hpr-info-card--has-preview' : '' ),
+            'style' => $style,
+        ) );
+        echo '<section ' . $card_wrap . '><div class="hpr-info-card-heading"><h2>' . esc_html( $a['title'] ?? '' ) . '</h2>';
         if ( ! empty( $a['description'] ) ) echo '<p class="hpr-info-card-intro">' . esc_html( $a['description'] ) . '</p>';
         echo '</div>';
-        $preview_url = hpr_image_url( $a['image'] ?? array() );
         if ( $preview_url ) {
             wp_enqueue_script( 'hpr-view' );
-            echo '<button type="button" class="hpr-info-card-preview" data-hpr-lightbox-src="' . esc_url( $preview_url ) . '" data-hpr-lightbox-alt="' . esc_attr( $a['title'] ?? 'Certificate preview' ) . '" aria-label="Enlarge ' . esc_attr( $a['title'] ?? 'certificate image' ) . '">';
-            echo '<img src="' . esc_url( $preview_url ) . '" alt="" loading="lazy" decoding="async"><span class="hpr-info-card-preview-label">View report</span><span class="hpr-info-card-preview-icon" aria-hidden="true">' . hpr_icon( 'search' ) . '</span></button>';
+            echo '<button type="button" class="hpr-info-card-preview" data-hpr-lightbox-src="' . esc_url( $preview_url ) . '" data-hpr-lightbox-alt="' . esc_attr( $a['title'] ?? 'Certificate preview' ) . '" aria-label="View document: ' . esc_attr( $a['title'] ?? 'certificate' ) . '">';
+            echo hpr_icon( 'document' ) . '<span class="hpr-info-card-preview-label">View document</span></button>';
         }
         if ( $has_values ) {
             echo '<dl class="hpr-info-card-rows">';
