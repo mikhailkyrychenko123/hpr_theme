@@ -308,8 +308,9 @@ add_action( 'woocommerce_admin_process_product_object', function ( $product ) {
     }
 } );
 function hpr_render_product_description_tab() {
-    $content = (string) get_post_field( 'post_content', get_the_ID() );
-    $content = preg_replace( '~<h[1-6][^>]*>\s*Description\s*</h[1-6]>~i', '', $content, 1 );
+    $product_id = get_queried_object_id();
+    $content = (string) get_post_field( 'post_content', $product_id );
+    $content = preg_replace( '~<h[1-6]\b[^>]*>\s*(?:<[^>]+>\s*)*Description(?:\s*</[^>]+>)*\s*</h[1-6]>~i', '', $content, 1 );
     $content = preg_replace( '~<h[1-6]\b[^>]*>\s*(?:<[^>]+>\s*)*FDA Disclaimer(?:\s*</[^>]+>)*\s*</h[1-6]>\s*<h[1-6]\b[^>]*>.*?FOR RESEARCH USE ONLY.*?</h[1-6]>\s*<p\b[^>]*>.*?laboratory research purposes by qualified professionals.*?</p>~is', '', $content, 1 );
     $content = apply_filters( 'the_content', $content );
     $plain   = trim( wp_strip_all_tags( $content ) );
