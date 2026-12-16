@@ -108,6 +108,39 @@
     input.addEventListener('input', filter);
     form.addEventListener('submit', event => { event.preventDefault(); filter(); });
   });
+  const knowledgeIconPaths = {
+    'peptide-science-fundamentals':'<path d="M9 3h6m-5 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M7 16h10"/>',
+    'research-compounds':'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>',
+    'analytical-testing-quality':'<path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h7"/>',
+    'laboratory-methods':'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',
+    'research-integrity':'<path d="m12 3 8 3v6q0 6-8 9-8-3-8-9V6zM8 12l3 3 5-6"/>',
+    'scientific-terminology':'<path d="M12 6q-4-4-10-2v15q6-2 10 2 4-4 10-2V4q-6-2-10 2Zm0 0v15"/>'
+  };
+  document.querySelectorAll('.hpr-knowledge-topic-grid > p > a').forEach(anchor => {
+    let slug = '';
+    try { slug = new URL(anchor.href, window.location.href).pathname.split('/').filter(Boolean).pop() || ''; } catch (_) {}
+    const path = knowledgeIconPaths[slug];
+    const title = anchor.querySelector('strong')?.textContent.trim();
+    const arrow = anchor.querySelector('b')?.textContent.trim() || '→';
+    const description = [...anchor.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent.trim()).filter(Boolean).join(' ');
+    if (!path || !title) return;
+    const icon = document.createElement('span');
+    icon.className = 'hpr-knowledge-topic-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+    const copy = document.createElement('span');
+    copy.className = 'hpr-knowledge-topic-copy';
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    const summary = document.createElement('span');
+    summary.textContent = description;
+    copy.append(heading, summary);
+    const arrowIcon = document.createElement('span');
+    arrowIcon.className = 'hpr-knowledge-topic-arrow';
+    arrowIcon.setAttribute('aria-hidden', 'true');
+    arrowIcon.textContent = arrow;
+    anchor.replaceChildren(icon, copy, arrowIcon);
+  });
   document.addEventListener('click', event => {
     const trigger = event.target.closest('[data-hpr-lightbox-src]');
     if (!trigger) return;
