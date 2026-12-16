@@ -391,8 +391,9 @@ body{margin:0;background:var(--hpr-paper)}
 .hpr-catalog-results .wp-block-woocommerce-product-price{justify-self:start;width:100%;margin:0 0 6px!important;text-align:left!important;font-size:15px!important}
 .hpr-catalog-results .wp-block-woocommerce-product-price .wc-block-components-product-price{display:block;width:100%;margin-inline:0!important;text-align:left!important;justify-content:flex-start!important}
 .hpr-catalog-results .wp-block-woocommerce-product-price :is(p,span,del,ins){text-align:left!important}
-.hpr-catalog-results .wp-block-woocommerce-product-button{justify-self:start;width:100%;margin:8px 0 0!important;text-align:left!important}
-.hpr-catalog-results .wp-block-woocommerce-product-button .wp-block-button{display:block!important;width:max-content;margin:0!important;text-align:left!important}
+.hpr-catalog-results .wp-block-woocommerce-product-button{display:flex!important;justify-self:start;width:100%;margin:8px 0 0!important;justify-content:flex-start!important;text-align:left!important}
+.hpr-catalog-results .wp-block-woocommerce-product-button>*{justify-self:start!important;margin-left:0!important;margin-right:auto!important;text-align:left!important}
+.hpr-catalog-results .wp-block-woocommerce-product-button .wp-block-button{display:block!important;width:max-content;margin:0 auto 0 0!important;text-align:left!important}
 .hpr-catalog-results .wp-block-woocommerce-product-button .wp-block-button__link{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:9px 16px;border:1px solid var(--hpr-red);background:#fff!important;color:var(--hpr-red)!important;border-radius:999px;font-size:14px;font-weight:800;text-decoration:none;transition:background .18s ease,color .18s ease}
 .hpr-catalog-results .wp-block-woocommerce-product-button .wp-block-button__link:after{content:"→";font-size:16px;line-height:1}
 .hpr-catalog-results .wp-block-woocommerce-product-button .wp-block-button__link:hover{background:var(--hpr-red)!important;color:#fff!important}

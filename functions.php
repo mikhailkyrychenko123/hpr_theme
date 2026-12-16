@@ -67,6 +67,44 @@ add_action( 'wp_enqueue_scripts', function () {
     wp_enqueue_style( 'hpr-theme', get_theme_file_uri( 'assets/css/theme.css' ), array(), (string) filemtime( get_theme_file_path( 'assets/css/theme.css' ) ) );
     wp_enqueue_script( 'hpr-mini-cart-title', get_theme_file_uri( 'assets/js/mini-cart-title.js' ), array(), (string) filemtime( get_theme_file_path( 'assets/js/mini-cart-title.js' ) ), true );
 } );
+function hpr_ticker_is_visible() {
+    if ( is_singular( array( 'page', 'product' ) ) ) {
+        $visibility = get_post_meta( get_queried_object_id(), '_hpr_ticker_visibility', true );
+        if ( 'show' === $visibility ) return true;
+        if ( 'hide' === $visibility ) return false;
+    }
+    if ( is_shop() && ! get_theme_mod( 'hpr_ticker_shop', false ) ) return false;
+    if ( function_exists( 'is_product' ) && is_product() && ! get_theme_mod( 'hpr_ticker_product', false ) ) return false;
+    return true;
+}
+add_action( 'customize_register', function ( $customize ) {
+    $customize->add_section( 'hpr_ticker_visibility', array(
+        'title'=>'Announcement ticker visibility', 'priority'=>36,
+        'description'=>'Choose whether the scrolling announcement appears on WooCommerce catalog pages.',
+    ) );
+    foreach ( array( 'shop'=>'Shop page', 'product'=>'Single product pages' ) as $key=>$label ) {
+        $setting = 'hpr_ticker_' . $key;
+        $customize->add_setting( $setting, array( 'default'=>false, 'sanitize_callback'=>'wp_validate_boolean', 'transport'=>'refresh' ) );
+        $customize->add_control( $setting, array( 'section'=>'hpr_ticker_visibility', 'label'=>$label, 'type'=>'checkbox' ) );
+    }
+} );
+add_action( 'add_meta_boxes', function () {
+    foreach ( array( 'page', 'product' ) as $type ) add_meta_box( 'hpr-ticker-visibility', 'Announcement ticker', 'hpr_ticker_visibility_box', $type, 'side' );
+} );
+function hpr_ticker_visibility_box( $post ) {
+    wp_nonce_field( 'hpr_ticker_visibility', 'hpr_ticker_visibility_nonce' );
+    $value = get_post_meta( $post->ID, '_hpr_ticker_visibility', true );
+    echo '<p><label for="hpr-ticker-visibility-select">Show the scrolling announcement on this page</label></p><select class="widefat" id="hpr-ticker-visibility-select" name="hpr_ticker_visibility">';
+    foreach ( array( ''=>'Use default', 'show'=>'Show', 'hide'=>'Hide' ) as $key=>$label ) echo '<option value="' . esc_attr( $key ) . '"' . selected( $value, $key, false ) . '>' . esc_html( $label ) . '</option>';
+    echo '</select><p class="description">Default is on for pages and off for the shop and product pages.</p>';
+}
+add_action( 'save_post', function ( $post_id ) {
+    if ( ! in_array( get_post_type( $post_id ), array( 'page', 'product' ), true ) || wp_is_post_revision( $post_id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) return;
+    if ( ! isset( $_POST['hpr_ticker_visibility_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['hpr_ticker_visibility_nonce'] ) ), 'hpr_ticker_visibility' ) || ! current_user_can( 'edit_post', $post_id ) ) return;
+    $value = isset( $_POST['hpr_ticker_visibility'] ) ? sanitize_key( wp_unslash( $_POST['hpr_ticker_visibility'] ) ) : '';
+    if ( in_array( $value, array( 'show', 'hide' ), true ) ) update_post_meta( $post_id, '_hpr_ticker_visibility', $value );
+    else delete_post_meta( $post_id, '_hpr_ticker_visibility' );
+} );
 add_filter( 'render_block_data', function ( $block ) {
     if ( 'core/navigation-link' !== $block['blockName'] ) return $block;
     $url = $block['attrs']['url'] ?? '';

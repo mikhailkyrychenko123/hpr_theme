@@ -158,6 +158,10 @@ function hpr_render_block( $a, $content, $block ) {
     if ( ! empty( $a['accentColor'] ) && sanitize_hex_color( $a['accentColor'] ) ) $style .= '--hpr-accent:' . sanitize_hex_color( $a['accentColor'] ) . ';';
     $wrap = get_block_wrapper_attributes( array( 'class' => 'hpr-block hpr-' . $name, 'style' => $style ) );
     ob_start();
+    if ( 'ticker' === $name && function_exists( 'hpr_ticker_is_visible' ) && ! hpr_ticker_is_visible() ) {
+        ob_end_clean();
+        return '';
+    }
     if ( 'notice' === $name ) {
         $variant = in_array( $a['variant'] ?? '', array( 'warning', 'note' ), true ) ? $a['variant'] : 'warning';
         $notice_wrap = get_block_wrapper_attributes( array( 'class' => 'hpr-block hpr-notice hpr-notice--' . $variant, 'style' => $style ) );
