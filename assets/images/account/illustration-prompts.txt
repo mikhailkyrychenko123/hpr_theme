@@ -1,0 +1,13 @@
+Built-in image generation. Each illustration used the following prompt with the corresponding subject.
+
+Create a single isolated website header illustration of [subject]. Wide landscape composition, object centered with modest white margins. Precise hand-drawn black ink engraving, finely detailed crosshatching, subtle hatched ground shadow, restrained bright crimson red accents, white background. Match a premium scientific editorial illustration style. Clean sharp contours readable at small size. No heading, no captions, no layout, no border, no watermark.
+
+dashboard — open laptop displaying a simple red bar chart and circular dashboard graphic
+orders — two stacked shipping cartons with red tape and a handheld barcode scanner
+downloads — stack of document sheets with red circular download arrow badge
+gift-cards — rectangular gift card wrapped with a red satin ribbon and bow
+stock-notifications — small metal notification bell with red ringing marks beside a red-capped glass vial
+addresses — folded street map with a prominent red location pin
+account-details — researcher ID badge with a small portrait and a metal key with red accent
+referrals-rewards — two linked metal chain links with red accent and an award rosette with red ribbons
+logout — open doorway with red outward arrow and a metal key

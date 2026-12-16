@@ -1,0 +1,178 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+require_once get_theme_file_path( 'inc/blocks.php' );
+require_once get_theme_file_path( 'inc/demo.php' );
+require_once get_theme_file_path( 'inc/contact.php' );
+require_once get_theme_file_path( 'inc/account.php' );
+
+// Keep WooCommerce's standard account and mini-cart blocks in the theme header only.
+add_filter( 'hooked_block_types', function ( $types, $position, $anchor ) {
+    return array_values( array_diff( $types, array( 'woocommerce/customer-account', 'woocommerce/mini-cart' ) ) );
+}, 20, 3 );
+
+// The account block normally outputs a profile photo when a customer is signed in.
+// Remove only that avatar so WooCommerce renders its standard account line icon instead.
+add_filter( 'get_avatar', function ( $avatar, $id_or_email, $size, $default, $alt, $args ) {
+    $classes = $args['class'] ?? array();
+    $classes = is_array( $classes ) ? $classes : preg_split( '/\\s+/', (string) $classes );
+    return in_array( 'wc-block-customer-account__avatar', $classes, true ) ? '' : $avatar;
+}, 20, 6 );
+
+// The site's customer account is managed by Ultimate Member at /account/.
+add_filter( 'render_block_woocommerce/customer-account', function ( $html, $block ) {
+    if ( empty( $block['attrs']['className'] ) || false === strpos( $block['attrs']['className'], 'hpr-header-account' ) || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+        return $html;
+    }
+    $tags = new WP_HTML_Tag_Processor( $html );
+    if ( $tags->next_tag( 'A' ) ) {
+        $tags->set_attribute( 'href', hpr_url( '@account' ) );
+        return $tags->get_updated_html();
+    }
+    return $html;
+}, 20, 2 );
+
+add_filter( 'render_block_core/navigation-link', function ( $html, $block ) {
+    if ( is_admin() || ! class_exists( 'WP_HTML_Tag_Processor' ) ) return $html;
+    $link = new WP_HTML_Tag_Processor( $html );
+    if ( ! $link->next_tag( 'A' ) ) return $html;
+    $href = $link->get_attribute( 'href' );
+    if ( ! is_string( $href ) || wp_parse_url( $href, PHP_URL_HOST ) !== wp_parse_url( home_url(), PHP_URL_HOST ) ) return $html;
+    $path = untrailingslashit( (string) wp_parse_url( $href, PHP_URL_PATH ) );
+    $current = is_front_page() ? home_url( '/' ) : get_permalink( get_queried_object_id() );
+    if ( function_exists( 'is_account_page' ) && is_account_page() ) {
+        $account = hpr_url( '@account' );
+        if ( $path === untrailingslashit( (string) wp_parse_url( $account, PHP_URL_PATH ) ) ) $current = $account;
+    }
+    if ( function_exists( 'is_product' ) && ( is_product() || is_shop() || is_product_taxonomy() ) ) {
+        $current = wc_get_page_permalink( 'shop' );
+    }
+    if ( ! $current ) return $html;
+    $current_path = untrailingslashit( (string) wp_parse_url( $current, PHP_URL_PATH ) );
+    if ( $path !== $current_path ) return $html;
+    $tags = new WP_HTML_Tag_Processor( $html );
+    if ( $tags->next_tag( 'LI' ) ) $tags->add_class( 'current-menu-item' );
+    if ( $tags->next_tag( 'A' ) ) $tags->set_attribute( 'aria-current', 'page' );
+    return $tags->get_updated_html();
+}, 20, 2 );
+
+add_action( 'after_setup_theme', function () {
+    add_theme_support( 'woocommerce' );
+    add_theme_support( 'custom-logo', array( 'height' => 180, 'width' => 300, 'flex-width' => true, 'flex-height' => true ) );
+    add_theme_support( 'editor-styles' );
+    add_editor_style( 'assets/css/theme.css' );
+    add_image_size( 'hpr-card', 640, 640, true );
+} );
+add_action( 'wp_enqueue_scripts', function () {
+    wp_enqueue_style( 'hpr-theme', get_theme_file_uri( 'assets/css/theme.css' ), array(), (string) filemtime( get_theme_file_path( 'assets/css/theme.css' ) ) );
+    wp_enqueue_script( 'hpr-mini-cart-title', get_theme_file_uri( 'assets/js/mini-cart-title.js' ), array(), (string) filemtime( get_theme_file_path( 'assets/js/mini-cart-title.js' ) ), true );
+} );
+add_filter( 'render_block_data', function ( $block ) {
+    if ( 'core/navigation-link' !== $block['blockName'] ) return $block;
+    $url = $block['attrs']['url'] ?? '';
+    $defaults = array( '/'=>'@home', '/shop/'=>'@shop', '/coa/'=>'@coa', '/fda-disclaimer/'=>'@fda',
+        '/faq/'=>'@faq', '/contact-us/'=>'@contact', '/my-account/'=>'@account' );
+    if ( isset( $defaults[$url] ) ) $block['attrs']['url'] = hpr_url( $defaults[$url] );
+    return $block;
+} );
+add_action( 'wp_head', function () {
+    if ( ! has_site_icon() ) echo '<link rel="icon" href="' . esc_url( get_theme_file_uri( 'assets/images/favicon.png' ) ) . '" sizes="192x192">' . "\n";
+} );
+add_action( 'add_meta_boxes_page', function () {
+    add_meta_box( 'hpr-page-display', 'HPR page heading', 'hpr_page_heading_box', 'page', 'side' );
+} );
+function hpr_page_heading_box( $post ) {
+    wp_nonce_field( 'hpr_page_heading', 'hpr_page_heading_nonce' );
+    foreach ( array( 'title'=>'Heading override', 'description'=>'Description' ) as $key=>$label ) {
+        echo '<p><label>' . esc_html( $label ) . '<input class="widefat" name="hpr_heading_' . esc_attr( $key ) . '" value="' . esc_attr( get_post_meta( $post->ID, '_hpr_heading_' . $key, true ) ) . '"></label></p>';
+    }
+    $id = (int) get_post_meta( $post->ID, '_hpr_heading_image', true );
+    echo '<input type="hidden" name="hpr_heading_image" id="hpr-heading-image" value="' . $id . '">';
+    echo '<div id="hpr-heading-preview">' . ( $id ? wp_get_attachment_image( $id, 'thumbnail' ) : '' ) . '</div>';
+    echo '<p><button type="button" class="button" id="hpr-heading-select">Choose image</button> <button type="button" class="button" id="hpr-heading-clear">Clear</button></p>';
+    echo '<label><input type="checkbox" name="hpr_heading_hide_art" value="1" ' . checked( get_post_meta( $post->ID, '_hpr_heading_hide_art', true ), '1', false ) . '> Hide illustration</label>';
+}
+add_action( 'save_post_page', function ( $id ) {
+    if ( ! isset( $_POST['hpr_page_heading_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['hpr_page_heading_nonce'] ) ), 'hpr_page_heading' ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_revision( $id ) ) return;
+    foreach ( array( 'title', 'description' ) as $key ) {
+        $value = isset( $_POST['hpr_heading_' . $key] ) ? sanitize_text_field( wp_unslash( $_POST['hpr_heading_' . $key] ) ) : '';
+        update_post_meta( $id, '_hpr_heading_' . $key, $value );
+    }
+    update_post_meta( $id, '_hpr_heading_image', isset( $_POST['hpr_heading_image'] ) ? absint( $_POST['hpr_heading_image'] ) : 0 );
+    update_post_meta( $id, '_hpr_heading_hide_art', empty( $_POST['hpr_heading_hide_art'] ) ? '0' : '1' );
+} );
+add_action( 'admin_enqueue_scripts', function ( $hook ) {
+    $screen = get_current_screen();
+    if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) || ! $screen || 'page' !== $screen->post_type ) return;
+    wp_enqueue_media();
+    wp_enqueue_script( 'hpr-page-meta', get_theme_file_uri( 'assets/js/page-meta.js' ), array( 'jquery', 'media-editor' ), '1.0.0', true );
+} );
+add_action( 'pre_get_posts', function ( $query ) {
+    if ( is_admin() || ! $query->is_main_query() || ! function_exists( 'wc_get_products' ) ) return;
+    if ( ! $query->is_post_type_archive( 'product' ) && ! $query->is_tax( array( 'product_cat', 'product_tag' ) ) ) return;
+    if ( ! empty( $_GET['hpr_category'] ) && is_scalar( $_GET['hpr_category'] ) ) {
+        $tax = (array) $query->get( 'tax_query' );
+        $tax[] = array( 'taxonomy'=>'product_cat', 'field'=>'slug', 'terms'=>sanitize_title( wp_unslash( $_GET['hpr_category'] ) ) );
+        $query->set( 'tax_query', $tax );
+    }
+    if ( isset( $_GET['hpr_stock'] ) && '1' === $_GET['hpr_stock'] ) {
+        $meta = (array) $query->get( 'meta_query' );
+        $meta[] = array( 'key'=>'_stock_status', 'value'=>'instock', 'compare'=>'=' );
+        $query->set( 'meta_query', $meta );
+    }
+}, 20 );
+add_action( 'woocommerce_product_options_general_product_data', function () {
+    if ( function_exists( 'woocommerce_wp_text_input' ) ) {
+        woocommerce_wp_text_input( array( 'id'=>'_hpr_coa_url', 'label'=>'Batch COA URL',
+            'type'=>'url', 'description'=>'Link to the available certificate for this product.', 'desc_tip'=>true ) );
+    }
+} );
+add_action( 'woocommerce_admin_process_product_object', function ( $product ) {
+    if ( isset( $_POST['_hpr_coa_url'] ) && is_scalar( $_POST['_hpr_coa_url'] ) ) {
+        $product->update_meta_data( '_hpr_coa_url', esc_url_raw( wp_unslash( $_POST['_hpr_coa_url'] ) ) );
+    }
+} );
+add_filter( 'woocommerce_product_tabs', function ( $tabs ) {
+    if ( ! function_exists( 'is_product' ) || ! is_product() ) return $tabs;
+    if ( ! isset( $tabs['hpr_coa'] ) ) $tabs['hpr_coa'] = array(
+        'title'=>'COA', 'priority'=>15, 'callback'=>function () {
+            $url = get_post_meta( get_the_ID(), '_hpr_coa_url', true );
+            echo '<h2>Certificate of Analysis</h2><p>Review available batch documentation or contact support for a copy.</p>';
+            echo '<p><a href="' . esc_url( $url ?: hpr_url( '@coa' ) ) . '">' . esc_html( $url ? 'View certificate' : 'COA information' ) . ' →</a></p>';
+        },
+    );
+    if ( ! isset( $tabs['hpr_disclaimer'] ) ) $tabs['hpr_disclaimer'] = array(
+        'title'=>'Disclaimer', 'priority'=>20, 'callback'=>function () {
+            echo '<h2>Research use only</h2><p>Not for human or veterinary consumption. No medical claims are made.</p>';
+            echo '<p><a href="' . esc_url( hpr_url( '@fda' ) ) . '">FDA Disclaimer →</a></p>';
+        },
+    );
+    return $tabs;
+}, 30 );
+add_action( 'init', function () {
+    $pattern = file_get_contents( get_theme_file_path( 'demo/home.html' ) );
+    register_block_pattern_category( 'hpr', array( 'label' => __( 'HPR Theme', 'hpr-theme' ) ) );
+    register_block_pattern( 'hpr/homepage', array(
+        'title' => __( 'HPR homepage sections', 'hpr-theme' ),
+        'categories' => array( 'hpr' ), 'content' => $pattern,
+        'description' => __( 'Hero, featured products, research tabs and resources.', 'hpr-theme' ),
+    ) );
+    add_shortcode( 'hpr_contact_form', 'hpr_contact_form' );
+} );
+
+function hpr_contact_form() {
+    if ( shortcode_exists( 'contact-form' ) ) {
+        return do_shortcode( '[contact-form][contact-field label="Name" type="name" required="1" /][contact-field label="Email" type="email" required="1" /][contact-field label="Phone" type="text" /][contact-field label="Message" type="textarea" required="1" /][/contact-form]' );
+    }
+    return hpr_native_contact_form();
+}
+
+add_action( 'admin_notices', function () {
+    if ( ! current_user_can( 'manage_options' ) ) return;
+    $missing = array();
+    if ( ! class_exists( 'WooCommerce' ) ) $missing[] = 'WooCommerce';
+    if ( ! function_exists( 'um_get_core_page' ) ) $missing[] = 'Ultimate Member';
+    if ( ! class_exists( 'HPR_Referral' ) ) $missing[] = 'HPR Refer a Friend';
+    if ( $missing ) {
+        echo '<div class="notice notice-info"><p>' . esc_html( 'HPR Theme integrations available when activated: ' . implode( ', ', $missing ) . '.' ) . '</p></div>';
+    }
+} );

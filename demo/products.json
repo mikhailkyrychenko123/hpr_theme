@@ -1,0 +1,170 @@
+[
+  {
+    "slug": "5-amino",
+    "title": "5-Amino",
+    "regular": "24.00",
+    "sale": "",
+    "weight": "5 mg",
+    "stock": "instock",
+    "image": "shop/5-amino.webp",
+    "gallery": [
+      "shop/5-amino-base.webp",
+      "shop/5-amino-cap.webp"
+    ],
+    "description": "<p><strong>Lyophilized compound supplied for laboratory research.</strong></p>\n<p>For laboratory research use only.<br>Not for human consumption.</p>\n"
+  },
+  {
+    "slug": "adamax",
+    "title": "Adamax",
+    "regular": "48.00",
+    "sale": "",
+    "weight": "5 mg",
+    "stock": "outofstock",
+    "image": "shop/adamax.webp",
+    "gallery": [
+      "shop/adamax-base.webp",
+      "shop/adamax-cap.webp"
+    ],
+    "description": "<p><strong>Lyophilized compound supplied for laboratory research.</strong></p>\n<p>For laboratory research use only.<br>Not for human consumption.</p>\n"
+  },
+  {
+    "slug": "ahk-cu",
+    "title": "AHK-CU",
+    "regular": "27.60",
+    "sale": "23.00",
+    "weight": "20 mg",
+    "stock": "instock",
+    "image": "shop/ahk-cu.webp",
+    "gallery": [
+      "shop/ahk-cu-base.webp",
+      "shop/ahk-cu-cap.webp"
+    ],
+    "description": "<p><strong>Lyophilized compound supplied for laboratory research.</strong></p>\n<p>For laboratory research use only.<br>Not for human consumption.</p>\n"
+  },
+  {
+    "slug": "ara-290",
+    "title": "ARA-290",
+    "regular": "39.00",
+    "sale": "",
+    "weight": "10 mg",
+    "stock": "instock",
+    "image": "shop/ara-290.webp",
+    "gallery": [
+      "shop/ara-290-base.webp",
+      "shop/ara-290-cap.webp"
+    ],
+    "description": "<p><strong>Lyophilized compound supplied for laboratory research.</strong></p>\n<p>For laboratory research use only.<br>Not for human consumption.</p>\n"
+  },
+  {
+    "slug": "bpc-157",
+    "title": "BPC-157",
+    "regular": "28.00",
+    "sale": "",
+    "weight": "5 mg",
+    "stock": "instock",
+    "image": "shop/bpc-157.webp",
+    "gallery": [
+      "shop/bpc-157-base.webp",
+      "shop/bpc-157-cap.webp"
+    ],
+    "description": "<p><strong>Lyophilized compound supplied for laboratory research.</strong></p>\n<p>For laboratory research use only.<br>Not for human consumption.</p>\n"
+  },
+  {
+    "slug": "cagrilintide",
+    "title": "Cagrilintide",
+    "regular": "59.00",
+    "sale": "",
+    "weight": "5 mg",
+    "stock": "instock",
+    "image": "shop/cagrilintide.webp",
+    "gallery": [
+      "shop/cagrilintide-base.webp",
+      "shop/cagrilintide-cap.webp"
+    ],
+    "description": "<p><strong>Lyophilized compound supplied for laboratory research.</strong></p>\n<p>For laboratory research use only.<br>Not for human consumption.</p>\n"
+  },
+  {
+    "slug": "cjc-1295-without-dac",
+    "title": "CJC-1295 without DAC",
+    "regular": "52.00",
+    "sale": "",
+    "weight": "10 mg",
+    "stock": "instock",
+    "image": "shop/cjc-1295-without-dac.webp",
+    "gallery": [
+      "shop/cjc-1295-without-dac-base.webp",
+      "shop/cjc-1295-without-dac-cap.webp"
+    ],
+    "description": "<p><strong>Lyophilized compound supplied for laboratory research.</strong></p>\n<p>For laboratory research use only.<br>Not for human consumption.</p>\n"
+  },
+  {
+    "slug": "dsip",
+    "title": "DSIP",
+    "regular": "38.40",
+    "sale": "32.00",
+    "weight": "5 mg",
+    "stock": "instock",
+    "image": "shop/dsip.webp",
+    "gallery": [
+      "shop/dsip-base.webp",
+      "shop/dsip-cap.webp"
+    ],
+    "description": "<p><strong>Lyophilized compound supplied for laboratory research.</strong></p>\n<p>For laboratory research use only.<br>Not for human consumption.</p>\n"
+  },
+  {
+    "slug": "epithalon",
+    "title": "Epithalon",
+    "regular": "36.00",
+    "sale": "",
+    "weight": "10 mg",
+    "stock": "instock",
+    "image": "shop/epithalon.webp",
+    "gallery": [
+      "shop/epithalon-base.webp",
+      "shop/epithalon-cap.webp"
+    ],
+    "description": "<p><strong>Lyophilized compound supplied for laboratory research.</strong></p>\n<p>For laboratory research use only.<br>Not for human consumption.</p>\n"
+  },
+  {
+    "slug": "ghk-cu",
+    "title": "GHK-CU",
+    "regular": "44.00",
+    "sale": "",
+    "weight": "50 mg",
+    "stock": "instock",
+    "image": "shop/ghk-cu.webp",
+    "gallery": [
+      "shop/ghk-cu-base.webp",
+      "shop/ghk-cu-cap.webp"
+    ],
+    "description": "<p><strong>Lyophilized compound supplied for laboratory research.</strong></p>\n<p>For laboratory research use only.<br>Not for human consumption.</p>\n"
+  },
+  {
+    "slug": "ipamorelin",
+    "title": "Ipamorelin",
+    "regular": "38.00",
+    "sale": "",
+    "weight": "5 mg",
+    "stock": "instock",
+    "image": "shop/ipamorelin.webp",
+    "gallery": [
+      "shop/ipamorelin-base.webp",
+      "shop/ipamorelin-cap.webp"
+    ],
+    "description": "<p><strong>Lyophilized compound supplied for laboratory research.</strong></p>\n<p>For laboratory research use only.<br>Not for human consumption.</p>\n"
+  },
+  {
+    "slug": "mots-c",
+    "title": "MOTS-C",
+    "regular": "49.00",
+    "sale": "",
+    "weight": "10 mg",
+    "stock": "instock",
+    "image": "shop/mots-c.webp",
+    "gallery": [
+      "shop/mots-c-base.webp",
+      "shop/mots-c-cap.webp"
+    ],
+    "description": "<p><strong>Lyophilized compound supplied for laboratory research.</strong></p>\n<p>For laboratory research use only.<br>Not for human consumption.</p>\n"
+  }
+]

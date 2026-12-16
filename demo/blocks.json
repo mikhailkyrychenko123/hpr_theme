@@ -1,0 +1,862 @@
+{
+  "faq": {
+    "title": "HPR searchable FAQ",
+    "fields": {
+      "title": {
+        "type": "string",
+        "default": "Common questions",
+        "label": "Heading"
+      },
+      "items": {
+        "type": "array",
+        "default": [
+          {
+            "title": "What are these materials intended for?",
+            "body": "<p>Materials are intended for qualified laboratory, analytical and research applications only. They are not intended for human consumption or medical use.</p>"
+          },
+          {
+            "title": "Where can I find a Certificate of Analysis?",
+            "body": "<p>Review the available documentation on the relevant product page. If you need a specific lot document, <a href=\"{{url:contact}}\">contact us</a> with the product and lot number.</p>"
+          },
+          {
+            "title": "How can I check my order status?",
+            "body": "<p>Visit <a href=\"{{url:account}}\">My Account → Orders</a> to review your order history and available status information.</p>"
+          },
+          {
+            "title": "How do I update my shipping address?",
+            "body": "<p>Open <a href=\"{{url:account}}\">My Account → Addresses</a> to review your saved addresses.</p>"
+          },
+          {
+            "title": "How can I contact support?",
+            "body": "<p>Use the <a href=\"{{url:contact}}\">Contact us</a> form to send a question about documentation, orders or your account.</p>"
+          }
+        ],
+        "label": "Questions",
+        "control": "list",
+        "children": {
+          "title": {
+            "type": "string",
+            "default": "",
+            "label": "Question"
+          },
+          "body": {
+            "type": "string",
+            "default": "",
+            "label": "Answer (HTML allowed)",
+            "control": "textarea"
+          }
+        }
+      },
+      "contactUrl": {
+        "type": "string",
+        "default": "@contact",
+        "label": "Support link"
+      },
+      "background": {
+        "type": "string",
+        "default": "#fafafa",
+        "label": "Background",
+        "control": "color"
+      },
+      "foreground": {
+        "type": "string",
+        "default": "#111212",
+        "label": "Text color",
+        "control": "color"
+      }
+    }
+  },
+  "contact-info": {
+    "title": "HPR contact information",
+    "fields": {
+      "email": {
+        "type": "string",
+        "default": "CS@HotPeppers.us",
+        "label": "Email"
+      },
+      "phone": {
+        "type": "string",
+        "default": "973-552-0909",
+        "label": "Phone"
+      },
+      "address": {
+        "type": "string",
+        "default": "",
+        "label": "Address (optional)",
+        "control": "textarea"
+      },
+      "background": {
+        "type": "string",
+        "default": "#fafafa",
+        "label": "Background",
+        "control": "color"
+      },
+      "foreground": {
+        "type": "string",
+        "default": "#111212",
+        "label": "Text color",
+        "control": "color"
+      }
+    }
+  },
+  "product-referral": {
+    "title": "HPR product referral",
+    "fields": {}
+  },
+  "page-heading": {
+    "title": "HPR page heading",
+    "fields": {
+      "title": {
+        "type": "string",
+        "default": "",
+        "label": "Title (leave blank for page title)"
+      },
+      "description": {
+        "type": "string",
+        "default": "",
+        "label": "Description override",
+        "control": "textarea"
+      },
+      "image": {
+        "type": "object",
+        "default": {
+          "id": 0,
+          "url": "",
+          "file": ""
+        },
+        "label": "Image override",
+        "control": "media"
+      },
+      "showArt": {
+        "type": "boolean",
+        "default": true,
+        "label": "Show illustration or icon"
+      },
+      "headingSize": {
+        "type": "number",
+        "default": 64,
+        "label": "Heading maximum (px)",
+        "min": 26,
+        "max": 100
+      },
+      "background": {
+        "type": "string",
+        "default": "#fafafa",
+        "label": "Background",
+        "control": "color"
+      },
+      "foreground": {
+        "type": "string",
+        "default": "#111212",
+        "label": "Text color",
+        "control": "color"
+      }
+    }
+  },
+  "announcement": {
+    "title": "HPR top bar",
+    "fields": {
+      "text": {
+        "type": "string",
+        "default": "For laboratory research use only",
+        "label": "Text"
+      },
+      "background": {
+        "type": "string",
+        "default": "#c90020",
+        "label": "Background",
+        "control": "color"
+      },
+      "foreground": {
+        "type": "string",
+        "default": "#ffffff",
+        "label": "Text color",
+        "control": "color"
+      },
+      "fontSize": {
+        "type": "number",
+        "default": 19,
+        "label": "Font size (px)",
+        "min": 10,
+        "max": 40
+      }
+    }
+  },
+  "brand": {
+    "title": "HPR logo",
+    "fields": {
+      "image": {
+        "type": "object",
+        "default": {
+          "id": 0,
+          "url": "",
+          "file": "logo.webp"
+        },
+        "label": "Logo",
+        "control": "media"
+      },
+      "width": {
+        "type": "number",
+        "default": 235,
+        "label": "Width (px)",
+        "min": 60,
+        "max": 350
+      },
+      "url": {
+        "type": "string",
+        "default": "@home",
+        "label": "Link"
+      }
+    }
+  },
+  "actions": {
+    "title": "HPR account and cart",
+    "fields": {
+      "showAccount": {
+        "type": "boolean",
+        "default": true,
+        "label": "Show account"
+      },
+      "showCart": {
+        "type": "boolean",
+        "default": true,
+        "label": "Show cart"
+      },
+      "accountUrl": {
+        "type": "string",
+        "default": "",
+        "label": "Account URL (optional)"
+      },
+      "cartUrl": {
+        "type": "string",
+        "default": "",
+        "label": "Cart URL (optional)"
+      }
+    }
+  },
+  "ticker": {
+    "title": "HPR ticker",
+    "fields": {
+      "lines": {
+        "type": "array",
+        "default": [
+          "Research use only · Product documentation · Shipping information",
+          "Explore Certificates of Analysis · Review available lot documentation",
+          "Need help? · Find shipping and account information"
+        ],
+        "label": "Text lines",
+        "control": "lines"
+      },
+      "speed": {
+        "type": "number",
+        "default": 28,
+        "label": "Scroll duration (seconds)",
+        "min": 5,
+        "max": 120
+      },
+      "background": {
+        "type": "string",
+        "default": "#e8e8e8",
+        "label": "Background",
+        "control": "color"
+      },
+      "foreground": {
+        "type": "string",
+        "default": "#111212",
+        "label": "Text color",
+        "control": "color"
+      },
+      "fontSize": {
+        "type": "number",
+        "default": 15,
+        "label": "Font size (px)",
+        "min": 10,
+        "max": 32
+      },
+      "animate": {
+        "type": "boolean",
+        "default": true,
+        "label": "Animate"
+      }
+    }
+  },
+  "hero": {
+    "title": "HPR hero slider",
+    "fields": {
+      "slides": {
+        "type": "array",
+        "default": [
+          {
+            "title": "Hot",
+            "accent": "Peppers",
+            "suffix": "Research",
+            "motto": "Research|Discover|Advance",
+            "description": "High-quality research compounds for laboratory use and scientific exploration.",
+            "label": "Browse shop",
+            "url": "@shop",
+            "image": {
+              "id": 0,
+              "url": "",
+              "file": "hero-vial.webp"
+            },
+            "reverse": false
+          },
+          {
+            "title": "Featured",
+            "accent": "Compounds",
+            "suffix": "",
+            "motto": "Explore|Compare|Research",
+            "description": "Explore our selection of lyophilized compounds for laboratory research.",
+            "label": "Explore compounds",
+            "url": "#compounds",
+            "image": {
+              "id": 0,
+              "url": "",
+              "file": "hero-shelf.webp"
+            },
+            "reverse": true
+          },
+          {
+            "title": "Research",
+            "accent": "Resources",
+            "suffix": "",
+            "motto": "Learn|Review|Discover",
+            "description": "Find documentation and helpful information for your research.",
+            "label": "Explore resources",
+            "url": "#resources",
+            "image": {
+              "id": 0,
+              "url": "",
+              "file": "hero-book.webp"
+            },
+            "reverse": false
+          }
+        ],
+        "label": "Slides",
+        "control": "list",
+        "children": {
+          "title": {
+            "type": "string",
+            "default": "",
+            "label": "Title"
+          },
+          "accent": {
+            "type": "string",
+            "default": "",
+            "label": "Red text"
+          },
+          "suffix": {
+            "type": "string",
+            "default": "",
+            "label": "Second line"
+          },
+          "motto": {
+            "type": "string",
+            "default": "",
+            "label": "Motto, separated by |"
+          },
+          "description": {
+            "type": "string",
+            "default": "",
+            "label": "Description",
+            "control": "textarea"
+          },
+          "label": {
+            "type": "string",
+            "default": "Browse shop",
+            "label": "Button label"
+          },
+          "url": {
+            "type": "string",
+            "default": "@shop",
+            "label": "Button URL"
+          },
+          "image": {
+            "type": "object",
+            "default": {
+              "id": 0,
+              "url": "",
+              "file": ""
+            },
+            "label": "Slide image",
+            "control": "media"
+          },
+          "reverse": {
+            "type": "boolean",
+            "default": false,
+            "label": "Image on left"
+          }
+        }
+      },
+      "interval": {
+        "type": "number",
+        "default": 7,
+        "label": "Auto advance (seconds)",
+        "min": 3,
+        "max": 60
+      },
+      "autoplay": {
+        "type": "boolean",
+        "default": true,
+        "label": "Auto advance"
+      },
+      "accentColor": {
+        "type": "string",
+        "default": "#c90020",
+        "label": "Accent color",
+        "control": "color"
+      },
+      "headingSize": {
+        "type": "number",
+        "default": 94,
+        "label": "Heading maximum (px)",
+        "min": 36,
+        "max": 110
+      },
+      "background": {
+        "type": "string",
+        "default": "#fafafa",
+        "label": "Background",
+        "control": "color"
+      },
+      "foreground": {
+        "type": "string",
+        "default": "#111212",
+        "label": "Text color",
+        "control": "color"
+      }
+    }
+  },
+  "featured": {
+    "title": "HPR featured compounds",
+    "fields": {
+      "title": {
+        "type": "string",
+        "default": "Featured Compounds",
+        "label": "Heading"
+      },
+      "description": {
+        "type": "string",
+        "default": "Browse our selection of research compounds, lyophilized for laboratory use.",
+        "label": "Description",
+        "control": "textarea"
+      },
+      "productIds": {
+        "type": "string",
+        "default": "",
+        "label": "Product IDs, comma separated (optional)"
+      },
+      "limit": {
+        "type": "number",
+        "default": 2,
+        "label": "Products",
+        "min": 1,
+        "max": 8
+      },
+      "columns": {
+        "type": "number",
+        "default": 2,
+        "label": "Columns",
+        "min": 1,
+        "max": 4
+      },
+      "cardBackground": {
+        "type": "string",
+        "default": "#e8e8e8",
+        "label": "Card background",
+        "control": "color"
+      },
+      "showPrice": {
+        "type": "boolean",
+        "default": true,
+        "label": "Show prices"
+      },
+      "showDescription": {
+        "type": "boolean",
+        "default": true,
+        "label": "Show description"
+      },
+      "headingSize": {
+        "type": "number",
+        "default": 60,
+        "label": "Heading maximum (px)",
+        "min": 26,
+        "max": 80
+      },
+      "anchor": {
+        "type": "string",
+        "default": "compounds",
+        "label": "Section anchor"
+      },
+      "background": {
+        "type": "string",
+        "default": "#fafafa",
+        "label": "Background",
+        "control": "color"
+      },
+      "foreground": {
+        "type": "string",
+        "default": "#111212",
+        "label": "Text color",
+        "control": "color"
+      }
+    }
+  },
+  "materials": {
+    "title": "HPR research material tabs",
+    "fields": {
+      "title": {
+        "type": "string",
+        "default": "Premium Research Materials",
+        "label": "Heading"
+      },
+      "headingSize": {
+        "type": "number",
+        "default": 60,
+        "label": "Heading maximum (px)",
+        "min": 26,
+        "max": 80
+      },
+      "items": {
+        "type": "array",
+        "default": [
+          {
+            "title": "Research Standards",
+            "body": "<h3>Research Standards</h3>\n<p>Hot Peppers Research provides research materials intended exclusively for qualified laboratory, analytical and educational research applications. Our focus is straightforward: clearly identified materials, accessible documentation, dependable order handling and responsive customer support.</p>\n<h3>Our Commitment to Research Quality</h3>\n<h3>Clear Product Information</h3>\n<p>Products are identified with relevant specifications and research-use labeling so qualified researchers can make informed procurement decisions. We believe transparency matters. Every product page is designed to provide clear, straightforward information so researchers can understand exactly what they are purchasing. Product listings include important details such as product identity, quantity, format, and available testing or verification information when applicable.</p>\n<p>Our goal is to keep product information easy to find, easy to understand, and free from unnecessary or misleading claims. Products offered by Hot Peppers Research are intended strictly for laboratory and research purposes only and are not intended for human consumption, medical use, diagnosis, treatment, or prevention of any disease.</p>",
+            "icon": "flask"
+          },
+          {
+            "title": "Documentation",
+            "body": "<h3>Documentation</h3>\n<p>We believe researchers should be able to review important product information before making a purchasing decision. Available documentation, product specifications and independent testing information are presented as clearly as possible to support responsible laboratory procurement.</p>\n<h3>Independent Verification</h3>\n<p>Third-party testing documentation is made available where applicable. Researchers should review the documentation associated with each individual product rather than relying on generalized purity or quality claims. Quality and transparency are important to us. Products offered by Hot Peppers Research always undergo independent third-party analytical testing to help verify important research specifications such as identity, purity, and other applicable quality characteristics.</p>\n<p>When testing documentation is available, relevant reports or Certificates of Analysis (COAs) will be provided so researchers can review the reported laboratory results for themselves. We believe providing access to independent analytical information helps support transparency, consistency, and informed purchasing decisions.</p>\n<p>All products are offered strictly for laboratory and research purposes only and are not intended for human consumption, medical use, diagnosis, treatment, or prevention of any disease.</p>",
+            "icon": "flask"
+          },
+          {
+            "title": "Research Use Disclaimer",
+            "body": "<h3>Research Use Disclaimer</h3>\n<p>All products on this site are for research and development, laboratory, or analytical use only; they are not for human consumption, medical, diagnostic, cosmetic, veterinary, or any other non-research application. The statements and products have not been evaluated by the U.S. Food and Drug Administration and are not intended to diagnose, treat, cure, or prevent any disease. Hot Peppers Research is not a compounding pharmacy or chemical compounding facility as defined under section 503A of the Federal Food, Drug, and Cosmetic Act, nor an outsourcing facility as defined under section 503B.</p>\n<h3>Responsible Research Use</h3>\n<p>Hot Peppers Research materials are sold strictly for laboratory research and analytical purposes. Products are not intended for human or veterinary use, consumption, diagnosis, treatment, prevention or mitigation of any disease or medical condition.</p>\n<p>Researchers are responsible for ensuring that their purchase, possession and use comply with all applicable laws, institutional requirements and laboratory safety procedures.</p>",
+            "icon": "shield"
+          },
+          {
+            "title": "USA-Based Order Fulfillment",
+            "body": "<h3>USA-Based Order Fulfillment</h3>\n<p>Orders are processed and fulfilled from the United States according to our published processing, shipping and customer-service policies. Orders from Hot Peppers Research are fulfilled and shipped from within the United States, helping provide a straightforward and dependable ordering experience for our customers.</p>\n<p>Our fulfillment process is designed around careful order handling, accurate packaging, and timely processing. Orders are prepared domestically and provided with tracking information when available, so customers can follow their shipment from fulfillment through delivery.</p>\n<p>By maintaining USA-based fulfillment, we can keep greater oversight of the order-handling process and provide responsive customer support when questions arise. Our goal is simple: accurate orders, reliable fulfillment, and clear communication from the time an order is placed until it reaches its destination.</p>",
+            "icon": "truck"
+          },
+          {
+            "title": "Learn More",
+            "body": "<h3>Learn More</h3>\n<h3>Learn More About Hot Peppers Research</h3>\n<p>Explore our research standards, testing information, shipping policies and frequently asked questions to learn more about how Hot Peppers Research supports qualified researchers.</p>",
+            "icon": "book"
+          }
+        ],
+        "label": "Tabs",
+        "control": "list",
+        "children": {
+          "title": {
+            "type": "string",
+            "default": "",
+            "label": "Tab title"
+          },
+          "body": {
+            "type": "string",
+            "default": "",
+            "label": "Content (HTML allowed)",
+            "control": "textarea"
+          },
+          "icon": {
+            "type": "string",
+            "default": "document",
+            "label": "Icon",
+            "control": "icon"
+          }
+        }
+      },
+      "background": {
+        "type": "string",
+        "default": "#fafafa",
+        "label": "Background",
+        "control": "color"
+      },
+      "foreground": {
+        "type": "string",
+        "default": "#111212",
+        "label": "Text color",
+        "control": "color"
+      }
+    }
+  },
+  "resources": {
+    "title": "HPR resource links",
+    "fields": {
+      "title": {
+        "type": "string",
+        "default": "Research Resources",
+        "label": "Heading"
+      },
+      "headingSize": {
+        "type": "number",
+        "default": 60,
+        "label": "Heading maximum (px)",
+        "min": 26,
+        "max": 80
+      },
+      "description": {
+        "type": "string",
+        "default": "Helpful resources for a clear and informed research experience.",
+        "label": "Description"
+      },
+      "items": {
+        "type": "array",
+        "default": [
+          {
+            "title": "COAs",
+            "description": "Learn about Certificates of Analysis (COAs).",
+            "url": "@coa",
+            "icon": "resource-coa"
+          },
+          {
+            "title": "Research Use",
+            "description": "Materials intended for laboratory research use only.",
+            "url": "@fda",
+            "icon": "resource-research"
+          },
+          {
+            "title": "Shipping & Support",
+            "description": "Order processing, shipping details, and support.",
+            "url": "@contact",
+            "icon": "resource-shipping"
+          }
+        ],
+        "label": "Links",
+        "control": "list",
+        "children": {
+          "title": {
+            "type": "string",
+            "default": "",
+            "label": "Title"
+          },
+          "description": {
+            "type": "string",
+            "default": "",
+            "label": "Description",
+            "control": "textarea"
+          },
+          "url": {
+            "type": "string",
+            "default": "@contact",
+            "label": "URL"
+          },
+          "icon": {
+            "type": "string",
+            "default": "document",
+            "label": "Icon",
+            "control": "icon"
+          }
+        }
+      },
+      "anchor": {
+        "type": "string",
+        "default": "resources",
+        "label": "Section anchor"
+      },
+      "background": {
+        "type": "string",
+        "default": "#fafafa",
+        "label": "Background",
+        "control": "color"
+      },
+      "foreground": {
+        "type": "string",
+        "default": "#111212",
+        "label": "Text color",
+        "control": "color"
+      }
+    }
+  },
+  "knowledge": {
+    "title": "HPR knowledge banner",
+    "fields": {
+      "title": {
+        "type": "string",
+        "default": "Knowledge Base",
+        "label": "Heading"
+      },
+      "headingSize": {
+        "type": "number",
+        "default": 60,
+        "label": "Heading maximum (px)",
+        "min": 26,
+        "max": 80
+      },
+      "description": {
+        "type": "string",
+        "default": "Access guides, documentation, and key information for our research materials.",
+        "label": "Description",
+        "control": "textarea"
+      },
+      "label": {
+        "type": "string",
+        "default": "Explore the knowledge base",
+        "label": "Button label"
+      },
+      "url": {
+        "type": "string",
+        "default": "@knowledge",
+        "label": "URL"
+      },
+      "image": {
+        "type": "object",
+        "default": {
+          "id": 0,
+          "url": "",
+          "file": "knowledge-banner.webp"
+        },
+        "label": "Image",
+        "control": "media"
+      },
+      "background": {
+        "type": "string",
+        "default": "#fafafa",
+        "label": "Background",
+        "control": "color"
+      },
+      "foreground": {
+        "type": "string",
+        "default": "#111212",
+        "label": "Text color",
+        "control": "color"
+      }
+    }
+  },
+  "footer": {
+    "title": "HPR footer",
+    "fields": {
+      "helpTitle": {
+        "type": "string",
+        "default": "Need help?",
+        "label": "Help heading"
+      },
+      "contactTitle": {
+        "type": "string",
+        "default": "Get in touch",
+        "label": "Contact heading"
+      },
+      "newsletterTitle": {
+        "type": "string",
+        "default": "Subscribe to newsletter",
+        "label": "Newsletter heading"
+      },
+      "brandLine": {
+        "type": "string",
+        "default": "Hot Peppers Research | Research Peptides",
+        "label": "Brand line"
+      },
+      "email": {
+        "type": "string",
+        "default": "CS@HotPeppers.us",
+        "label": "Email"
+      },
+      "phone": {
+        "type": "string",
+        "default": "973-552-0909",
+        "label": "Phone"
+      },
+      "contactUrl": {
+        "type": "string",
+        "default": "@contact",
+        "label": "Contact URL"
+      },
+      "newsletterShortcode": {
+        "type": "string",
+        "default": "",
+        "label": "Newsletter form shortcode",
+        "control": "textarea"
+      },
+      "copyright": {
+        "type": "string",
+        "default": "© 2026 Hot Peppers Research. All Rights Reserved. Products are intended strictly for laboratory research purposes and are not for human or veterinary use.",
+        "label": "Copyright"
+      },
+      "links": {
+        "type": "array",
+        "default": [
+          {
+            "title": "Privacy Policy",
+            "url": "@privacy"
+          },
+          {
+            "title": "Terms & Conditions",
+            "url": "@terms"
+          },
+          {
+            "title": "Refunds & Returns Policy",
+            "url": "@refunds"
+          },
+          {
+            "title": "Shipping Policy",
+            "url": "@shipping"
+          },
+          {
+            "title": "FDA Disclaimer",
+            "url": "@fda"
+          },
+          {
+            "title": "FAQ",
+            "url": "@faq"
+          },
+          {
+            "title": "Knowledge Base",
+            "url": "@knowledge"
+          }
+        ],
+        "label": "Footer links",
+        "control": "list",
+        "children": {
+          "title": {
+            "type": "string",
+            "default": "",
+            "label": "Label"
+          },
+          "url": {
+            "type": "string",
+            "default": "",
+            "label": "URL"
+          }
+        }
+      }
+    }
+  },
+  "divider": {
+    "title": "HPR red wave",
+    "fields": {
+      "color": {
+        "type": "string",
+        "default": "#c90020",
+        "label": "Color",
+        "control": "color"
+      }
+    }
+  },
+  "catalog-filters": {
+    "title": "HPR catalog filters",
+    "fields": {
+      "title": {
+        "type": "string",
+        "default": "Filters",
+        "label": "Heading"
+      },
+      "showCategory": {
+        "type": "boolean",
+        "default": true,
+        "label": "Category"
+      },
+      "showPrice": {
+        "type": "boolean",
+        "default": true,
+        "label": "Price"
+      },
+      "showStock": {
+        "type": "boolean",
+        "default": true,
+        "label": "In stock"
+      }
+    }
+  }
+}
