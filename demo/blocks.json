@@ -1010,9 +1010,19 @@
         "default": true,
         "label": "Category"
       },
-      "showPrice": {
+      "showSearch": {
         "type": "boolean",
         "default": true,
+        "label": "Product search"
+      },
+      "showVialWeight": {
+        "type": "boolean",
+        "default": true,
+        "label": "Vial weight"
+      },
+      "showPrice": {
+        "type": "boolean",
+        "default": false,
         "label": "Price"
       },
       "showStock": {
@@ -1020,6 +1030,13 @@
         "default": true,
         "label": "In stock"
       }
+    }
+  },
+  "shop-heading": {
+    "title": "HPR shop heading",
+    "fields": {
+      "title": {"type": "string", "default": "Shop", "label": "Title"},
+      "subtitle": {"type": "string", "default": "Research compounds", "label": "Subtitle"}
     }
   }
 }

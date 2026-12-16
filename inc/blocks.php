@@ -316,6 +316,8 @@ function hpr_render_block( $a, $content, $block ) {
         echo '</div>';
         if ( $a['animate'] ) echo '<button type="button" class="hpr-ticker-pause" aria-label="Pause scrolling text" aria-pressed="false">Ⅱ</button>';
         echo '</div></div>';
+    } elseif ( 'shop-heading' === $name ) {
+        echo '<header ' . $wrap . '><h1>' . esc_html( $a['title'] ?? 'Shop' ) . '</h1><p>' . esc_html( $a['subtitle'] ?? 'Research compounds' ) . '</p></header>';
     } elseif ( 'hero' === $name ) {
         wp_enqueue_script( 'hpr-view' );
         $slides = array_values( array_filter( $a['slides'], 'is_array' ) );
@@ -373,11 +375,24 @@ function hpr_render_block( $a, $content, $block ) {
     } elseif ( 'catalog-filters' === $name ) {
         $action = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : hpr_url( '@shop' );
         echo '<aside ' . $wrap . '><h2>' . esc_html( $a['title'] ) . '</h2><form method="get" action="' . esc_url( $action ) . '">';
+        if ( ! empty( $a['showSearch'] ) ) {
+            $search = isset( $_GET['hpr_search'] ) && is_scalar( $_GET['hpr_search'] ) ? sanitize_text_field( wp_unslash( $_GET['hpr_search'] ) ) : '';
+            echo '<label>Search products<input type="search" name="hpr_search" value="' . esc_attr( $search ) . '" placeholder="Search compounds"></label>';
+        }
         if ( $a['showCategory'] && taxonomy_exists( 'product_cat' ) ) {
             $terms = get_terms( array( 'taxonomy'=>'product_cat', 'hide_empty'=>true ) );
             $selected = isset( $_GET['hpr_category'] ) ? sanitize_title( wp_unslash( $_GET['hpr_category'] ) ) : '';
             echo '<label>Category<select name="hpr_category"><option value="">All categories</option>';
             if ( ! is_wp_error( $terms ) ) foreach ( $terms as $term ) echo '<option value="' . esc_attr( $term->slug ) . '"' . selected( $selected, $term->slug, false ) . '>' . esc_html( $term->name ) . '</option>';
+            echo '</select></label>';
+        }
+        if ( ! empty( $a['showVialWeight'] ) ) {
+            $taxonomy = taxonomy_exists( 'pa_vial-weight' ) ? 'pa_vial-weight' : ( taxonomy_exists( 'pa_weight' ) ? 'pa_weight' : '' );
+            $terms = $taxonomy ? get_terms( array( 'taxonomy'=>$taxonomy, 'hide_empty'=>true ) ) : array();
+            $selected = isset( $_GET['hpr_vial_weight'] ) ? sanitize_title( wp_unslash( $_GET['hpr_vial_weight'] ) ) : '';
+            echo '<label>Vial weight<select name="hpr_vial_weight"><option value="">Any weight</option>';
+            if ( $taxonomy && ! is_wp_error( $terms ) && $terms ) foreach ( $terms as $term ) echo '<option value="' . esc_attr( $term->slug ) . '"' . selected( $selected, $term->slug, false ) . '>' . esc_html( $term->name ) . '</option>';
+            else foreach ( array( '5-mg'=>'5 mg', '10-mg'=>'10 mg', '20-mg'=>'20 mg', '50-mg'=>'50 mg' ) as $slug=>$label ) echo '<option value="' . esc_attr( $slug ) . '"' . selected( $selected, $slug, false ) . '>' . esc_html( $label ) . '</option>';
             echo '</select></label>';
         }
         if ( $a['showPrice'] ) {
@@ -388,7 +403,7 @@ function hpr_render_block( $a, $content, $block ) {
             }
         }
         if ( $a['showStock'] ) echo '<label class="hpr-filter-check"><input type="checkbox" name="hpr_stock" value="1"' . checked( isset( $_GET['hpr_stock'] ) && '1' === $_GET['hpr_stock'], true, false ) . '> In stock only</label>';
-        echo '<button type="submit" class="hpr-button">Apply filters</button><a href="' . esc_url( $action ) . '">Clear filters</a></form></aside>';
+        echo '<button type="submit" class="hpr-button">Apply filters →</button><a class="hpr-catalog-clear" href="' . esc_url( $action ) . '">Clear filters</a></form></aside>';
     } elseif ( 'materials' === $name ) {
         wp_enqueue_script( 'hpr-view' );
         $uid = wp_unique_id( 'hpr-tabs-' );

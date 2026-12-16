@@ -115,12 +115,57 @@ add_action( 'pre_get_posts', function ( $query ) {
         $tax[] = array( 'taxonomy'=>'product_cat', 'field'=>'slug', 'terms'=>sanitize_title( wp_unslash( $_GET['hpr_category'] ) ) );
         $query->set( 'tax_query', $tax );
     }
+    if ( ! empty( $_GET['hpr_vial_weight'] ) && is_scalar( $_GET['hpr_vial_weight'] ) ) {
+        $taxonomy = taxonomy_exists( 'pa_vial-weight' ) ? 'pa_vial-weight' : ( taxonomy_exists( 'pa_weight' ) ? 'pa_weight' : '' );
+        if ( $taxonomy ) {
+            $tax = (array) $query->get( 'tax_query' );
+            $tax[] = array( 'taxonomy'=>$taxonomy, 'field'=>'slug', 'terms'=>sanitize_title( wp_unslash( $_GET['hpr_vial_weight'] ) ) );
+            $query->set( 'tax_query', $tax );
+        } else {
+            $weight = sanitize_title( wp_unslash( $_GET['hpr_vial_weight'] ) );
+            if ( $weight ) {
+                $meta = (array) $query->get( 'meta_query' );
+                $meta[] = array( 'key'=>'_hpr_vial_weight', 'value'=>$weight, 'compare'=>'=' );
+                $query->set( 'meta_query', $meta );
+            }
+        }
+    }
+    if ( ! empty( $_GET['hpr_search'] ) && is_scalar( $_GET['hpr_search'] ) ) $query->set( 's', sanitize_text_field( wp_unslash( $_GET['hpr_search'] ) ) );
     if ( isset( $_GET['hpr_stock'] ) && '1' === $_GET['hpr_stock'] ) {
         $meta = (array) $query->get( 'meta_query' );
         $meta[] = array( 'key'=>'_stock_status', 'value'=>'instock', 'compare'=>'=' );
         $query->set( 'meta_query', $meta );
     }
 }, 20 );
+add_action( 'woocommerce_product_options_general_product_data', function () {
+    if ( function_exists( 'woocommerce_wp_select' ) ) woocommerce_wp_select( array(
+        'id'=>'_hpr_catalog_badge', 'label'=>'Shop badge', 'desc_tip'=>true,
+        'description'=>'Optional label shown on the product image in the shop catalog.',
+        'options'=>array( ''=>'No badge', 'out-of-stock'=>'Out of stock', 'sale'=>'Sale', 'backorder'=>'Backorder' ),
+    ) );
+} );
+add_action( 'woocommerce_admin_process_product_object', function ( $product ) {
+    if ( isset( $_POST['_hpr_catalog_badge'] ) ) {
+        $badge = sanitize_key( wp_unslash( $_POST['_hpr_catalog_badge'] ) );
+        $product->update_meta_data( '_hpr_catalog_badge', in_array( $badge, array( '', 'out-of-stock', 'sale', 'backorder' ), true ) ? $badge : '' );
+    }
+} );
+add_filter( 'render_block_woocommerce/product-image', function ( $html, $block ) {
+    if ( ! function_exists( 'wc_get_product' ) || ! is_shop() && ! is_product_taxonomy() ) return $html;
+    $product = wc_get_product( get_the_ID() );
+    if ( ! $product ) return $html;
+    $badge = (string) $product->get_meta( '_hpr_catalog_badge' );
+    if ( '' === $badge ) {
+        $slug = $product->get_slug();
+        if ( 'adamax' === $slug ) $badge = 'out-of-stock';
+        elseif ( 'ahk-cu' === $slug ) $badge = 'sale';
+    }
+    $labels = array( 'out-of-stock'=>'Out of stock', 'sale'=>'Sale', 'backorder'=>'Backorder' );
+    if ( ! isset( $labels[$badge] ) ) return $html;
+    $markup = '<span class="hpr-product-badge hpr-product-badge--' . esc_attr( $badge ) . '">' . esc_html( $labels[$badge] ) . '</span>';
+    $pos = strrpos( $html, '</' );
+    return false === $pos ? $html . $markup : substr( $html, 0, $pos ) . $markup . substr( $html, $pos );
+}, 20, 2 );
 add_action( 'woocommerce_product_options_general_product_data', function () {
     if ( function_exists( 'woocommerce_wp_text_input' ) ) {
         woocommerce_wp_text_input( array( 'id'=>'_hpr_coa_url', 'label'=>'Batch COA URL',
