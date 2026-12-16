@@ -66,6 +66,9 @@ add_action( 'after_setup_theme', function () {
 add_action( 'wp_enqueue_scripts', function () {
     wp_enqueue_style( 'hpr-theme', get_theme_file_uri( 'assets/css/theme.css' ), array(), (string) filemtime( get_theme_file_path( 'assets/css/theme.css' ) ) );
     wp_enqueue_script( 'hpr-mini-cart-title', get_theme_file_uri( 'assets/js/mini-cart-title.js' ), array(), (string) filemtime( get_theme_file_path( 'assets/js/mini-cart-title.js' ) ), true );
+    if ( function_exists( 'is_product' ) && is_product() ) {
+        wp_enqueue_script( 'hpr-single-product', get_theme_file_uri( 'assets/js/single-product.js' ), array(), (string) filemtime( get_theme_file_path( 'assets/js/single-product.js' ) ), true );
+    }
 } );
 function hpr_ticker_is_visible() {
     if ( is_singular( array( 'page', 'product' ) ) ) {
@@ -87,6 +90,56 @@ add_action( 'customize_register', function ( $customize ) {
         $customize->add_setting( $setting, array( 'default'=>false, 'sanitize_callback'=>'wp_validate_boolean', 'transport'=>'refresh' ) );
         $customize->add_control( $setting, array( 'section'=>'hpr_ticker_visibility', 'label'=>$label, 'type'=>'checkbox' ) );
     }
+} );
+add_action( 'customize_register', function ( $customize ) {
+    $customize->add_section( 'hpr_product_page', array(
+        'title'       => 'Product page',
+        'priority'    => 37,
+        'description' => 'Control the product gallery and information tabs across product pages.',
+    ) );
+    $customize->add_setting( 'hpr_product_gallery_thumbnails', array(
+        'default'           => 'left',
+        'sanitize_callback' => function ( $value ) { return in_array( $value, array( 'left', 'below' ), true ) ? $value : 'left'; },
+        'transport'         => 'refresh',
+    ) );
+    $customize->add_control( 'hpr_product_gallery_thumbnails', array(
+        'section' => 'hpr_product_page',
+        'label'   => 'Product gallery thumbnails',
+        'type'    => 'radio',
+        'choices' => array( 'left' => 'To the left of the main image', 'below' => 'Below the main image' ),
+    ) );
+
+    $tabs = array(
+        'description'            => array( 'Description tab', true ),
+        'coa'                    => array( 'COA tab', true ),
+        'additional_information' => array( 'Additional information tab', false ),
+        'fda_disclaimer'         => array( 'FDA Disclaimer tab', true ),
+        'reviews'                => array( 'Reviews tab', false ),
+    );
+    foreach ( $tabs as $slug => $tab ) {
+        $setting = 'hpr_product_tab_' . $slug;
+        $customize->add_setting( $setting, array( 'default' => $tab[1], 'sanitize_callback' => 'wp_validate_boolean', 'transport' => 'refresh' ) );
+        $customize->add_control( $setting, array( 'section' => 'hpr_product_page', 'label' => $tab[0], 'type' => 'checkbox' ) );
+    }
+
+    $customize->add_setting( 'hpr_product_read_more_enabled', array( 'default' => true, 'sanitize_callback' => 'wp_validate_boolean', 'transport' => 'refresh' ) );
+    $customize->add_control( 'hpr_product_read_more_enabled', array( 'section' => 'hpr_product_page', 'label' => 'Show Read more for long descriptions', 'type' => 'checkbox' ) );
+    $customize->add_setting( 'hpr_product_read_more_chars', array( 'default' => 1200, 'sanitize_callback' => 'absint', 'transport' => 'refresh' ) );
+    $customize->add_control( 'hpr_product_read_more_chars', array( 'section' => 'hpr_product_page', 'label' => 'Read more threshold (characters)', 'type' => 'number', 'input_attrs' => array( 'min' => 100, 'step' => 100 ) ) );
+
+    foreach ( array( 1, 2, 3 ) as $number ) {
+        $customize->add_setting( 'hpr_product_custom_tab_' . $number . '_title', array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field', 'transport' => 'refresh' ) );
+        $customize->add_control( 'hpr_product_custom_tab_' . $number . '_title', array( 'section' => 'hpr_product_page', 'label' => 'Custom tab ' . $number . ' title', 'type' => 'text' ) );
+        $customize->add_setting( 'hpr_product_custom_tab_' . $number . '_content', array( 'default' => '', 'sanitize_callback' => 'wp_kses_post', 'transport' => 'refresh' ) );
+        $customize->add_control( 'hpr_product_custom_tab_' . $number . '_content', array( 'section' => 'hpr_product_page', 'label' => 'Custom tab ' . $number . ' content (HTML allowed)', 'type' => 'textarea' ) );
+    }
+} );
+add_filter( 'body_class', function ( $classes ) {
+    if ( function_exists( 'is_product' ) && is_product() ) {
+        $position = get_theme_mod( 'hpr_product_gallery_thumbnails', 'left' );
+        $classes[] = 'hpr-gallery-thumbnails-' . ( 'below' === $position ? 'below' : 'left' );
+    }
+    return $classes;
 } );
 add_action( 'add_meta_boxes', function () {
     foreach ( array( 'page', 'product' ) as $type ) add_meta_box( 'hpr-ticker-visibility', 'Announcement ticker', 'hpr_ticker_visibility_box', $type, 'side' );
@@ -216,21 +269,59 @@ add_action( 'woocommerce_admin_process_product_object', function ( $product ) {
         $product->update_meta_data( '_hpr_coa_url', esc_url_raw( wp_unslash( $_POST['_hpr_coa_url'] ) ) );
     }
 } );
+function hpr_render_product_description_tab() {
+    $content = (string) get_post_field( 'post_content', get_the_ID() );
+    $content = preg_replace( '~<h[1-6][^>]*>\s*Description\s*</h[1-6]>~i', '', $content, 1 );
+    $content = preg_replace( '~<h[1-6][^>]*>.*?FDA Disclaimer.*?</h[1-6]>\s*<h[1-6][^>]*>.*?FOR RESEARCH USE ONLY.*?</h[1-6]>\s*<p\b[^>]*>.*?laboratory research purposes by qualified professionals.*?</p>~is', '', $content, 1 );
+    $content = apply_filters( 'the_content', $content );
+    $plain   = trim( wp_strip_all_tags( $content ) );
+    $enabled = get_theme_mod( 'hpr_product_read_more_enabled', true );
+    $limit   = max( 100, absint( get_theme_mod( 'hpr_product_read_more_chars', 1200 ) ) );
+    $length  = function_exists( 'mb_strlen' ) ? mb_strlen( $plain ) : strlen( $plain );
+
+    echo '<h2>' . esc_html__( 'Description', 'hpr-theme' ) . '</h2>';
+    echo '<div class="hpr-product-description-copy"' . ( $enabled && $length > $limit ? ' data-hpr-read-more="1" data-character-limit="' . esc_attr( $limit ) . '"' : '' ) . '>' . $content . '</div>';
+    if ( $enabled && $length > $limit ) echo '<button type="button" class="hpr-read-more-button" hidden>' . esc_html__( 'Read more', 'hpr-theme' ) . '</button>';
+}
+
 add_filter( 'woocommerce_product_tabs', function ( $tabs ) {
     if ( ! function_exists( 'is_product' ) || ! is_product() ) return $tabs;
-    if ( ! isset( $tabs['hpr_coa'] ) ) $tabs['hpr_coa'] = array(
-        'title'=>'COA', 'priority'=>15, 'callback'=>function () {
+
+    $visible = array(
+        'description'            => get_theme_mod( 'hpr_product_tab_description', true ),
+        'hpr_coa'                => get_theme_mod( 'hpr_product_tab_coa', true ),
+        'additional_information' => get_theme_mod( 'hpr_product_tab_additional_information', false ),
+        'hpr_disclaimer'         => get_theme_mod( 'hpr_product_tab_fda_disclaimer', true ),
+        'reviews'                => get_theme_mod( 'hpr_product_tab_reviews', false ),
+    );
+    foreach ( $visible as $key => $show ) if ( ! $show ) unset( $tabs[ $key ] );
+    if ( isset( $tabs['description'] ) ) $tabs['description']['callback'] = 'hpr_render_product_description_tab';
+
+    if ( get_theme_mod( 'hpr_product_tab_coa', true ) && ! isset( $tabs['hpr_coa'] ) ) $tabs['hpr_coa'] = array(
+        'title' => 'COA', 'priority' => 15, 'callback' => function () {
             $url = get_post_meta( get_the_ID(), '_hpr_coa_url', true );
             echo '<h2>Certificate of Analysis</h2><p>Review available batch documentation or contact support for a copy.</p>';
             echo '<p><a href="' . esc_url( $url ?: hpr_url( '@coa' ) ) . '">' . esc_html( $url ? 'View certificate' : 'COA information' ) . ' →</a></p>';
         },
     );
-    if ( ! isset( $tabs['hpr_disclaimer'] ) ) $tabs['hpr_disclaimer'] = array(
-        'title'=>'Disclaimer', 'priority'=>20, 'callback'=>function () {
-            echo '<h2>Research use only</h2><p>Not for human or veterinary consumption. No medical claims are made.</p>';
-            echo '<p><a href="' . esc_url( hpr_url( '@fda' ) ) . '">FDA Disclaimer →</a></p>';
-        },
-    );
+    if ( get_theme_mod( 'hpr_product_tab_fda_disclaimer', true ) ) {
+        $tabs['hpr_disclaimer'] = array(
+            'title' => 'FDA Disclaimer', 'priority' => 20, 'callback' => function () {
+                echo '<h2>FOR RESEARCH USE ONLY. NOT FOR HUMAN OR VETERINARY USE.</h2>';
+                echo '<p>This product is intended solely for laboratory research purposes by qualified professionals. It is <strong>not</strong> intended for human consumption, medical use, therapeutic use, diagnostic use, or veterinary use. This product has <strong>not</strong> been evaluated or approved by the U.S. Food and Drug Administration (FDA) for any use. Hot Peppers® makes no claims regarding the safety, effectiveness, or suitability of this product for any application outside of legitimate laboratory research. By purchasing this product, the purchaser acknowledges responsibility for complying with all applicable federal, state, and local laws governing the handling and use of research materials.</p>';
+            },
+        );
+    }
+
+    foreach ( array( 1, 2, 3 ) as $number ) {
+        $title   = trim( (string) get_theme_mod( 'hpr_product_custom_tab_' . $number . '_title', '' ) );
+        $content = (string) get_theme_mod( 'hpr_product_custom_tab_' . $number . '_content', '' );
+        if ( '' === $title || '' === trim( wp_strip_all_tags( $content ) ) ) continue;
+        $tabs[ 'hpr_custom_' . $number ] = array(
+            'title' => $title, 'priority' => 25 + $number,
+            'callback' => function () use ( $content ) { echo wpautop( wp_kses_post( $content ) ); },
+        );
+    }
     return $tabs;
 }, 30 );
 add_action( 'init', function () {
