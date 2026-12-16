@@ -329,6 +329,24 @@ body{margin:0;background:var(--hpr-paper)}
  .hpr-header-actions .wp-block-woocommerce-customer-account .wc-block-customer-account__link,
  .hpr-header-actions .wc-block-mini-cart__button{width:36px;height:36px;min-width:36px}
 }
+
+/* Keep WooCommerce address country/state Select2 controls aligned with HPR inputs. */
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #billing_country_field .select2-container--default .select2-selection--single,
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #shipping_country_field .select2-container--default .select2-selection--single,
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #billing_state_field .select2-container--default .select2-selection--single,
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #shipping_state_field .select2-container--default .select2-selection--single{display:flex;align-items:center;box-sizing:border-box;height:52px;border:1px solid #bdbdbd;border-radius:7px;background:#fff}
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #billing_country_field .select2-container--default .select2-selection--single .select2-selection__rendered,
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #shipping_country_field .select2-container--default .select2-selection--single .select2-selection__rendered,
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #billing_state_field .select2-container--default .select2-selection--single .select2-selection__rendered,
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #shipping_state_field .select2-container--default .select2-selection--single .select2-selection__rendered{box-sizing:border-box;width:100%;height:auto;padding:0 38px 0 14px;overflow:hidden;color:var(--hpr-ink);font-size:14px;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #billing_country_field .select2-container--default .select2-selection--single .select2-selection__arrow,
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #shipping_country_field .select2-container--default .select2-selection--single .select2-selection__arrow,
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #billing_state_field .select2-container--default .select2-selection--single .select2-selection__arrow,
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #shipping_state_field .select2-container--default .select2-selection--single .select2-selection__arrow{top:0;right:4px;height:50px;width:30px}
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #billing_country_field .select2-container--default.select2-container--focus .select2-selection--single,
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #shipping_country_field .select2-container--default.select2-container--focus .select2-selection--single,
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #billing_state_field .select2-container--default.select2-container--focus .select2-selection--single,
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-address-fields #shipping_state_field .select2-container--default.select2-container--focus .select2-selection--single{border-color:var(--hpr-red);box-shadow:0 0 0 2px rgb(201 0 32 / 12%)}
 @media(max-width:420px){.hpr-footer-grid{grid-template-columns:1fr}.hpr-brand img{max-width:100px}}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
