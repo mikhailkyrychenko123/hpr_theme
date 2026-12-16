@@ -323,7 +323,14 @@ function hpr_render_block( $a, $content, $block ) {
         if ( $product ) {
             $taxonomy = taxonomy_exists( 'pa_vial-weight' ) ? 'pa_vial-weight' : ( taxonomy_exists( 'pa_weight' ) ? 'pa_weight' : '' );
             $weights = $taxonomy ? wp_get_post_terms( $product->get_id(), $taxonomy, array( 'fields'=>'names' ) ) : array();
-            $weight = is_array( $weights ) && ! is_wp_error( $weights ) ? implode( ', ', $weights ) : '';
+            if ( is_array( $weights ) && ! is_wp_error( $weights ) ) {
+                usort( $weights, function ( $left, $right ) {
+                    preg_match( '/[0-9]+(?:[.,][0-9]+)?/', $left, $l );
+                    preg_match( '/[0-9]+(?:[.,][0-9]+)?/', $right, $r );
+                    return (float) str_replace( ',', '.', $l[0] ?? '0' ) <=> (float) str_replace( ',', '.', $r[0] ?? '0' );
+                } );
+            }
+            $weight = is_array( $weights ) && ! is_wp_error( $weights ) && $weights ? reset( $weights ) : '';
             echo '<p ' . $wrap . '>' . esc_html( $weight ? $weight . ' · Lyophilized powder' : 'Lyophilized powder' ) . '</p>';
         }
     } elseif ( 'hero' === $name ) {
