@@ -18,38 +18,89 @@ function hpr_demo_redirect( $message ) {
 add_action( 'admin_menu', function () {
     add_theme_page( 'HPR Demo', 'HPR Demo', 'manage_options', 'hpr-demo', 'hpr_demo_screen' );
 } );
+add_action( 'admin_enqueue_scripts', function ( $hook ) {
+    if ( 'appearance_page_hpr-demo' !== $hook ) return;
+    wp_enqueue_style( 'hpr-demo-admin', get_theme_file_uri( 'assets/css/hpr-demo-admin.css' ), array(), (string) filemtime( get_theme_file_path( 'assets/css/hpr-demo-admin.css' ) ) );
+} );
 function hpr_demo_screen() {
     if ( ! current_user_can( 'manage_options' ) ) return;
     $message = isset( $_GET['hpr_message'] ) ? sanitize_text_field( wp_unslash( $_GET['hpr_message'] ) ) : '';
+    $pages = array_filter( hpr_demo_ids(), 'get_post' );
+    $products = array_filter( get_option( 'hpr_demo_products', array() ), 'get_post' );
+    $media = array_filter( get_option( 'hpr_demo_media', array() ), 'get_post' );
     ?>
-    <div class="wrap"><h1>HPR Demo</h1>
-    <?php if ( $message ) : ?><div class="notice notice-info"><p><?php echo esc_html( $message ); ?></p></div><?php endif; ?>
-    <p>Import creates new pages only. Existing pages, products, orders and accounts are left untouched.</p>
-    <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-    <input type="hidden" name="action" value="hpr_demo_import"><?php wp_nonce_field( 'hpr_demo' ); ?>
-    <p><label><input type="checkbox" name="publish" value="1"> Publish new demo pages</label></p>
-    <p><label><input type="checkbox" name="front" value="1"> Set the new published demo homepage as the front page</label></p>
-    <?php submit_button( 'Import demo pages' ); ?></form>
-    <hr><h2>Demo images</h2><p>Images remain available in the theme without importing. Import copies to the Media Library in small batches.</p>
-    <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-    <input type="hidden" name="action" value="hpr_demo_media"><?php wp_nonce_field( 'hpr_demo' ); ?>
-    <?php submit_button( 'Import next image batch', 'secondary' ); ?></form>
-    <hr><h2>Demo products</h2>
-    <?php if ( class_exists( 'WooCommerce' ) ) : ?>
-    <p>Import the catalog from the HTML demo in batches of three. Products are marked as demo content. Existing products are left untouched.</p>
-    <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-    <input type="hidden" name="action" value="hpr_demo_products"><?php wp_nonce_field( 'hpr_demo' ); ?>
-    <p><label><input type="checkbox" name="publish" value="1"> Publish sample products instead of saving as drafts</label></p>
-    <?php submit_button( 'Import next product batch', 'secondary' ); ?></form>
-    <?php else : ?><p>Activate WooCommerce to create sample products.</p><?php endif; ?>
-    <hr><h2>Remove demo content</h2>
-    <p>Only items created and marked by this importer are eligible. Pages are moved to Trash. Check whether imported images are used elsewhere before deleting them.</p>
-    <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-    <input type="hidden" name="action" value="hpr_demo_remove"><?php wp_nonce_field( 'hpr_demo' ); ?>
-    <p><label><input type="checkbox" name="confirm" value="1" required> Confirm removal of imported pages</label></p>
-    <p><label><input type="checkbox" name="products" value="1"> Also move imported demo products to Trash</label></p>
-    <p><label><input type="checkbox" name="media" value="1"> Also permanently delete imported demo images</label></p>
-    <?php submit_button( 'Remove demo content', 'delete' ); ?></form></div>
+    <div class="wrap hpr-demo-admin">
+      <header class="hpr-demo-hero">
+        <div class="hpr-demo-hero-icon" aria-hidden="true">HPR</div>
+        <div class="hpr-demo-hero-copy">
+          <p class="hpr-demo-eyebrow">HOT PEPPERS RESEARCH · THEME TOOLS</p>
+          <h1>Demo content manager</h1>
+          <p>Import and manage sample pages, images and products for the HPR theme.</p>
+        </div>
+        <a class="hpr-demo-customize" href="<?php echo esc_url( admin_url( 'customize.php' ) ); ?>">Open theme settings <span aria-hidden="true">→</span></a>
+      </header>
+      <?php if ( $message ) : ?><div class="notice notice-info hpr-demo-notice"><p><?php echo esc_html( $message ); ?></p></div><?php endif; ?>
+      <div class="hpr-demo-summary" aria-label="Imported demo content status">
+        <div><span class="hpr-demo-summary-icon" aria-hidden="true">▤</span><span><strong><?php echo esc_html( count( $pages ) ); ?></strong><small>Demo pages</small></span></div>
+        <div><span class="hpr-demo-summary-icon" aria-hidden="true">▣</span><span><strong><?php echo esc_html( count( $products ) ); ?></strong><small>Demo products</small></span></div>
+        <div><span class="hpr-demo-summary-icon" aria-hidden="true">▧</span><span><strong><?php echo esc_html( count( $media ) ); ?></strong><small>Imported images</small></span></div>
+      </div>
+      <div class="hpr-demo-intro"><strong>How this works</strong><span>Each import runs in small batches. Existing site content is skipped and is not replaced.</span></div>
+
+      <div class="hpr-demo-sections">
+        <details class="hpr-demo-card" open>
+          <summary><span class="hpr-demo-number">01</span><span class="hpr-demo-card-title"><strong>Demo pages</strong><small>Create the reference pages from the included HTML layouts.</small></span><span class="hpr-demo-chevron" aria-hidden="true"></span></summary>
+          <div class="hpr-demo-card-body">
+            <p>New pages are created as drafts by default. Pages that already exist are skipped.</p>
+            <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+              <input type="hidden" name="action" value="hpr_demo_import"><?php wp_nonce_field( 'hpr_demo' ); ?>
+              <label class="hpr-demo-check"><input type="checkbox" name="publish" value="1"><span><strong>Publish imported pages</strong><small>Leave unchecked to review them as drafts first.</small></span></label>
+              <label class="hpr-demo-check"><input type="checkbox" name="front" value="1"><span><strong>Use the imported demo homepage</strong><small>Only applies when pages are published. The previous homepage is saved for restoration.</small></span></label>
+              <?php submit_button( 'Import demo pages', 'primary hpr-demo-primary' ); ?>
+            </form>
+          </div>
+        </details>
+
+        <details class="hpr-demo-card">
+          <summary><span class="hpr-demo-number">02</span><span class="hpr-demo-card-title"><strong>Demo images</strong><small>Copy the theme illustrations to the Media Library in small batches.</small></span><span class="hpr-demo-chevron" aria-hidden="true"></span></summary>
+          <div class="hpr-demo-card-body">
+            <p>Images remain available in the theme whether or not you import them. Each batch adds up to eight images.</p>
+            <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+              <input type="hidden" name="action" value="hpr_demo_media"><?php wp_nonce_field( 'hpr_demo' ); ?>
+              <?php submit_button( 'Import next image batch', 'secondary hpr-demo-secondary' ); ?>
+            </form>
+          </div>
+        </details>
+
+        <details class="hpr-demo-card">
+          <summary><span class="hpr-demo-number">03</span><span class="hpr-demo-card-title"><strong>Demo products</strong><small>Create sample WooCommerce products for the catalog layout.</small></span><span class="hpr-demo-chevron" aria-hidden="true"></span></summary>
+          <div class="hpr-demo-card-body">
+            <?php if ( class_exists( 'WooCommerce' ) ) : ?>
+              <p>Products are created in batches of three and marked as demo content. Existing products are skipped.</p>
+              <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+                <input type="hidden" name="action" value="hpr_demo_products"><?php wp_nonce_field( 'hpr_demo' ); ?>
+                <label class="hpr-demo-check"><input type="checkbox" name="publish" value="1"><span><strong>Publish sample products</strong><small>Leave unchecked to save them as drafts.</small></span></label>
+                <?php submit_button( 'Import next product batch', 'secondary hpr-demo-secondary' ); ?>
+              </form>
+            <?php else : ?><p class="hpr-demo-requirement">WooCommerce is required to import demo products.</p><?php endif; ?>
+          </div>
+        </details>
+
+        <details class="hpr-demo-card hpr-demo-card--danger">
+          <summary><span class="hpr-demo-number">04</span><span class="hpr-demo-card-title"><strong>Remove demo content</strong><small>Move imported pages and products to Trash or delete demo images.</small></span><span class="hpr-demo-chevron" aria-hidden="true"></span></summary>
+          <div class="hpr-demo-card-body">
+            <p>Only content created by this importer is eligible. Pages and products go to Trash. Imported images are permanently deleted, so check first that they are not used elsewhere.</p>
+            <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+              <input type="hidden" name="action" value="hpr_demo_remove"><?php wp_nonce_field( 'hpr_demo' ); ?>
+              <label class="hpr-demo-check"><input type="checkbox" name="confirm" value="1" required><span><strong>I understand this removes imported demo pages</strong><small>This confirmation is required to continue.</small></span></label>
+              <label class="hpr-demo-check"><input type="checkbox" name="products" value="1"><span><strong>Also move imported demo products to Trash</strong></span></label>
+              <label class="hpr-demo-check"><input type="checkbox" name="media" value="1"><span><strong>Also permanently delete imported demo images</strong></span></label>
+              <?php submit_button( 'Remove selected demo content', 'delete hpr-demo-delete' ); ?>
+            </form>
+          </div>
+        </details>
+      </div>
+    </div>
     <?php
 }
 add_action( 'admin_post_hpr_demo_import', function () {
