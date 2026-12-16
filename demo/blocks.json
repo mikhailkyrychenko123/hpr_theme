@@ -1038,5 +1038,9 @@
       "title": {"type": "string", "default": "Shop", "label": "Title"},
       "subtitle": {"type": "string", "default": "Research compounds", "label": "Subtitle"}
     }
+  },
+  "product-meta": {
+    "title": "HPR product details",
+    "fields": {}
   }
 }

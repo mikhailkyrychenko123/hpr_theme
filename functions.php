@@ -110,6 +110,7 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 add_action( 'pre_get_posts', function ( $query ) {
     if ( is_admin() || ! $query->is_main_query() || ! function_exists( 'wc_get_products' ) ) return;
     if ( ! $query->is_post_type_archive( 'product' ) && ! $query->is_tax( array( 'product_cat', 'product_tag' ) ) ) return;
+    $query->set( 'posts_per_page', 12 );
     if ( ! empty( $_GET['hpr_category'] ) && is_scalar( $_GET['hpr_category'] ) ) {
         $tax = (array) $query->get( 'tax_query' );
         $tax[] = array( 'taxonomy'=>'product_cat', 'field'=>'slug', 'terms'=>sanitize_title( wp_unslash( $_GET['hpr_category'] ) ) );

@@ -318,6 +318,14 @@ function hpr_render_block( $a, $content, $block ) {
         echo '</div></div>';
     } elseif ( 'shop-heading' === $name ) {
         echo '<header ' . $wrap . '><h1>' . esc_html( $a['title'] ?? 'Shop' ) . '</h1><p>' . esc_html( $a['subtitle'] ?? 'Research compounds' ) . '</p></header>';
+    } elseif ( 'product-meta' === $name ) {
+        $product = function_exists( 'wc_get_product' ) ? wc_get_product( get_the_ID() ) : false;
+        if ( $product ) {
+            $taxonomy = taxonomy_exists( 'pa_vial-weight' ) ? 'pa_vial-weight' : ( taxonomy_exists( 'pa_weight' ) ? 'pa_weight' : '' );
+            $weights = $taxonomy ? wp_get_post_terms( $product->get_id(), $taxonomy, array( 'fields'=>'names' ) ) : array();
+            $weight = is_array( $weights ) && ! is_wp_error( $weights ) ? implode( ', ', $weights ) : '';
+            echo '<p ' . $wrap . '>' . esc_html( $weight ? $weight . ' · Lyophilized powder' : 'Lyophilized powder' ) . '</p>';
+        }
     } elseif ( 'hero' === $name ) {
         wp_enqueue_script( 'hpr-view' );
         $slides = array_values( array_filter( $a['slides'], 'is_array' ) );
@@ -383,7 +391,7 @@ function hpr_render_block( $a, $content, $block ) {
             $terms = get_terms( array( 'taxonomy'=>'product_cat', 'hide_empty'=>true ) );
             $selected = isset( $_GET['hpr_category'] ) ? sanitize_title( wp_unslash( $_GET['hpr_category'] ) ) : '';
             echo '<label>Category<select name="hpr_category"><option value="">All categories</option>';
-            if ( ! is_wp_error( $terms ) ) foreach ( $terms as $term ) echo '<option value="' . esc_attr( $term->slug ) . '"' . selected( $selected, $term->slug, false ) . '>' . esc_html( $term->name ) . '</option>';
+            if ( ! is_wp_error( $terms ) ) foreach ( $terms as $term ) echo '<option value="' . esc_attr( $term->slug ) . '"' . selected( $selected, $term->slug, false ) . '>' . esc_html( 'uncategorized' === $term->slug ? 'Other compounds' : $term->name ) . '</option>';
             echo '</select></label>';
         }
         if ( ! empty( $a['showVialWeight'] ) ) {
