@@ -686,3 +686,16 @@ body{margin:0;background:var(--hpr-paper)}
  .hpr-knowledge-article>p:has(a strong){width:100%;margin-right:0}
 }
 @media(max-width:480px){.hpr-knowledge-home .hpr-knowledge-search{grid-template-columns:1fr}.hpr-knowledge-search .hpr-button{justify-self:start}}
+
+/* Mini-cart product rows: stronger prices and bottle images that blend into the item card. */
+.wc-block-mini-cart__drawer .wc-block-mini-cart__items table.wc-block-cart-items tr.wc-block-cart-items__row{min-height:100px;align-items:stretch}
+.wc-block-mini-cart__drawer .wc-block-mini-cart__items table.wc-block-cart-items td.wc-block-cart-item__image{display:flex;align-items:stretch;justify-content:center;min-height:100px;padding:0!important;overflow:hidden}
+.wc-block-mini-cart__drawer .wc-block-mini-cart__items table.wc-block-cart-items td.wc-block-cart-item__image img:not([hidden]){align-self:stretch;flex:1;width:100%;height:100px;min-height:100px;max-height:100px;margin:0;object-fit:cover;object-position:center;background:transparent!important;mix-blend-mode:multiply}
+.wc-block-mini-cart__drawer .wc-block-mini-cart__items .wc-block-cart-item__total .wc-block-components-product-price,
+.wc-block-mini-cart__drawer .wc-block-mini-cart__items .wc-block-cart-item__total .wc-block-components-product-price *,
+.wc-block-mini-cart__drawer .wc-block-mini-cart__items .wc-block-cart-item__total .wc-block-components-product-price bdi{font-weight:850!important}
+@media(max-width:560px){
+ .wc-block-mini-cart__drawer .wc-block-mini-cart__items table.wc-block-cart-items tr.wc-block-cart-items__row{min-height:88px}
+ .wc-block-mini-cart__drawer .wc-block-mini-cart__items table.wc-block-cart-items td.wc-block-cart-item__image{min-height:88px}
+ .wc-block-mini-cart__drawer .wc-block-mini-cart__items table.wc-block-cart-items td.wc-block-cart-item__image img:not([hidden]){height:88px;min-height:88px;max-height:88px}
+}
