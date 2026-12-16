@@ -386,9 +386,12 @@ body{margin:0;background:var(--hpr-paper)}
 .hpr-catalog-results .wp-block-post-title{margin:0 0 2px!important;text-align:left!important;font-size:23px!important;font-weight:800;line-height:1.2}
 .hpr-catalog-results .wp-block-post-title a{color:#111;text-decoration:none}
 .hpr-catalog-results .hpr-product-meta{margin:0 0 2px!important;color:#555;font-size:14px;line-height:1.35}
-.hpr-catalog-results .wp-block-woocommerce-product-price{margin:0 0 6px!important;text-align:left!important;font-size:15px!important}
-.hpr-catalog-results .wp-block-woocommerce-product-button{margin:0!important;text-align:left!important}
-.hpr-catalog-results .wp-block-woocommerce-product-button .wp-block-button__link{padding:0;background:none;color:var(--hpr-red);font-weight:800;text-decoration:none}
+.hpr-catalog-results .wp-block-woocommerce-product-price{justify-self:start;width:100%;margin:0 0 6px!important;text-align:left!important;font-size:15px!important}
+.hpr-catalog-results .wp-block-woocommerce-product-price :is(p,span,del,ins){text-align:left!important}
+.hpr-catalog-results .wp-block-woocommerce-product-button{justify-self:start;margin:4px 0 0!important;text-align:left!important}
+.hpr-catalog-results .wp-block-woocommerce-product-button .wp-block-button{margin:0;text-align:left}
+.hpr-catalog-results .wp-block-woocommerce-product-button .wp-block-button__link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 18px;background:var(--hpr-red)!important;color:#fff!important;border-radius:999px;font-size:14px;font-weight:800;text-decoration:none}
+.hpr-catalog-results .wp-block-woocommerce-product-button .wp-block-button__link:hover{background:#a6001a!important;color:#fff!important}
 .hpr-product-badge{position:absolute;z-index:2;top:12px;left:12px;padding:5px 11px;border-radius:99px;background:#292929;color:#fff;font-size:12px;font-weight:800;line-height:1.3}
 .hpr-product-badge--sale{background:var(--hpr-red)}
 .hpr-product-badge--backorder{background:#ffecc6;color:#825100}
