@@ -193,7 +193,8 @@ body{margin:0;background:var(--hpr-paper)}
 .hpr-coa-copy ul,.hpr-coa-copy ol{padding-left:23px;margin:9px 0 12px;line-height:1.7}
 .hpr-coa-copy li::marker{color:var(--hpr-red);font-weight:750}
 .hpr-coa-copy a{color:var(--hpr-red);font-weight:700}
-.hpr-coa-data{display:grid;gap:16px}
+.hpr-coa-data{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:100%;min-width:0}
+.hpr-coa-data>.hpr-info-card{width:100%;min-width:0;box-sizing:border-box}
 .hpr-info-card{border:1px solid #d8d8d8;border-radius:12px;background:var(--hpr-bg,#eee);color:var(--hpr-fg,var(--hpr-ink));padding:clamp(16px,2vw,25px)}
 .hpr-info-card h2{margin:0 0 8px;font-size:clamp(20px,1.8vw,27px);letter-spacing:-.045em;line-height:1.12}
 .hpr-info-card-intro{margin:0;font-size:14px;line-height:1.5;color:#555}
