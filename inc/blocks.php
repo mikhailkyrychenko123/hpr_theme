@@ -321,7 +321,12 @@ function hpr_render_block( $a, $content, $block ) {
         if ( $a['animate'] ) echo '<button type="button" class="hpr-ticker-pause" aria-label="Pause scrolling text" aria-pressed="false">Ⅱ</button>';
         echo '</div></div>';
     } elseif ( 'shop-heading' === $name ) {
-        echo '<header ' . $wrap . '><h1>' . esc_html( $a['title'] ?? 'Shop' ) . '</h1><p>' . esc_html( $a['subtitle'] ?? 'Research compounds' ) . '</p></header>';
+        $title = $a['title'] ?? 'Shop';
+        if ( function_exists( 'is_product_category' ) && is_product_category() ) {
+            $category = get_queried_object();
+            if ( $category instanceof WP_Term ) $title = $category->name;
+        }
+        echo '<header ' . $wrap . '><h1>' . esc_html( $title ) . '</h1><p>' . esc_html( $a['subtitle'] ?? 'Research compounds' ) . '</p></header>';
     } elseif ( 'product-meta' === $name ) {
         $product = function_exists( 'wc_get_product' ) ? wc_get_product( get_the_ID() ) : false;
         if ( $product ) {

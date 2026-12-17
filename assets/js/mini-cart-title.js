@@ -12,6 +12,16 @@
 
   const observer = new MutationObserver(normalizeCartCount);
   observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  document.addEventListener('click', (event) => {
+    const toggle = event.target.closest('.hpr-mini-cart-coupon-toggle');
+    if (!toggle) return;
+    const form = document.getElementById(toggle.getAttribute('aria-controls'));
+    if (!form) return;
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+    form.hidden = expanded;
+    if (!expanded) form.querySelector('input[name="coupon_code"]')?.focus();
+  });
   document.addEventListener('submit', async (event) => {
     const form = event.target.closest('.hpr-mini-cart-coupon');
     if (!form) return;

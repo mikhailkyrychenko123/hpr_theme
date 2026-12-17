@@ -22,7 +22,11 @@
   function editorContent(textarea) {
     const editor = wp && wp.editor && wp.editor.getContent ? wp.editor.getContent(textarea.id) : null;
     const tiny = window.tinymce && window.tinymce.get(textarea.id);
-    return tiny ? tiny.getContent() : (editor || textarea.value);
+    const content = tiny ? tiny.getContent() : (editor || textarea.value);
+    return String(content || '')
+      .replace(/<span\b(?=[^>]*data-mce-type=["']bookmark["'])(?=[^>]*class=["'][^"']*mce_SELRES_(?:start|end))[^>]*>\s*<\/span>/gi, '')
+      .replace(/<span\b(?=[^>]*class=["'][^"']*mce_SELRES_(?:start|end))(?=[^>]*data-mce-type=["']bookmark["'])[^>]*>\s*<\/span>/gi, '')
+      .replace(/<span\b[^>]*data-mce-type=["']bookmark["'][^>]*>\s*<\/span>/gi, '');
   }
 
   function initializeEditor(textarea) {
@@ -131,7 +135,6 @@
     });
 
     list.querySelectorAll('textarea').forEach(function (textarea) {
-      initializeEditor(textarea);
       watchEditor(textarea, sync);
     });
     labelEditorModes(container);
@@ -141,7 +144,6 @@
     const container = control.container[0];
     const textarea = container && container.querySelector('textarea.wp-editor-area');
     if (!textarea) return;
-    initializeEditor(textarea);
     const sync = function () { control.setting.set(editorContent(textarea)); };
     textarea.addEventListener('input', sync);
     textarea.addEventListener('change', sync);
@@ -169,6 +171,7 @@
   api.bind('ready', function () {
     api.control('hpr_product_shared_tabs', bindSharedTabs);
     api.control('hpr_product_fda_disclaimer_content', bindRichTextControl);
+    api.control('hpr_product_coa_content', bindRichTextControl);
     api.control('hpr_product_preview_product_id', bindProductPreviewControl);
   });
 })(window.jQuery, window.wp && window.wp.customize, window.wp);

@@ -263,27 +263,6 @@ add_action( 'customize_controls_enqueue_scripts', function () {
 add_action( 'customize_controls_print_styles', function () {
     echo '<style id="hpr-customizer-rich-editor-style">.hpr-customizer-rich-text-control .wp-editor-area,.hpr-shared-tab-row .wp-editor-area{color:#222!important;background:#fff!important;font:14px/1.5 Arial,sans-serif!important;spellcheck:false}.hpr-customizer-rich-text-control .mce-content-body,.hpr-shared-tab-row .mce-content-body{color:#222!important;background:#fff!important}</style>';
 } );
-add_action( 'customize_controls_print_footer_scripts', function () {
-    ?>
-    <script id="hpr-customizer-rich-editor-init">
-    (function(){
-        function initializeHPRRichEditors(){
-            if (!window.wp || !wp.editor || !wp.editor.initialize) return;
-            document.querySelectorAll('.hpr-customizer-rich-text-control textarea.wp-editor-area,.hpr-shared-tab-row textarea.wp-editor-area').forEach(function(textarea){
-                textarea.setAttribute('spellcheck','false');
-                textarea.style.setProperty('color','#222','important');
-                textarea.style.setProperty('background-color','#fff','important');
-                if (window.tinymce && tinymce.get(textarea.id)) return;
-                if (textarea.dataset.hprEditorInitRequested === '1') return;
-                textarea.dataset.hprEditorInitRequested = '1';
-                wp.editor.initialize(textarea.id,{tinymce:{browser_spellcheck:false,gecko_spellcheck:false,content_style:'html,body{background:#fff!important;color:#222!important}body{font-family:Arial,sans-serif;font-size:14px;}'},quicktags:true});
-            });
-        }
-        initializeHPRRichEditors();
-    })();
-    </script>
-    <?php
-}, 50 );
 add_filter( 'body_class', function ( $classes ) {
     if ( function_exists( 'is_product' ) && is_product() ) {
         $position = get_theme_mod( 'hpr_product_gallery_thumbnails', 'left' );
@@ -310,7 +289,7 @@ add_filter( 'render_block', function ( $content, $block ) {
     if ( is_admin() || 'woocommerce/mini-cart-items-block' !== ( $block['blockName'] ?? '' ) || false === strpos( $content, 'wc-block-mini-cart__items' ) ) return $content;
     $settings = '<div class="hpr-mini-cart-extras">';
     if ( get_theme_mod( 'hpr_mini_cart_coupon_enabled', true ) ) {
-        $settings .= '<form class="hpr-mini-cart-coupon" novalidate><label class="screen-reader-text" for="hpr-mini-cart-coupon-code">Coupon code</label><input id="hpr-mini-cart-coupon-code" name="coupon_code" type="text" placeholder="Enter coupon code" autocomplete="off"><button type="submit">Apply</button><p class="hpr-mini-cart-coupon-message" aria-live="polite"></p></form>';
+        $settings .= '<button type="button" class="hpr-mini-cart-coupon-toggle" aria-expanded="false" aria-controls="hpr-mini-cart-coupon">Apply coupon code</button><form id="hpr-mini-cart-coupon" class="hpr-mini-cart-coupon" hidden novalidate><label class="screen-reader-text" for="hpr-mini-cart-coupon-code">Coupon code</label><input id="hpr-mini-cart-coupon-code" name="coupon_code" type="text" placeholder="Enter coupon code" autocomplete="off"><button type="submit">Apply</button><p class="hpr-mini-cart-coupon-message" aria-live="polite"></p></form>';
     }
     if ( get_theme_mod( 'hpr_mini_cart_shipping_enabled', true ) ) {
         $message = get_theme_mod( 'hpr_mini_cart_shipping_message', 'Shipping calculated at checkout' );
@@ -654,7 +633,7 @@ add_filter( 'woocommerce_product_tabs', function ( $tabs ) {
 
 add_action( 'cwg_instock_before_heading', function ( $product_id, $variation_id ) {
     if ( ! function_exists( 'is_product' ) || ! is_product() ) return;
-    echo '<p class="hpr-waitlist-intro">Out of stock. Join the waitlist to be notified when this product becomes available.</p>';
+    echo '<p class="hpr-waitlist-intro">Out of stock. Join the waitlist to be notified.</p>';
 }, 10, 2 );
 add_action( 'init', function () {
     $pattern = file_get_contents( get_theme_file_path( 'demo/home.html' ) );
