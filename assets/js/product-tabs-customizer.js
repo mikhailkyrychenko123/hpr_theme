@@ -27,6 +27,8 @@
 
   function initializeEditor(textarea) {
     if (!wp || !wp.editor || !wp.editor.initialize || !textarea || window.tinymce && window.tinymce.get(textarea.id)) return;
+    if (textarea.dataset.hprEditorInitRequested === '1') return;
+    textarea.dataset.hprEditorInitRequested = '1';
     wp.editor.initialize(textarea.id, editorOptions);
   }
 

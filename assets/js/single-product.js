@@ -205,17 +205,26 @@
   }
 
   function setupWaitlistButton() {
+    const selector = '.hpr-single-product .cwginstock-subscribe-form .cwgstock_button';
     const styleButtons = function () {
-      document.querySelectorAll('.hpr-single-product .cwginstock-subscribe-form .cwgstock_button').forEach(function (button) {
-      const accessibleLabel = button.getAttribute('aria-label') || button.value || button.textContent.trim() || 'Notify me when available';
-      button.setAttribute('aria-label', accessibleLabel);
-      if (button.matches('input')) button.value = 'Notify me';
-      else button.textContent = 'Notify me';
+      const buttons = document.querySelectorAll(selector);
+      buttons.forEach(function (button) {
+        const accessibleLabel = button.getAttribute('aria-label') || button.value || button.textContent.trim() || 'Notify me when available';
+        if (button.getAttribute('aria-label') !== accessibleLabel) button.setAttribute('aria-label', accessibleLabel);
+        if (button.matches('input')) {
+          if (button.value !== 'Notify me') button.value = 'Notify me';
+        } else if (button.textContent.trim() !== 'Notify me') {
+          button.textContent = 'Notify me';
+        }
       });
+      return buttons.length > 0;
     };
-    styleButtons();
-    const observer = new MutationObserver(styleButtons);
-    observer.observe(document.body, { childList: true, subtree: true });
+    if (styleButtons()) return;
+    const waitlistRoot = document.querySelector('.hpr-product-summary-column') || document.body;
+    const observer = new MutationObserver(function () {
+      if (styleButtons()) observer.disconnect();
+    });
+    observer.observe(waitlistRoot, { childList: true, subtree: true });
     window.setTimeout(function () { observer.disconnect(); }, 10000);
   }
 

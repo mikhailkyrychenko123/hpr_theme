@@ -273,15 +273,13 @@ add_action( 'customize_controls_print_footer_scripts', function () {
                 textarea.setAttribute('spellcheck','false');
                 textarea.style.setProperty('color','#222','important');
                 textarea.style.setProperty('background-color','#fff','important');
-                if (!window.tinymce || !tinymce.get(textarea.id)) {
-                    wp.editor.initialize(textarea.id,{tinymce:{browser_spellcheck:false,gecko_spellcheck:false,content_style:'html,body{background:#fff!important;color:#222!important}body{font-family:Arial,sans-serif;font-size:14px;}'},quicktags:true});
-                }
+                if (window.tinymce && tinymce.get(textarea.id)) return;
+                if (textarea.dataset.hprEditorInitRequested === '1') return;
+                textarea.dataset.hprEditorInitRequested = '1';
+                wp.editor.initialize(textarea.id,{tinymce:{browser_spellcheck:false,gecko_spellcheck:false,content_style:'html,body{background:#fff!important;color:#222!important}body{font-family:Arial,sans-serif;font-size:14px;}'},quicktags:true});
             });
         }
         initializeHPRRichEditors();
-        var observer=new MutationObserver(initializeHPRRichEditors);
-        observer.observe(document.body,{childList:true,subtree:true});
-        window.setTimeout(function(){observer.disconnect();},15000);
     })();
     </script>
     <?php
