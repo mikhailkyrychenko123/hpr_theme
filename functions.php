@@ -1,5 +1,25 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+
+function hpr_sanitize_product_shared_tabs( $value ) {
+    if ( is_string( $value ) ) {
+        $decoded = json_decode( wp_unslash( $value ), true );
+        $value = is_array( $decoded ) ? $decoded : array();
+    }
+    if ( ! is_array( $value ) ) return array();
+
+    $tabs = array();
+    foreach ( array_slice( $value, 0, 20 ) as $tab ) {
+        if ( ! is_array( $tab ) ) continue;
+        $title = sanitize_text_field( $tab['title'] ?? '' );
+        $content = wp_kses_post( $tab['content'] ?? '' );
+        if ( '' === $title ) continue;
+        $tabs[] = array( 'enabled' => ! empty( $tab['enabled'] ), 'title' => $title, 'content' => $content );
+    }
+    return $tabs;
+}
+add_action( 'customize_register', function () { require_once get_theme_file_path( 'inc/product-customizer-controls.php' ); }, 1 );
+
 require_once get_theme_file_path( 'inc/blocks.php' );
 require_once get_theme_file_path( 'inc/knowledge.php' );
 require_once get_theme_file_path( 'inc/demo.php' );
@@ -120,7 +140,7 @@ add_action( 'customize_register', function ( $customize ) {
     $customize->add_section( 'hpr_product_page', array(
         'title'       => 'Product page',
         'priority'    => 37,
-        'description' => 'Control the product gallery and information tabs across product pages.',
+        'description' => 'Set shared tabs for every product here. Each product also has a Product tabs panel for its own extra tabs and disclaimer overrides.',
     ) );
     $customize->add_setting( 'hpr_product_gallery_thumbnails', array(
         'default'           => 'left',
@@ -135,29 +155,68 @@ add_action( 'customize_register', function ( $customize ) {
     ) );
 
     $tabs = array(
-        'description'            => array( 'Description tab', true ),
-        'coa'                    => array( 'COA tab', true ),
-        'additional_information' => array( 'Additional information tab', false ),
-        'fda_disclaimer'         => array( 'FDA Disclaimer tab', true ),
-        'reviews'                => array( 'Reviews tab', false ),
+        'description'            => array( 'Description', true ),
+        'coa'                    => array( 'COA', true ),
+        'additional_information' => array( 'Additional information', false ),
+        'fda_disclaimer'         => array( 'FDA Disclaimer', true ),
+        'reviews'                => array( 'Reviews', false ),
     );
     foreach ( $tabs as $slug => $tab ) {
         $setting = 'hpr_product_tab_' . $slug;
         $customize->add_setting( $setting, array( 'default' => $tab[1], 'sanitize_callback' => 'wp_validate_boolean', 'transport' => 'refresh' ) );
-        $customize->add_control( $setting, array( 'section' => 'hpr_product_page', 'label' => $tab[0], 'type' => 'checkbox' ) );
+        $customize->add_control( $setting, array( 'section' => 'hpr_product_page', 'label' => 'Show ' . $tab[0] . ' tab', 'type' => 'checkbox' ) );
+        $title_setting = 'hpr_product_tab_title_' . $slug;
+        $customize->add_setting( $title_setting, array( 'default' => $tab[0], 'sanitize_callback' => 'sanitize_text_field', 'transport' => 'refresh' ) );
+        $customize->add_control( $title_setting, array( 'section' => 'hpr_product_page', 'label' => $tab[0] . ' tab title', 'type' => 'text' ) );
     }
+
+    $customize->add_setting( 'hpr_product_fda_disclaimer_title', array( 'default' => 'FOR RESEARCH USE ONLY. NOT FOR HUMAN OR VETERINARY USE.', 'sanitize_callback' => 'sanitize_text_field', 'transport' => 'refresh' ) );
+    $customize->add_control( 'hpr_product_fda_disclaimer_title', array( 'section' => 'hpr_product_page', 'label' => 'FDA Disclaimer heading inside the tab', 'type' => 'text' ) );
+    $customize->add_setting( 'hpr_product_fda_disclaimer_content', array(
+        'default' => 'This product is intended solely for laboratory research purposes by qualified professionals. It is <strong>not</strong> intended for human consumption, medical use, therapeutic use, diagnostic use, or veterinary use. This product has <strong>not</strong> been evaluated or approved by the U.S. Food and Drug Administration (FDA) for any use. Hot Peppers® makes no claims regarding the safety, effectiveness, or suitability of this product for any application outside of legitimate laboratory research. By purchasing this product, the purchaser acknowledges responsibility for complying with all applicable federal, state, and local laws governing the handling and use of research materials.',
+        'sanitize_callback' => 'wp_kses_post', 'transport' => 'refresh',
+    ) );
+    $customize->add_control( 'hpr_product_fda_disclaimer_content', new HPR_Product_Rich_Text_Customize_Control( $customize, 'hpr_product_fda_disclaimer_content', array(
+        'section' => 'hpr_product_page', 'label' => 'Shared FDA Disclaimer content',
+        'description' => 'Format the shared disclaimer and add images if needed. A product can use this shared content or override it in its own Product tabs panel.',
+    ) ) );
 
     $customize->add_setting( 'hpr_product_read_more_enabled', array( 'default' => true, 'sanitize_callback' => 'wp_validate_boolean', 'transport' => 'refresh' ) );
     $customize->add_control( 'hpr_product_read_more_enabled', array( 'section' => 'hpr_product_page', 'label' => 'Show Read more for long descriptions', 'type' => 'checkbox' ) );
     $customize->add_setting( 'hpr_product_read_more_chars', array( 'default' => 1200, 'sanitize_callback' => 'absint', 'transport' => 'refresh' ) );
     $customize->add_control( 'hpr_product_read_more_chars', array( 'section' => 'hpr_product_page', 'label' => 'Read more threshold (characters)', 'type' => 'number', 'input_attrs' => array( 'min' => 100, 'step' => 100 ) ) );
 
-    foreach ( array( 1, 2, 3 ) as $number ) {
-        $customize->add_setting( 'hpr_product_custom_tab_' . $number . '_title', array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field', 'transport' => 'refresh' ) );
-        $customize->add_control( 'hpr_product_custom_tab_' . $number . '_title', array( 'section' => 'hpr_product_page', 'label' => 'Custom tab ' . $number . ' title', 'type' => 'text' ) );
-        $customize->add_setting( 'hpr_product_custom_tab_' . $number . '_content', array( 'default' => '', 'sanitize_callback' => 'wp_kses_post', 'transport' => 'refresh' ) );
-        $customize->add_control( 'hpr_product_custom_tab_' . $number . '_content', array( 'section' => 'hpr_product_page', 'label' => 'Custom tab ' . $number . ' content (HTML allowed)', 'type' => 'textarea' ) );
+    $customize->add_setting( 'hpr_product_shared_tabs', array( 'default' => hpr_get_legacy_shared_product_tabs(), 'sanitize_callback' => 'hpr_sanitize_product_shared_tabs', 'transport' => 'refresh' ) );
+    $customize->add_control( new HPR_Product_Shared_Tabs_Customize_Control( $customize, 'hpr_product_shared_tabs', array(
+        'section' => 'hpr_product_page', 'label' => 'Shared custom tabs',
+        'description' => 'Add reusable tabs for all product pages. Each tab has its own title, visibility checkbox and rich text editor.',
+    ) ) );
+
+    $customize->add_setting( 'hpr_product_description_feature_enabled', array( 'default' => true, 'sanitize_callback' => 'wp_validate_boolean', 'transport' => 'refresh' ) );
+    $customize->add_control( 'hpr_product_description_feature_enabled', array( 'section' => 'hpr_product_page', 'label' => 'Show shared research banner in product descriptions', 'type' => 'checkbox' ) );
+    $customize->add_setting( 'hpr_product_description_feature_image', array( 'default' => get_theme_file_uri( 'assets/images/knowledge-banner.webp' ), 'sanitize_callback' => 'esc_url_raw', 'transport' => 'refresh' ) );
+    $customize->add_control( new WP_Customize_Image_Control( $customize, 'hpr_product_description_feature_image', array( 'section' => 'hpr_product_page', 'label' => 'Research banner image' ) ) );
+    foreach ( array(
+        'hpr_product_description_feature_heading' => array( 'Research banner heading', 'Lyophilized compound supplied for laboratory research.' ),
+        'hpr_product_description_feature_text' => array( 'Research banner text', 'For laboratory research use only. Not for human consumption.' ),
+    ) as $setting => $field ) {
+        $customize->add_setting( $setting, array( 'default' => $field[1], 'sanitize_callback' => 'sanitize_textarea_field', 'transport' => 'refresh' ) );
+        $customize->add_control( $setting, array( 'section' => 'hpr_product_page', 'label' => $field[0], 'type' => 'textarea' ) );
     }
+} );
+function hpr_get_legacy_shared_product_tabs() {
+    $tabs = array();
+    foreach ( range( 1, 5 ) as $number ) {
+        $title = trim( (string) get_theme_mod( 'hpr_product_custom_tab_' . $number . '_title', '' ) );
+        $content = (string) get_theme_mod( 'hpr_product_custom_tab_' . $number . '_content', '' );
+        if ( '' !== $title ) $tabs[] = array( 'enabled' => true, 'title' => $title, 'content' => $content );
+    }
+    return $tabs;
+}
+add_action( 'customize_controls_enqueue_scripts', function () {
+    wp_enqueue_editor();
+    wp_enqueue_media();
+    wp_enqueue_script( 'hpr-product-shared-tabs-customizer', get_theme_file_uri( 'assets/js/product-tabs-customizer.js' ), array( 'customize-controls', 'jquery', 'wp-editor' ), (string) filemtime( get_theme_file_path( 'assets/js/product-tabs-customizer.js' ) ), true );
 } );
 add_filter( 'body_class', function ( $classes ) {
     if ( function_exists( 'is_product' ) && is_product() ) {
@@ -320,6 +379,96 @@ add_action( 'woocommerce_admin_process_product_object', function ( $product ) {
         $product->update_meta_data( '_hpr_coa_url', esc_url_raw( wp_unslash( $_POST['_hpr_coa_url'] ) ) );
     }
 } );
+
+add_filter( 'woocommerce_product_data_tabs', function ( $tabs ) {
+    $tabs['hpr_product_tabs'] = array(
+        'label'    => 'Product tabs',
+        'target'   => 'hpr_product_tabs_data',
+        'class'    => array(),
+        'priority' => 85,
+    );
+    return $tabs;
+} );
+add_action( 'woocommerce_product_data_panels', function () {
+    global $post;
+    $mode    = get_post_meta( $post->ID, '_hpr_fda_disclaimer_mode', true ) ?: 'shared';
+    $title   = get_post_meta( $post->ID, '_hpr_fda_disclaimer_title', true );
+    $content = get_post_meta( $post->ID, '_hpr_fda_disclaimer_content', true );
+    $coa_content = get_post_meta( $post->ID, '_hpr_coa_content', true );
+    $rows    = get_post_meta( $post->ID, '_hpr_product_custom_tabs', true );
+    $rows    = is_array( $rows ) ? array_values( $rows ) : array();
+    wp_nonce_field( 'hpr_save_product_tabs', 'hpr_product_tabs_nonce' );
+    ?>
+    <div id="hpr_product_tabs_data" class="panel woocommerce_options_panel hidden hpr-product-tabs-admin">
+        <div class="options_group">
+            <p class="form-field"><strong>Shared tabs</strong><br>Shared tab titles and content are managed in Appearance → Customize → Product page.</p>
+            <p class="form-field">
+                <label for="_hpr_fda_disclaimer_mode">FDA Disclaimer on this product</label>
+                <select id="_hpr_fda_disclaimer_mode" name="_hpr_fda_disclaimer_mode">
+                    <option value="shared" <?php selected( $mode, 'shared' ); ?>>Use shared template content</option>
+                    <option value="custom" <?php selected( $mode, 'custom' ); ?>>Use custom content for this product</option>
+                    <option value="hidden" <?php selected( $mode, 'hidden' ); ?>>Hide this tab on this product</option>
+                </select>
+            </p>
+            <p class="form-field hpr-fda-custom-field"><label for="_hpr_fda_disclaimer_title">Product-specific tab title</label><input type="text" id="_hpr_fda_disclaimer_title" name="_hpr_fda_disclaimer_title" value="<?php echo esc_attr( $title ); ?>" class="short"><span class="description">Used only when the custom option is selected above.</span></p>
+            <div class="form-field hpr-fda-custom-field"><label for="_hpr_fda_disclaimer_content">Product-specific disclaimer content</label><?php wp_editor( $content, '_hpr_fda_disclaimer_content', array( 'textarea_name' => '_hpr_fda_disclaimer_content', 'textarea_rows' => 7, 'media_buttons' => true, 'teeny' => false, 'quicktags' => true ) ); ?><span class="description">Leave empty to use the shared copy.</span></div>
+        </div>
+        <div class="options_group hpr-product-coa-content">
+            <p class="form-field"><strong>COA tab content for this product</strong><br>Paste or format this product’s certificate details here. The Batch COA URL is in Product data → General. If the content below is empty, the COA tab shows a standard message and the link.</p>
+            <div class="form-field"><?php wp_editor( $coa_content, '_hpr_coa_content', array( 'textarea_name' => '_hpr_coa_content', 'textarea_rows' => 8, 'media_buttons' => true, 'teeny' => false, 'quicktags' => true ) ); ?></div>
+        </div>
+        <div class="options_group hpr-product-custom-tabs">
+            <p class="form-field"><strong>Tabs only for this product</strong><br>Add product-specific information without changing shared tabs on other products.</p>
+            <div class="hpr-product-custom-tab-list">
+                <?php foreach ( $rows as $index => $row ) : ?>
+                    <div class="hpr-product-custom-tab-row">
+                        <p class="form-field"><label>Tab title</label><input type="text" name="hpr_product_custom_tabs[<?php echo esc_attr( $index ); ?>][title]" value="<?php echo esc_attr( $row['title'] ?? '' ); ?>" class="short"></p>
+                        <div class="form-field"><label>Tab content</label><?php wp_editor( $row['content'] ?? '', 'hpr-product-tab-content-' . $index, array( 'textarea_name' => 'hpr_product_custom_tabs[' . $index . '][content]', 'textarea_rows' => 6, 'media_buttons' => true, 'teeny' => false, 'quicktags' => true ) ); ?></div>
+                        <p class="form-field"><button type="button" class="button hpr-remove-product-tab">Remove this tab</button></p>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <p class="form-field"><button type="button" class="button button-secondary hpr-add-product-tab">Add a product tab</button></p>
+            <template id="hpr-product-tab-template">
+                <div class="hpr-product-custom-tab-row">
+                    <p class="form-field"><label>Tab title</label><input type="text" name="hpr_product_custom_tabs[__INDEX__][title]" value="" class="short"></p>
+                    <p class="form-field"><label>Tab content</label><button type="button" class="button hpr-product-tab-image">Add image</button><textarea id="hpr-product-tab-content-__INDEX__" name="hpr_product_custom_tabs[__INDEX__][content]" rows="6" class="short"></textarea></p>
+                    <p class="form-field"><button type="button" class="button hpr-remove-product-tab">Remove this tab</button></p>
+                </div>
+            </template>
+        </div>
+    </div>
+    <?php
+} );
+add_action( 'woocommerce_admin_process_product_object', function ( $product ) {
+    if ( empty( $_POST['hpr_product_tabs_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['hpr_product_tabs_nonce'] ) ), 'hpr_save_product_tabs' ) ) return;
+
+    $mode = isset( $_POST['_hpr_fda_disclaimer_mode'] ) ? sanitize_key( wp_unslash( $_POST['_hpr_fda_disclaimer_mode'] ) ) : 'shared';
+    if ( ! in_array( $mode, array( 'shared', 'custom', 'hidden' ), true ) ) $mode = 'shared';
+    $product->update_meta_data( '_hpr_fda_disclaimer_mode', $mode );
+    $product->update_meta_data( '_hpr_fda_disclaimer_title', isset( $_POST['_hpr_fda_disclaimer_title'] ) ? sanitize_text_field( wp_unslash( $_POST['_hpr_fda_disclaimer_title'] ) ) : '' );
+    $product->update_meta_data( '_hpr_fda_disclaimer_content', isset( $_POST['_hpr_fda_disclaimer_content'] ) ? wp_kses_post( wp_unslash( $_POST['_hpr_fda_disclaimer_content'] ) ) : '' );
+    $product->update_meta_data( '_hpr_coa_content', isset( $_POST['_hpr_coa_content'] ) ? wp_kses_post( wp_unslash( $_POST['_hpr_coa_content'] ) ) : '' );
+
+    $submitted = isset( $_POST['hpr_product_custom_tabs'] ) && is_array( $_POST['hpr_product_custom_tabs'] ) ? wp_unslash( $_POST['hpr_product_custom_tabs'] ) : array();
+    $clean     = array();
+    foreach ( array_slice( $submitted, 0, 10 ) as $row ) {
+        if ( ! is_array( $row ) ) continue;
+        $row_title   = sanitize_text_field( $row['title'] ?? '' );
+        $row_content = wp_kses_post( $row['content'] ?? '' );
+        if ( '' === $row_title || '' === trim( wp_strip_all_tags( $row_content ) ) ) continue;
+        $clean[] = array( 'title' => $row_title, 'content' => $row_content );
+    }
+    $product->update_meta_data( '_hpr_product_custom_tabs', $clean );
+} );
+add_action( 'admin_enqueue_scripts', function ( $hook ) {
+    if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) return;
+    $screen = get_current_screen();
+    if ( ! $screen || 'product' !== $screen->post_type ) return;
+    wp_enqueue_editor();
+    wp_enqueue_media();
+    wp_enqueue_script( 'hpr-product-tab-admin', get_theme_file_uri( 'assets/js/product-tab-admin.js' ), array( 'jquery', 'wp-editor' ), (string) filemtime( get_theme_file_path( 'assets/js/product-tab-admin.js' ) ), true );
+} );
 function hpr_render_product_description_tab() {
     $product_id = get_queried_object_id();
     $content = (string) get_post_field( 'post_content', $product_id );
@@ -331,7 +480,14 @@ function hpr_render_product_description_tab() {
     $limit   = max( 100, absint( get_theme_mod( 'hpr_product_read_more_chars', 1200 ) ) );
     $length  = function_exists( 'mb_strlen' ) ? mb_strlen( $plain ) : strlen( $plain );
 
-    echo '<div class="hpr-product-description-feature"><img src="' . esc_url( get_theme_file_uri( 'assets/images/knowledge-banner.webp' ) ) . '" alt="" loading="lazy"><div class="hpr-product-description-feature-copy"><strong>Lyophilized compound supplied for laboratory research.</strong><div class="hpr-description-rule" aria-hidden="true"><span>◆</span></div><p>For laboratory research use only.<br>Not for human consumption.</p></div></div>';
+    if ( get_theme_mod( 'hpr_product_description_feature_enabled', true ) ) {
+        $feature_image = (string) get_theme_mod( 'hpr_product_description_feature_image', get_theme_file_uri( 'assets/images/knowledge-banner.webp' ) );
+        $feature_heading = (string) get_theme_mod( 'hpr_product_description_feature_heading', 'Lyophilized compound supplied for laboratory research.' );
+        $feature_text = (string) get_theme_mod( 'hpr_product_description_feature_text', 'For laboratory research use only. Not for human consumption.' );
+        echo '<div class="hpr-product-description-feature">';
+        if ( $feature_image ) echo '<img src="' . esc_url( $feature_image ) . '" alt="" loading="lazy">';
+        echo '<div class="hpr-product-description-feature-copy"><strong>' . esc_html( $feature_heading ) . '</strong><div class="hpr-description-rule" aria-hidden="true"><span>◆</span></div><p>' . nl2br( esc_html( $feature_text ) ) . '</p></div></div>';
+    }
     echo '<div class="hpr-product-description-copy"' . ( $enabled && $length > $limit ? ' data-hpr-read-more="1" data-character-limit="' . esc_attr( $limit ) . '"' : '' ) . '>' . $content . '</div>';
     if ( $enabled && $length > $limit ) echo '<button type="button" class="hpr-read-more-button" hidden>' . esc_html__( 'Read more', 'hpr-theme' ) . '</button>';
 }
@@ -347,32 +503,76 @@ add_filter( 'woocommerce_product_tabs', function ( $tabs ) {
         'reviews'                => get_theme_mod( 'hpr_product_tab_reviews', false ),
     );
     foreach ( $visible as $key => $show ) if ( ! $show ) unset( $tabs[ $key ] );
+    $tab_titles = array(
+        'description' => 'description',
+        'additional_information' => 'additional_information',
+        'reviews' => 'reviews',
+    );
+    foreach ( $tab_titles as $tab_key => $title_key ) {
+        $configured_title = trim( (string) get_theme_mod( 'hpr_product_tab_title_' . $title_key, '' ) );
+        if ( isset( $tabs[ $tab_key ] ) && '' !== $configured_title ) $tabs[ $tab_key ]['title'] = $configured_title;
+    }
     if ( isset( $tabs['description'] ) ) $tabs['description']['callback'] = 'hpr_render_product_description_tab';
 
-    if ( get_theme_mod( 'hpr_product_tab_coa', true ) && ! isset( $tabs['hpr_coa'] ) ) $tabs['hpr_coa'] = array(
-        'title' => 'COA', 'priority' => 15, 'callback' => function () {
+    if ( get_theme_mod( 'hpr_product_tab_coa', true ) ) $tabs['hpr_coa'] = array(
+        'title' => ( trim( (string) get_theme_mod( 'hpr_product_tab_title_coa', 'COA' ) ) ?: 'COA' ), 'priority' => 15, 'callback' => function () {
             $url = get_post_meta( get_the_ID(), '_hpr_coa_url', true );
-            echo '<h2>Certificate of Analysis</h2><p>Review available batch documentation or contact support for a copy.</p>';
-            echo '<p><a href="' . esc_url( $url ?: hpr_url( '@coa' ) ) . '">' . esc_html( $url ? 'View certificate' : 'COA information' ) . ' →</a></p>';
+            $content = get_post_meta( get_the_ID(), '_hpr_coa_content', true );
+            if ( $content ) echo apply_filters( 'the_content', $content );
+            else echo '<h2>Certificate of Analysis</h2><p>Review available batch documentation or contact support for a copy.</p>';
+            if ( $url ) echo '<p><a href="' . esc_url( $url ) . '">View certificate →</a></p>';
+            elseif ( ! $content ) echo '<p><a href="' . esc_url( hpr_url( '@coa' ) ) . '">COA information →</a></p>';
         },
     );
-    if ( get_theme_mod( 'hpr_product_tab_fda_disclaimer', true ) ) {
+    $shared_fda_title = get_theme_mod( 'hpr_product_fda_disclaimer_title', 'FOR RESEARCH USE ONLY. NOT FOR HUMAN OR VETERINARY USE.' );
+    $shared_fda_content = get_theme_mod( 'hpr_product_fda_disclaimer_content', 'This product is intended solely for laboratory research purposes by qualified professionals. It is <strong>not</strong> intended for human consumption, medical use, therapeutic use, diagnostic use, or veterinary use. This product has <strong>not</strong> been evaluated or approved by the U.S. Food and Drug Administration (FDA) for any use. Hot Peppers® makes no claims regarding the safety, effectiveness, or suitability of this product for any application outside of legitimate laboratory research. By purchasing this product, the purchaser acknowledges responsibility for complying with all applicable federal, state, and local laws governing the handling and use of research materials.' );
+    $fda_tab_title = trim( (string) get_theme_mod( 'hpr_product_tab_title_fda_disclaimer', 'FDA Disclaimer' ) ) ?: 'FDA Disclaimer';
+    $fda_mode = get_post_meta( get_queried_object_id(), '_hpr_fda_disclaimer_mode', true ) ?: 'shared';
+    if ( 'hidden' === $fda_mode ) {
+        unset( $tabs['hpr_disclaimer'] );
+    } elseif ( 'custom' === $fda_mode ) {
+        $local_title = get_post_meta( get_queried_object_id(), '_hpr_fda_disclaimer_title', true );
+        $local_content = get_post_meta( get_queried_object_id(), '_hpr_fda_disclaimer_content', true );
         $tabs['hpr_disclaimer'] = array(
-            'title' => 'FDA Disclaimer', 'priority' => 20, 'callback' => function () {
-                echo '<h2>FOR RESEARCH USE ONLY. NOT FOR HUMAN OR VETERINARY USE.</h2>';
-                echo '<p>This product is intended solely for laboratory research purposes by qualified professionals. It is <strong>not</strong> intended for human consumption, medical use, therapeutic use, diagnostic use, or veterinary use. This product has <strong>not</strong> been evaluated or approved by the U.S. Food and Drug Administration (FDA) for any use. Hot Peppers® makes no claims regarding the safety, effectiveness, or suitability of this product for any application outside of legitimate laboratory research. By purchasing this product, the purchaser acknowledges responsibility for complying with all applicable federal, state, and local laws governing the handling and use of research materials.</p>';
+            'title' => $local_title ?: $fda_tab_title, 'priority' => 20,
+            'callback' => function () use ( $local_content, $shared_fda_content ) {
+                echo wpautop( wp_kses_post( $local_content ?: $shared_fda_content ) );
             },
         );
+    } elseif ( get_theme_mod( 'hpr_product_tab_fda_disclaimer', true ) ) {
+        $tabs['hpr_disclaimer'] = array(
+            'title' => $fda_tab_title, 'priority' => 20,
+            'callback' => function () use ( $shared_fda_title, $shared_fda_content ) {
+                echo '<h2>' . esc_html( $shared_fda_title ) . '</h2>';
+                echo wpautop( wp_kses_post( $shared_fda_content ) );
+            },
+        );
+    } else {
+        unset( $tabs['hpr_disclaimer'] );
     }
 
-    foreach ( array( 1, 2, 3 ) as $number ) {
-        $title   = trim( (string) get_theme_mod( 'hpr_product_custom_tab_' . $number . '_title', '' ) );
-        $content = (string) get_theme_mod( 'hpr_product_custom_tab_' . $number . '_content', '' );
-        if ( '' === $title || '' === trim( wp_strip_all_tags( $content ) ) ) continue;
-        $tabs[ 'hpr_custom_' . $number ] = array(
-            'title' => $title, 'priority' => 25 + $number,
-            'callback' => function () use ( $content ) { echo wpautop( wp_kses_post( $content ) ); },
+    $shared_tabs = get_theme_mod( 'hpr_product_shared_tabs', null );
+    if ( ! is_array( $shared_tabs ) ) $shared_tabs = hpr_get_legacy_shared_product_tabs();
+    foreach ( array_slice( array_values( $shared_tabs ), 0, 20 ) as $index => $tab ) {
+        $title = trim( (string) ( $tab['title'] ?? '' ) );
+        $content = (string) ( $tab['content'] ?? '' );
+        if ( empty( $tab['enabled'] ) || '' === $title || '' === trim( wp_strip_all_tags( $content ) ) ) continue;
+        $tabs[ 'hpr_shared_' . ( $index + 1 ) ] = array(
+            'title' => $title, 'priority' => 25 + $index,
+            'callback' => function () use ( $content ) { echo apply_filters( 'the_content', $content ); },
         );
+    }
+    $product_custom_tabs = get_post_meta( get_queried_object_id(), '_hpr_product_custom_tabs', true );
+    if ( is_array( $product_custom_tabs ) ) {
+        foreach ( array_slice( array_values( $product_custom_tabs ), 0, 10 ) as $index => $tab ) {
+            $title = trim( (string) ( $tab['title'] ?? '' ) );
+            $content = (string) ( $tab['content'] ?? '' );
+            if ( '' === $title || '' === trim( wp_strip_all_tags( $content ) ) ) continue;
+            $tabs[ 'hpr_product_custom_' . ( $index + 1 ) ] = array(
+                'title' => $title, 'priority' => 40 + $index,
+                'callback' => function () use ( $content ) { echo wpautop( wp_kses_post( $content ) ); },
+            );
+        }
     }
     return $tabs;
 }, 30 );
