@@ -22,7 +22,10 @@
     wp.editor.initialize(textarea.id, {
       tinymce: {
         toolbar1: 'formatselect,bold,italic,bullist,numlist,blockquote,link,unlink,undo,redo',
-        toolbar2: 'alignleft,aligncenter,alignright,outdent,indent,forecolor,removeformat,charmap,fontsizeselect'
+        toolbar2: 'alignleft,aligncenter,alignright,outdent,indent,forecolor,removeformat,charmap,fontsizeselect',
+        browser_spellcheck: false,
+        gecko_spellcheck: false,
+        content_style: 'body{font-family:Arial,sans-serif;font-size:14px;color:#222;}'
       },
       quicktags: true
     });
@@ -33,8 +36,18 @@
     container.querySelectorAll('.wp-editor-wrap').forEach(function (editor) {
       const visual = editor.querySelector('.wp-switch-editor.switch-tmce');
       const code = editor.querySelector('.wp-switch-editor.switch-html');
+      const textarea = editor.querySelector('textarea.wp-editor-area');
+      if (textarea) { textarea.setAttribute('spellcheck', 'false'); textarea.style.color = '#222'; textarea.style.fontSize = '14px'; }
       if (visual) { visual.textContent = 'Visual'; visual.setAttribute('aria-label', 'Visual editor'); }
       if (code) { code.textContent = 'Code'; code.setAttribute('aria-label', 'Code editor'); }
+      const tiny = textarea && window.tinymce && window.tinymce.get(textarea.id);
+      const body = tiny && tiny.getBody();
+      if (body) {
+        body.setAttribute('spellcheck', 'false');
+        body.style.fontFamily = 'Arial, sans-serif';
+        body.style.fontSize = '14px';
+        body.style.color = '#222';
+      }
     });
   }
 

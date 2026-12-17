@@ -94,6 +94,11 @@ add_action( 'wp_enqueue_scripts', function () {
     wp_enqueue_script( 'hpr-mini-cart-title', get_theme_file_uri( 'assets/js/mini-cart-title.js' ), array(), (string) filemtime( get_theme_file_path( 'assets/js/mini-cart-title.js' ) ), true );
     if ( function_exists( 'is_product' ) && is_product() ) {
         wp_enqueue_script( 'hpr-single-product', get_theme_file_uri( 'assets/js/single-product.js' ), array( 'jquery', 'wc-single-product' ), (string) filemtime( get_theme_file_path( 'assets/js/single-product.js' ) ), true );
+        $product = wc_get_product( get_queried_object_id() );
+        wp_localize_script( 'hpr-single-product', 'hprSingleProductSettings', array(
+            'outOfStock' => $product ? ! $product->is_in_stock() : false,
+            'stockMessage' => __( 'Out of stock', 'hpr-theme' ),
+        ) );
     }
     wp_add_inline_script( 'hpr-mini-cart-title', 'window.hprMiniCartSettings = ' . wp_json_encode( array(
         'couponEnabled' => (bool) get_theme_mod( 'hpr_mini_cart_coupon_enabled', true ),
@@ -194,8 +199,6 @@ add_action( 'customize_register', function ( $customize ) {
         $customize->add_control( $title_setting, array( 'section' => 'hpr_product_page', 'label' => $tab[0] . ' tab title', 'type' => 'text' ) );
     }
 
-    $customize->add_setting( 'hpr_product_fda_disclaimer_title', array( 'default' => 'FOR RESEARCH USE ONLY. NOT FOR HUMAN OR VETERINARY USE.', 'sanitize_callback' => 'sanitize_text_field', 'transport' => 'refresh' ) );
-    $customize->add_control( 'hpr_product_fda_disclaimer_title', array( 'section' => 'hpr_product_page', 'label' => 'FDA Disclaimer heading inside the tab', 'type' => 'text' ) );
     $customize->add_setting( 'hpr_product_fda_disclaimer_content', array(
         'default' => 'This product is intended solely for laboratory research purposes by qualified professionals. It is <strong>not</strong> intended for human consumption, medical use, therapeutic use, diagnostic use, or veterinary use. This product has <strong>not</strong> been evaluated or approved by the U.S. Food and Drug Administration (FDA) for any use. Hot Peppers® makes no claims regarding the safety, effectiveness, or suitability of this product for any application outside of legitimate laboratory research. By purchasing this product, the purchaser acknowledges responsibility for complying with all applicable federal, state, and local laws governing the handling and use of research materials.',
         'sanitize_callback' => 'wp_kses_post', 'transport' => 'refresh',
@@ -203,6 +206,14 @@ add_action( 'customize_register', function ( $customize ) {
     $customize->add_control( new HPR_Product_Rich_Text_Customize_Control( $customize, 'hpr_product_fda_disclaimer_content', array(
         'section' => 'hpr_product_page', 'label' => 'Shared FDA Disclaimer content',
         'description' => 'Format the shared disclaimer and add images if needed. A product can use this shared content or override it in its own Product tabs panel.',
+    ) ) );
+    $customize->add_setting( 'hpr_product_coa_content', array(
+        'default' => '<h2>Certificate of Analysis</h2><p>Review available batch documentation or contact support for a copy.</p>',
+        'sanitize_callback' => 'wp_kses_post', 'transport' => 'refresh',
+    ) );
+    $customize->add_control( new HPR_Product_Rich_Text_Customize_Control( $customize, 'hpr_product_coa_content', array(
+        'section' => 'hpr_product_page', 'label' => 'Shared COA tab content',
+        'description' => 'Shown when a product has no product-specific COA content. Add batch-specific details in that product’s Product tabs panel.',
     ) ) );
 
     $customize->add_setting( 'hpr_product_read_more_enabled', array( 'default' => true, 'sanitize_callback' => 'wp_validate_boolean', 'transport' => 'refresh' ) );
@@ -250,6 +261,15 @@ add_filter( 'body_class', function ( $classes ) {
     }
     return $classes;
 } );
+add_filter( 'render_block_core/paragraph', function ( $html, $block ) {
+    if ( is_admin() || ! function_exists( 'is_product' ) || ! is_product() ) return $html;
+    $class_name = (string) ( $block['attrs']['className'] ?? '' );
+    if ( false === strpos( ' ' . $class_name . ' ', ' hpr-product-research-note ' ) ) return $html;
+    $product = wc_get_product( get_queried_object_id() );
+    $short_description = $product ? trim( (string) $product->get_short_description() ) : '';
+    if ( '' === $short_description ) return $html;
+    return '<div class="hpr-product-research-note wp-block-paragraph">' . apply_filters( 'woocommerce_short_description', $short_description ) . '</div>';
+}, 20, 2 );
 add_filter( 'woocommerce_product_get_default_attributes', function ( $attributes, $product ) {
     if ( $product instanceof WC_Product_Variable && '5-amino' === $product->get_slug() && empty( $attributes['pa_vial-weight'] ) ) {
         $attributes['pa_vial-weight'] = '5mg';
@@ -542,14 +562,15 @@ add_filter( 'woocommerce_product_tabs', function ( $tabs ) {
     if ( get_theme_mod( 'hpr_product_tab_coa', true ) ) $tabs['hpr_coa'] = array(
         'title' => ( trim( (string) get_theme_mod( 'hpr_product_tab_title_coa', 'COA' ) ) ?: 'COA' ), 'priority' => 15, 'callback' => function () {
             $url = get_post_meta( get_the_ID(), '_hpr_coa_url', true );
-            $content = get_post_meta( get_the_ID(), '_hpr_coa_content', true );
+            $product_content = get_post_meta( get_the_ID(), '_hpr_coa_content', true );
+            $shared_content = get_theme_mod( 'hpr_product_coa_content', '<h2>Certificate of Analysis</h2><p>Review available batch documentation or contact support for a copy.</p>' );
+            $content = $product_content ?: $shared_content;
             if ( $content ) echo apply_filters( 'the_content', $content );
             else echo '<h2>Certificate of Analysis</h2><p>Review available batch documentation or contact support for a copy.</p>';
             if ( $url ) echo '<p><a href="' . esc_url( $url ) . '">View certificate →</a></p>';
-            elseif ( ! $content ) echo '<p><a href="' . esc_url( hpr_url( '@coa' ) ) . '">COA information →</a></p>';
+            elseif ( ! $product_content ) echo '<p><a href="' . esc_url( hpr_url( '@coa' ) ) . '">COA information →</a></p>';
         },
     );
-    $shared_fda_title = get_theme_mod( 'hpr_product_fda_disclaimer_title', 'FOR RESEARCH USE ONLY. NOT FOR HUMAN OR VETERINARY USE.' );
     $shared_fda_content = get_theme_mod( 'hpr_product_fda_disclaimer_content', 'This product is intended solely for laboratory research purposes by qualified professionals. It is <strong>not</strong> intended for human consumption, medical use, therapeutic use, diagnostic use, or veterinary use. This product has <strong>not</strong> been evaluated or approved by the U.S. Food and Drug Administration (FDA) for any use. Hot Peppers® makes no claims regarding the safety, effectiveness, or suitability of this product for any application outside of legitimate laboratory research. By purchasing this product, the purchaser acknowledges responsibility for complying with all applicable federal, state, and local laws governing the handling and use of research materials.' );
     $fda_tab_title = trim( (string) get_theme_mod( 'hpr_product_tab_title_fda_disclaimer', 'FDA Disclaimer' ) ) ?: 'FDA Disclaimer';
     $fda_mode = get_post_meta( get_queried_object_id(), '_hpr_fda_disclaimer_mode', true ) ?: 'shared';
@@ -567,8 +588,7 @@ add_filter( 'woocommerce_product_tabs', function ( $tabs ) {
     } elseif ( get_theme_mod( 'hpr_product_tab_fda_disclaimer', true ) ) {
         $tabs['hpr_disclaimer'] = array(
             'title' => $fda_tab_title, 'priority' => 20,
-            'callback' => function () use ( $shared_fda_title, $shared_fda_content ) {
-                echo '<h2>' . esc_html( $shared_fda_title ) . '</h2>';
+            'callback' => function () use ( $shared_fda_content ) {
                 echo wpautop( wp_kses_post( $shared_fda_content ) );
             },
         );

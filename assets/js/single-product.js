@@ -88,7 +88,9 @@
       gallery.appendChild(controls);
       const count = controls.querySelector('span');
       const update = function () {
-        const activeIndex = thumbnails.findIndex(function (thumbnail) { return thumbnail.classList.contains('flex-active'); });
+        const activeIndex = thumbnails.findIndex(function (thumbnail) {
+          return thumbnail.classList.contains('flex-active') || thumbnail.closest('li') && thumbnail.closest('li').classList.contains('flex-active');
+        });
         const index = activeIndex < 0 ? 0 : activeIndex;
         count.textContent = (index + 1) + ' / ' + thumbnails.length;
         controls.querySelectorAll('[data-gallery-step]').forEach(function (button) {
@@ -98,7 +100,9 @@
       controls.addEventListener('click', function (event) {
         const button = event.target.closest('[data-gallery-step]');
         if (!button) return;
-        const activeIndex = thumbnails.findIndex(function (thumbnail) { return thumbnail.classList.contains('flex-active'); });
+        const activeIndex = thumbnails.findIndex(function (thumbnail) {
+          return thumbnail.classList.contains('flex-active') || thumbnail.closest('li') && thumbnail.closest('li').classList.contains('flex-active');
+        });
         const currentIndex = activeIndex < 0 ? 0 : activeIndex;
         const step = Number(button.dataset.galleryStep);
         thumbnails[(currentIndex + step + thumbnails.length) % thumbnails.length].click();
@@ -106,10 +110,90 @@
       thumbnails.forEach(function (thumbnail) { thumbnail.addEventListener('click', update); });
       if (window.MutationObserver) {
         const observer = new MutationObserver(update);
-        thumbnails.forEach(function (thumbnail) { observer.observe(thumbnail, { attributes: true, attributeFilter: ['class'] }); });
+        thumbnails.forEach(function (thumbnail) {
+          observer.observe(thumbnail, { attributes: true, attributeFilter: ['class'] });
+          if (thumbnail.closest('li')) observer.observe(thumbnail.closest('li'), { attributes: true, attributeFilter: ['class'] });
+        });
       }
       update();
     });
+  }
+
+  function watchForProductGallery() {
+    setupProductGallery();
+    if (!window.MutationObserver || !document.body) return;
+    const observer = new MutationObserver(function () {
+      setupProductGallery();
+      if (document.querySelector('.hpr-single-product .woocommerce-product-gallery[data-hpr-gallery-ready="1"]')) observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.setTimeout(function () { observer.disconnect(); }, 10000);
+  }
+
+  function setupAutoOpenCart() {
+    const cartButton = document.querySelector('.wc-block-mini-cart__button');
+    const storageKey = 'hprOpenCartAfterProductAdd';
+    const countKey = 'hprProductCartCountBeforeAdd';
+    const currentCount = function () {
+      const badge = document.querySelector('.wc-block-mini-cart__badge');
+      const label = badge && badge.textContent.match(/\d+/);
+      return label ? Number(label[0]) : 0;
+    };
+    const openDrawer = function () {
+      const button = document.querySelector('.wc-block-mini-cart__button');
+      if (button && !button.disabled) button.click();
+    };
+    const pending = sessionStorage.getItem(storageKey) === '1';
+    if (pending) {
+      const before = Number(sessionStorage.getItem(countKey) || 0);
+      sessionStorage.removeItem(storageKey);
+      sessionStorage.removeItem(countKey);
+      if (cartButton) {
+        let tries = 0;
+        const poll = window.setInterval(function () {
+          tries += 1;
+          if (currentCount() > before || document.querySelector('.woocommerce-message, .wc-block-components-notice-banner.is-success')) {
+            window.clearInterval(poll);
+            openDrawer();
+          } else if (tries >= 20) {
+            window.clearInterval(poll);
+          }
+        }, 250);
+      }
+    }
+
+    document.querySelectorAll('.hpr-single-product form.cart').forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        const variationId = form.querySelector('input[name="variation_id"]');
+        if (variationId && Number(variationId.value) < 1) return;
+        window.setTimeout(function () {
+          if (event.defaultPrevented) return;
+          sessionStorage.setItem(countKey, String(currentCount()));
+          sessionStorage.setItem(storageKey, '1');
+        }, 0);
+      }, true);
+    });
+
+    if (window.jQuery) {
+      window.jQuery(document.body).on('added_to_cart.hprProductDrawer', openDrawer);
+    }
+  }
+
+  function setupOutOfStockFallback() {
+    const settings = window.hprSingleProductSettings || {};
+    if (!settings.outOfStock) return;
+    const summary = document.querySelector('.hpr-product-summary-column');
+    if (!summary) return;
+    const existing = Array.from(summary.querySelectorAll('.stock, .woocommerce-variation-availability')).some(function (element) {
+      return /out\s*of\s*stock/i.test(element.textContent || '');
+    });
+    if (existing) return;
+    const notice = document.createElement('p');
+    notice.className = 'hpr-stock-status out-of-stock';
+    notice.textContent = settings.stockMessage || 'Out of stock';
+    const formBlock = summary.querySelector('.wp-block-woocommerce-add-to-cart-form, form.cart');
+    if (formBlock) summary.insertBefore(notice, formBlock);
+    else summary.appendChild(notice);
   }
 
   function setupRelatedCarousel() {
@@ -150,8 +234,10 @@
   function init() {
     setupReadMore();
     setupQuantity();
-    setupProductGallery();
+    watchForProductGallery();
     setupRelatedCarousel();
+    setupAutoOpenCart();
+    setupOutOfStockFallback();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

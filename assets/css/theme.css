@@ -787,7 +787,7 @@ body{margin:0;background:var(--hpr-paper)}
 .hpr-single-product form.cart .variations th,.hpr-single-product form.cart .variations td{display:block;width:100%;padding:0!important;text-align:left!important;background:transparent!important;border:0!important}
 .hpr-single-product form.cart .variations label{font-weight:750}
 .hpr-single-product form.cart .variations select{width:min(100%,420px);height:48px;padding:0 14px;border:1px solid #bcbcbc;border-radius:8px;background:#fff;color:#111;font:inherit;font-weight:650}
-.hpr-single-product form.cart .reset_variations{display:inline-block;margin:7px 0 0;color:var(--hpr-red);font-size:13px}
+.hpr-single-product form.cart .reset_variations{display:inline-block;margin:4px 0 0;color:var(--hpr-red);font-size:13px;line-height:1.35}
 .hpr-single-product form.cart .single_variation_wrap{width:100%}
 .hpr-single-product form.cart .woocommerce-variation{margin:0 0 10px}
 .hpr-single-product form.cart .woocommerce-variation-price{font-size:23px;font-weight:800}
@@ -796,6 +796,8 @@ body{margin:0;background:var(--hpr-paper)}
 .hpr-single-product form.cart .quantity input.qty{width:48px;height:46px;padding:0;border:0!important;border-radius:0!important;background:#fff;text-align:center;font:inherit;font-weight:700;box-shadow:none!important;appearance:textfield}
 .hpr-single-product form.cart .quantity input.qty::-webkit-inner-spin-button,.hpr-single-product form.cart .quantity input.qty::-webkit-outer-spin-button{margin:0;appearance:none}
 .hpr-single-product form.cart .hpr-qty-step{width:38px;height:46px;padding:0;border:0;background:#fff;color:#111;font-size:18px;cursor:pointer}
+.hpr-single-product form.cart .hpr-qty-step--minus{border-right:1px solid #e2e2e2}
+.hpr-single-product form.cart .hpr-qty-step--plus{border-left:1px solid #e2e2e2}
 .hpr-single-product form.cart .hpr-qty-step:hover{background:#f2f2f2;color:var(--hpr-red)}
 .hpr-single-product form.cart .single_add_to_cart_button{flex:0 0 min(100%,390px);width:min(100%,390px);min-width:0;min-height:48px;margin:0!important;padding:11px 24px!important;border:0!important;border-radius:999px!important;background:var(--hpr-red)!important;color:#fff!important;font:inherit;font-weight:800!important;line-height:1.2;box-shadow:none!important}
 .hpr-single-product form.cart .single_add_to_cart_button:hover{background:#a90020!important}
@@ -881,14 +883,17 @@ body{margin:0;background:var(--hpr-paper)}
 .hpr-single-product .hpr-product-description-feature-copy p{margin:0;font-size:1em;line-height:1.35}
 .hpr-single-product .hpr-product-details .hpr-waitlist-intro{margin:0 0 12px;color:#292929;font-size:15px;line-height:1.5}
 .hpr-single-product .cwginstock-subscribe-form{max-width:520px;margin:18px 0 22px!important}
-.hpr-single-product .cwginstock-subscribe-form .panel-primary{overflow:hidden;border:1px solid #d7d7d7!important;border-radius:12px!important;background:#fff!important;box-shadow:0 8px 24px rgba(17,17,17,.06)}
-.hpr-single-product .cwginstock-subscribe-form .panel-primary>.panel-heading{padding:14px 18px!important;border:0!important;border-bottom:1px solid #ead8dc!important;background:#f5e6e9!important;color:#171717!important}
-.hpr-single-product .cwginstock-subscribe-form .panel-heading h4{margin:0!important;color:#171717!important;font-size:17px!important;font-weight:800!important;line-height:1.35}
-.hpr-single-product .cwginstock-subscribe-form .hpr-waitlist-intro{margin:0 0 8px;color:#4b4b4b;font-size:14px;line-height:1.5}
-.hpr-single-product .cwginstock-subscribe-form .panel-body{padding:18px!important;background:#fff!important}
-.hpr-single-product .cwginstock-subscribe-form input[type="text"],.hpr-single-product .cwginstock-subscribe-form input[type="email"]{box-sizing:border-box;width:100%!important;min-height:46px;margin:0 0 10px!important;padding:10px 13px!important;border:1px solid #cfcfcf!important;border-radius:7px!important;background:#fff!important;color:#171717!important;font:inherit!important;font-size:14px!important;box-shadow:none!important}
-.hpr-single-product .cwginstock-subscribe-form .cwgstock_button{width:100%;min-height:46px;margin:2px 0 0!important;padding:10px 18px!important;border:0!important;border-radius:999px!important;background:var(--hpr-red)!important;color:#fff!important;font:inherit!important;font-size:15px!important;font-weight:800!important;cursor:pointer}
+.hpr-single-product .cwginstock-subscribe-form .panel-primary{overflow:hidden;border:1px solid #ead8dc!important;border-radius:12px!important;background:#fff!important;box-shadow:0 8px 24px rgba(17,17,17,.06)}
+.hpr-single-product .cwginstock-subscribe-form .panel-primary>.panel-heading{padding:12px 16px 8px!important;border:0!important;background:#f7e9ec!important;color:#3f3f3f!important;text-align:left!important}
+.hpr-single-product .cwginstock-subscribe-form .panel-heading h4{display:none!important}
+.hpr-single-product .cwginstock-subscribe-form .hpr-waitlist-intro{margin:0!important;color:#3f3f3f;font-size:14px;line-height:1.45;text-align:left}
+.hpr-single-product .cwginstock-subscribe-form .panel-body{padding:12px 16px!important;background:#f7e9ec!important}
+.hpr-single-product .cwginstock-subscribe-form .cwginstock-subscribe-form__form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.hpr-single-product .cwginstock-subscribe-form .cwginstock-subscribe-form__form .form-group{min-width:0;margin:0!important}
+.hpr-single-product .cwginstock-subscribe-form input[type="text"],.hpr-single-product .cwginstock-subscribe-form input[type="email"]{box-sizing:border-box;width:100%!important;min-height:46px;margin:0!important;padding:10px 13px!important;border:1px solid #d1c8ca!important;border-radius:7px!important;background:#fff!important;color:#171717!important;font:inherit!important;font-size:14px!important;text-align:left!important;box-shadow:none!important}
+.hpr-single-product .cwginstock-subscribe-form .cwgstock_button{width:auto;min-width:150px;min-height:46px;margin:0!important;padding:10px 18px!important;border:0!important;border-radius:7px!important;background:var(--hpr-red)!important;color:#fff!important;font:inherit!important;font-size:14px!important;font-weight:800!important;white-space:nowrap;cursor:pointer}
 .hpr-single-product .cwginstock-subscribe-form .cwgstock_button:hover{background:#a90020!important}
+.hpr-single-product .hpr-stock-status{margin:18px 0 10px;color:#343434;font-size:15px;line-height:1.4}
 .hpr-outofstock-cta{margin:4px 0 0!important}
 .hpr-outofstock-waitlist{margin:0!important;color:#343434;font-size:14px;line-height:1.5}
 .hpr-outofstock-waitlist a{color:var(--hpr-red)!important;font-weight:750;text-decoration:underline;text-underline-offset:2px}
