@@ -331,7 +331,6 @@ function hpr_render_product_description_tab() {
     $limit   = max( 100, absint( get_theme_mod( 'hpr_product_read_more_chars', 1200 ) ) );
     $length  = function_exists( 'mb_strlen' ) ? mb_strlen( $plain ) : strlen( $plain );
 
-    echo '<h2>' . esc_html__( 'Description', 'hpr-theme' ) . '</h2>';
     echo '<div class="hpr-product-description-feature"><img src="' . esc_url( get_theme_file_uri( 'assets/images/knowledge-banner.webp' ) ) . '" alt="" loading="lazy"><div class="hpr-product-description-feature-copy"><strong>Lyophilized compound supplied for laboratory research.</strong><div class="hpr-description-rule" aria-hidden="true"><span>◆</span></div><p>For laboratory research use only.<br>Not for human consumption.</p></div></div>';
     echo '<div class="hpr-product-description-copy"' . ( $enabled && $length > $limit ? ' data-hpr-read-more="1" data-character-limit="' . esc_attr( $limit ) . '"' : '' ) . '>' . $content . '</div>';
     if ( $enabled && $length > $limit ) echo '<button type="button" class="hpr-read-more-button" hidden>' . esc_html__( 'Read more', 'hpr-theme' ) . '</button>';
