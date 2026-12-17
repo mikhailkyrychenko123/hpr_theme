@@ -28,23 +28,18 @@
     });
   }
 
-  function insertImage(button) {
-    if (!window.wp || !wp.media) return;
-    const row = button.closest('.hpr-product-custom-tab-row');
-    const textarea = row && row.querySelector('textarea');
-    if (!textarea) return;
-    const frame = wp.media({ title: 'Select an image', button: { text: 'Insert image' }, multiple: false, library: { type: 'image' } });
-    frame.on('select', function () {
-      const attachment = frame.state().get('selection').first().toJSON();
-      const image = document.createElement('img');
-      image.src = attachment.url;
-      image.alt = attachment.alt || '';
-      const editor = window.tinymce && window.tinymce.get(textarea.id);
-      if (editor) editor.insertContent(image.outerHTML);
-      else textarea.value += image.outerHTML;
+  function labelEditorModes(container) {
+    if (!container) return;
+    container.querySelectorAll('.wp-editor-wrap').forEach(function (editor) {
+      const visual = editor.querySelector('.wp-switch-editor.switch-tmce');
+      const code = editor.querySelector('.wp-switch-editor.switch-html');
+      if (visual) { visual.textContent = 'Visual'; visual.setAttribute('aria-label', 'Visual editor'); }
+      if (code) { code.textContent = 'Code'; code.setAttribute('aria-label', 'Code editor'); }
     });
-    frame.open();
   }
+
+
+  labelEditorModes(document);
 
   function nextIndex() {
     let highest = -1;
@@ -65,16 +60,14 @@
     const wrapper = document.createElement('div');
     wrapper.innerHTML = template.innerHTML.replaceAll('__INDEX__', String(index));
     list.appendChild(wrapper.firstElementChild);
-    initializeEditor(list.lastElementChild.querySelector('textarea'));
-    list.lastElementChild.querySelector('input').focus();
+    const row = list.lastElementChild;
+    const textarea = row.querySelector('textarea');
+    initializeEditor(textarea);
+    labelEditorModes(row);
+    row.querySelector('input').focus();
   });
 
   list.addEventListener('click', function (event) {
-    const imageButton = event.target.closest('.hpr-product-tab-image');
-    if (imageButton) {
-      insertImage(imageButton);
-      return;
-    }
     const button = event.target.closest('.hpr-remove-product-tab');
     if (!button) return;
     const row = button.closest('.hpr-product-custom-tab-row');

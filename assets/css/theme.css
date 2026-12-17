@@ -912,3 +912,26 @@ body{margin:0;background:var(--hpr-paper)}
 .hpr-single-product [data-collection="woocommerce/product-collection/related"] .wp-block-post-title{font-size:15px}
 @media(max-width:800px){.hpr-single-product [data-collection="woocommerce/product-collection/related"] li.wc-block-product{flex-basis:calc((100% - 24px)/3)!important}}
 @media(max-width:560px){.hpr-single-product [data-collection="woocommerce/product-collection/related"] li.wc-block-product{flex-basis:calc((100% - 14px)/2)!important}}
+
+/* Product tab navigation: continuous divider with a clear active state. */
+.hpr-single-product .woocommerce-tabs ul.tabs.wc-tabs{
+ display:flex!important;flex-wrap:wrap;align-items:stretch;gap:0;width:100%;
+ margin:0 0 18px!important;padding:0 15px!important;
+ border:0!important;border-bottom:1px solid #d0d0d0!important;
+}
+.hpr-single-product .woocommerce-tabs ul.tabs.wc-tabs:before,
+.hpr-single-product .woocommerce-tabs ul.tabs.wc-tabs li:before,
+.hpr-single-product .woocommerce-tabs ul.tabs.wc-tabs li:after{display:none!important}
+.hpr-single-product .woocommerce-tabs ul.tabs.wc-tabs li{
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+.hpr-single-product .woocommerce-tabs ul.tabs.wc-tabs li a{
+ display:block;padding:12px 19px!important;border:0!important;
+ border-bottom:3px solid transparent!important;border-radius:0!important;
+ background:transparent!important;color:#252525!important;
+ font-size:17px;font-weight:750;text-decoration:none!important;
+}
+.hpr-single-product .woocommerce-tabs ul.tabs.wc-tabs li.active a{
+ border-bottom-color:var(--hpr-red)!important;color:var(--hpr-red)!important;
+}

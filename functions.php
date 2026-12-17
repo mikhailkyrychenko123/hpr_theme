@@ -454,7 +454,7 @@ add_action( 'woocommerce_product_data_panels', function () {
             <template id="hpr-product-tab-template">
                 <div class="hpr-product-custom-tab-row">
                     <p class="form-field"><label>Tab title</label><input type="text" name="hpr_product_custom_tabs[__INDEX__][title]" value="" class="short"></p>
-                    <p class="form-field"><label>Tab content</label><button type="button" class="button hpr-product-tab-image">Add image</button><textarea id="hpr-product-tab-content-__INDEX__" name="hpr_product_custom_tabs[__INDEX__][content]" rows="6" class="short"></textarea></p>
+                    <div class="form-field"><label>Tab content</label><?php wp_editor( '', 'hpr-product-tab-content-__INDEX__', array( 'textarea_name' => 'hpr_product_custom_tabs[__INDEX__][content]', 'textarea_rows' => 6, 'media_buttons' => true, 'teeny' => false, 'quicktags' => true ) ); ?></div>
                     <p class="form-field"><button type="button" class="button hpr-remove-product-tab">Remove this tab</button></p>
                 </div>
             </template>

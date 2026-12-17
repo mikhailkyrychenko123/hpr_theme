@@ -26,6 +26,16 @@
     wp.editor.initialize(textarea.id, editorOptions);
   }
 
+  function labelEditorModes(container) {
+    if (!container) return;
+    container.querySelectorAll('.wp-editor-wrap').forEach(function (editor) {
+      const visual = editor.querySelector('.wp-switch-editor.switch-tmce');
+      const code = editor.querySelector('.wp-switch-editor.switch-html');
+      if (visual) { visual.textContent = 'Visual'; visual.setAttribute('aria-label', 'Visual editor'); }
+      if (code) { code.textContent = 'Code'; code.setAttribute('aria-label', 'Code editor'); }
+    });
+  }
+
   function watchEditor(textarea, callback) {
     let attempts = 0;
     function attach() {
@@ -61,34 +71,9 @@
       control.setting.set(JSON.stringify(tabs));
     }
 
-    function insertImage(button) {
-      if (!wp || !wp.media) return;
-      const row = button.closest('.hpr-shared-tab-row');
-      const textarea = row && row.querySelector('textarea');
-      if (!textarea) return;
-      const frame = wp.media({ title: 'Select an image', button: { text: 'Insert image' }, multiple: false, library: { type: 'image' } });
-      frame.on('select', function () {
-        const attachment = frame.state().get('selection').first().toJSON();
-        const image = document.createElement('img');
-        image.src = attachment.url;
-        image.alt = attachment.alt || '';
-        const html = image.outerHTML;
-        const tiny = window.tinymce && window.tinymce.get(textarea.id);
-        if (tiny) tiny.insertContent(html);
-        else textarea.value += html;
-        sync();
-      });
-      frame.open();
-    }
-
     list.addEventListener('input', sync);
     list.addEventListener('change', sync);
     list.addEventListener('click', function (event) {
-      const imageButton = event.target.closest('.hpr-shared-tab-image');
-      if (imageButton) {
-        insertImage(imageButton);
-        return;
-      }
       const removeButton = event.target.closest('.hpr-remove-shared-tab');
       if (removeButton) {
         const row = removeButton.closest('.hpr-shared-tab-row');
@@ -107,13 +92,15 @@
         return;
       }
       const index = Date.now() + Math.floor(Math.random() * 1000);
-      const html = template.textContent.replaceAll('__INDEX__', String(index));
+      const html = template.innerHTML.replaceAll('__INDEX__', String(index));
       const wrapper = document.createElement('div');
       wrapper.innerHTML = html;
       const row = wrapper.firstElementChild;
       list.appendChild(row);
       const textarea = row.querySelector('textarea');
       initializeEditor(textarea);
+      labelEditorModes(row);
+      watchEditor(textarea, sync);
       row.querySelector('.hpr-shared-tab-title').focus();
       sync();
     });
@@ -122,27 +109,19 @@
       initializeEditor(textarea);
       watchEditor(textarea, sync);
     });
+    labelEditorModes(container);
   }
 
   function bindRichTextControl(control) {
-    const textarea = control.container.find('.hpr-customizer-rich-text')[0];
+    const container = control.container[0];
+    const textarea = container && container.querySelector('textarea.wp-editor-area');
     if (!textarea) return;
     initializeEditor(textarea);
-    watchEditor(textarea, function () { textarea.dispatchEvent(new Event('input', { bubbles: true })); });
-    control.container.on('click', '.hpr-customizer-insert-image', function () {
-      const frame = wp.media({ title: 'Select an image', button: { text: 'Insert image' }, multiple: false, library: { type: 'image' } });
-      frame.on('select', function () {
-        const attachment = frame.state().get('selection').first().toJSON();
-        const image = document.createElement('img');
-        image.src = attachment.url;
-        image.alt = attachment.alt || '';
-        const tiny = window.tinymce && window.tinymce.get(textarea.id);
-        if (tiny) tiny.insertContent(image.outerHTML);
-        else textarea.value += image.outerHTML;
-        textarea.dispatchEvent(new Event('input', { bubbles: true }));
-      });
-      frame.open();
-    });
+    const sync = function () { control.setting.set(editorContent(textarea)); };
+    textarea.addEventListener('input', sync);
+    textarea.addEventListener('change', sync);
+    watchEditor(textarea, sync);
+    labelEditorModes(container);
   }
 
   function bindProductPreviewControl(control) {

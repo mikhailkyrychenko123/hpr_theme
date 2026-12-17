@@ -18,9 +18,9 @@ class HPR_Product_Shared_Tabs_Customize_Control extends WP_Customize_Control {
             </div>
             <button type="button" class="button hpr-add-shared-tab">+ Add shared tab</button>
             <p class="description">A shared tab appears on every product. Use COA for per-product certificates; its content is edited in that product’s Product tabs panel.</p>
-            <script type="text/html" class="hpr-shared-tab-template">
+            <template class="hpr-shared-tab-template">
                 <?php $this->render_tab( '__INDEX__', array( 'enabled' => true, 'title' => '', 'content' => '' ), true ); ?>
-            </script>
+            </template>
         </div>
         <?php
     }
@@ -31,14 +31,7 @@ class HPR_Product_Shared_Tabs_Customize_Control extends WP_Customize_Control {
         <div class="hpr-shared-tab-row" style="border:1px solid #dcdcde;border-radius:8px;padding:12px;margin:12px 0;background:#fff">
             <p><label><input type="checkbox" class="hpr-shared-tab-enabled" <?php checked( ! empty( $tab['enabled'] ) ); ?>> Show this tab on product pages</label></p>
             <p><label><strong>Tab title</strong><br><input type="text" class="widefat hpr-shared-tab-title" value="<?php echo esc_attr( $tab['title'] ?? '' ); ?>"></label></p>
-            <div><strong>Tab content</strong>
-                <?php if ( $template ) : ?>
-                    <p><button type="button" class="button hpr-shared-tab-image">Add image</button></p>
-                    <textarea id="<?php echo esc_attr( $id ); ?>" class="widefat" rows="7"></textarea>
-                <?php else : ?>
-                    <?php wp_editor( $tab['content'] ?? '', $id, array( 'textarea_name' => $id, 'textarea_rows' => 7, 'media_buttons' => true, 'teeny' => false, 'quicktags' => true, 'tinymce' => array( 'toolbar1' => 'formatselect,bold,italic,bullist,numlist,link,unlink,undo,redo', 'toolbar2' => 'alignleft,aligncenter,alignright,outdent,indent,forecolor,removeformat,charmap,fontsizeselect' ) ) ); ?>
-                <?php endif; ?>
-            </div>
+            <div><strong>Tab content</strong><?php wp_editor( $tab['content'] ?? '', $id, array( 'textarea_name' => $id, 'textarea_rows' => 7, 'media_buttons' => true, 'teeny' => false, 'quicktags' => true, 'tinymce' => array( 'toolbar1' => 'formatselect,bold,italic,bullist,numlist,link,unlink,undo,redo', 'toolbar2' => 'alignleft,aligncenter,alignright,outdent,indent,forecolor,removeformat,charmap,fontsizeselect' ) ) ); ?></div>
             <p><button type="button" class="button-link-delete hpr-remove-shared-tab">Remove shared tab</button></p>
         </div>
         <?php
@@ -50,12 +43,11 @@ class HPR_Product_Rich_Text_Customize_Control extends WP_Customize_Control {
 
     public function render_content() {
         ?>
-        <label>
+        <div class="hpr-customizer-rich-text-control">
             <span class="customize-control-title"><?php echo esc_html( $this->label ); ?></span>
             <?php if ( $this->description ) : ?><span class="description customize-control-description"><?php echo esc_html( $this->description ); ?></span><?php endif; ?>
-            <textarea id="<?php echo esc_attr( $this->id ); ?>" class="widefat hpr-customizer-rich-text" rows="8" <?php $this->link(); ?>><?php echo esc_textarea( $this->value() ); ?></textarea>
-        </label>
-        <p><button type="button" class="button hpr-customizer-insert-image" data-editor="<?php echo esc_attr( $this->id ); ?>">Add image</button></p>
+            <?php wp_editor( $this->value(), $this->id, array( 'textarea_name' => $this->id, 'textarea_rows' => 8, 'media_buttons' => true, 'teeny' => false, 'quicktags' => true, 'tinymce' => array( 'toolbar1' => 'formatselect,bold,italic,bullist,numlist,blockquote,link,unlink,undo,redo', 'toolbar2' => 'alignleft,aligncenter,alignright,outdent,indent,forecolor,removeformat,charmap,fontsizeselect' ) ) ); ?>
+        </div>
         <?php
     }
 }
