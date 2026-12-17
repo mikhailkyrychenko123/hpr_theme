@@ -1,5 +1,6 @@
 (function ($, api, wp) {
   'use strict';
+  if (!api) return;
 
   const editorOptions = {
     tinymce: {
@@ -7,7 +8,7 @@
       toolbar2: 'alignleft,aligncenter,alignright,outdent,indent,forecolor,removeformat,charmap,fontsizeselect',
       browser_spellcheck: false,
       gecko_spellcheck: false,
-      content_style: 'body{font-family:Arial,sans-serif;font-size:14px;color:#222;}',
+      content_style: 'html,body{background:#fff!important;color:#222!important}body{font-family:Arial,sans-serif;font-size:14px;}',
       setup: function (editor) {
         editor.on('change keyup undo redo', function () {
           const textarea = document.getElementById(editor.id);
@@ -35,7 +36,7 @@
       const visual = editor.querySelector('.wp-switch-editor.switch-tmce');
       const code = editor.querySelector('.wp-switch-editor.switch-html');
       const textarea = editor.querySelector('textarea.wp-editor-area');
-      if (textarea) { textarea.setAttribute('spellcheck', 'false'); textarea.style.color = '#222'; textarea.style.fontSize = '14px'; }
+      if (textarea) { textarea.setAttribute('spellcheck', 'false'); textarea.style.setProperty('color', '#222', 'important'); textarea.style.setProperty('background-color', '#fff', 'important'); textarea.style.fontSize = '14px'; }
       if (visual) { visual.textContent = 'Visual'; visual.setAttribute('aria-label', 'Visual editor'); }
       if (code) { code.textContent = 'Code'; code.setAttribute('aria-label', 'Code editor'); }
       const tiny = textarea && window.tinymce && window.tinymce.get(textarea.id);
@@ -44,7 +45,8 @@
         body.setAttribute('spellcheck', 'false');
         body.style.fontFamily = 'Arial, sans-serif';
         body.style.fontSize = '14px';
-        body.style.color = '#222';
+        body.style.setProperty('color', '#222', 'important');
+        body.style.setProperty('background-color', '#fff', 'important');
       }
     });
   }
@@ -59,7 +61,8 @@
           body.setAttribute('spellcheck', 'false');
           body.style.fontFamily = 'Arial, sans-serif';
           body.style.fontSize = '14px';
-          body.style.color = '#222';
+          body.style.setProperty('color', '#222', 'important');
+          body.style.setProperty('background-color', '#fff', 'important');
         }
         if (!editor._hprChangeHandler) {
           editor._hprChangeHandler = true;
@@ -166,4 +169,4 @@
     api.control('hpr_product_fda_disclaimer_content', bindRichTextControl);
     api.control('hpr_product_preview_product_id', bindProductPreviewControl);
   });
-})(jQuery, wp.customize, window.wp);
+})(window.jQuery, window.wp && window.wp.customize, window.wp);

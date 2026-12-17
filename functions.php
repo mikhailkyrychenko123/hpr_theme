@@ -251,9 +251,41 @@ function hpr_get_legacy_shared_product_tabs() {
 add_action( 'customize_controls_enqueue_scripts', function () {
     wp_enqueue_editor();
     wp_enqueue_media();
+    // customize.php prints customize_controls_print_footer_scripts rather than
+    // admin_print_footer_scripts, where wp_enqueue_editor normally initializes TinyMCE.
+    if ( class_exists( '_WP_Editors' ) ) {
+        add_action( 'customize_controls_print_footer_scripts', array( '_WP_Editors', 'force_uncompressed_tinymce' ), 1 );
+        add_action( 'customize_controls_print_footer_scripts', array( '_WP_Editors', 'print_default_editor_scripts' ), 45 );
+    }
     wp_enqueue_script( 'hpr-product-shared-tabs-customizer', get_theme_file_uri( 'assets/js/product-tabs-customizer.js' ), array( 'customize-controls', 'jquery', 'wp-editor' ), (string) filemtime( get_theme_file_path( 'assets/js/product-tabs-customizer.js' ) ), true );
     wp_localize_script( 'hpr-product-shared-tabs-customizer', 'hprProductPreviewUrls', hpr_get_product_preview_choices() );
 } );
+add_action( 'customize_controls_print_styles', function () {
+    echo '<style id="hpr-customizer-rich-editor-style">.hpr-customizer-rich-text-control .wp-editor-area,.hpr-shared-tab-row .wp-editor-area{color:#222!important;background:#fff!important;font:14px/1.5 Arial,sans-serif!important;spellcheck:false}.hpr-customizer-rich-text-control .mce-content-body,.hpr-shared-tab-row .mce-content-body{color:#222!important;background:#fff!important}</style>';
+} );
+add_action( 'customize_controls_print_footer_scripts', function () {
+    ?>
+    <script id="hpr-customizer-rich-editor-init">
+    (function(){
+        function initializeHPRRichEditors(){
+            if (!window.wp || !wp.editor || !wp.editor.initialize) return;
+            document.querySelectorAll('.hpr-customizer-rich-text-control textarea.wp-editor-area,.hpr-shared-tab-row textarea.wp-editor-area').forEach(function(textarea){
+                textarea.setAttribute('spellcheck','false');
+                textarea.style.setProperty('color','#222','important');
+                textarea.style.setProperty('background-color','#fff','important');
+                if (!window.tinymce || !tinymce.get(textarea.id)) {
+                    wp.editor.initialize(textarea.id,{tinymce:{browser_spellcheck:false,gecko_spellcheck:false,content_style:'html,body{background:#fff!important;color:#222!important}body{font-family:Arial,sans-serif;font-size:14px;}'},quicktags:true});
+                }
+            });
+        }
+        initializeHPRRichEditors();
+        var observer=new MutationObserver(initializeHPRRichEditors);
+        observer.observe(document.body,{childList:true,subtree:true});
+        window.setTimeout(function(){observer.disconnect();},15000);
+    })();
+    </script>
+    <?php
+}, 50 );
 add_filter( 'body_class', function ( $classes ) {
     if ( function_exists( 'is_product' ) && is_product() ) {
         $position = get_theme_mod( 'hpr_product_gallery_thumbnails', 'left' );

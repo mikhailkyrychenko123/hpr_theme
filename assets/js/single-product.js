@@ -141,7 +141,15 @@
     };
     const openDrawer = function () {
       const button = document.querySelector('.wc-block-mini-cart__button');
-      if (button && !button.disabled) button.click();
+      if (!button || button.disabled) return;
+      button.click();
+      let attempts = 0;
+      const cleanupNotice = window.setInterval(function () {
+        document.querySelectorAll('.woocommerce-notices-wrapper .woocommerce-message, .wc-block-components-notice-banner.is-success').forEach(function (notice) {
+          notice.remove();
+        });
+        if (++attempts >= 15) window.clearInterval(cleanupNotice);
+      }, 100);
     };
     const pending = sessionStorage.getItem(storageKey) === '1';
     if (pending) {
@@ -196,6 +204,42 @@
     else summary.appendChild(notice);
   }
 
+  function setupWaitlistButton() {
+    const styleButtons = function () {
+      document.querySelectorAll('.hpr-single-product .cwginstock-subscribe-form .cwgstock_button').forEach(function (button) {
+      const accessibleLabel = button.getAttribute('aria-label') || button.value || button.textContent.trim() || 'Notify me when available';
+      button.setAttribute('aria-label', accessibleLabel);
+      if (button.matches('input')) button.value = 'Notify me';
+      else button.textContent = 'Notify me';
+      });
+    };
+    styleButtons();
+    const observer = new MutationObserver(styleButtons);
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.setTimeout(function () { observer.disconnect(); }, 10000);
+  }
+
+  function setupVariationButtonState() {
+    document.querySelectorAll('.hpr-single-product form.variations_form').forEach(function (form) {
+      const button = form.querySelector('.single_add_to_cart_button');
+      if (!button) return;
+      const syncDisabledState = function () {
+        const disabled = button.classList.contains('disabled') || button.classList.contains('wc-variation-is-unavailable') || button.classList.contains('wc-variation-selection-needed');
+        button.disabled = disabled;
+        button.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+      };
+      syncDisabledState();
+      new MutationObserver(syncDisabledState).observe(button, { attributes: true, attributeFilter: ['class'] });
+      form.addEventListener('click', function (event) {
+        const target = event.target.closest('.single_add_to_cart_button');
+        if (target && target.disabled) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }, true);
+    });
+  }
+
   function setupRelatedCarousel() {
     const related = document.querySelector('[data-collection="woocommerce/product-collection/related"]');
     if (!related) return;
@@ -238,6 +282,8 @@
     setupRelatedCarousel();
     setupAutoOpenCart();
     setupOutOfStockFallback();
+    setupWaitlistButton();
+    setupVariationButtonState();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
