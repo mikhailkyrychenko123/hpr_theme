@@ -74,6 +74,44 @@
     });
   }
 
+  function setupProductGallery() {
+    document.querySelectorAll('.hpr-single-product .woocommerce-product-gallery').forEach(function (gallery) {
+      if (gallery.dataset.hprGalleryReady === '1') return;
+      const thumbnails = Array.from(gallery.querySelectorAll('ol.flex-control-thumbs img'));
+      if (!thumbnails.length) return;
+
+      gallery.dataset.hprGalleryReady = '1';
+      const controls = document.createElement('div');
+      controls.className = 'hpr-gallery-controls';
+      controls.setAttribute('aria-label', 'Product image navigation');
+      controls.innerHTML = '<button type="button" data-gallery-step="-1" aria-label="Previous image">←</button><span aria-live="polite"></span><button type="button" data-gallery-step="1" aria-label="Next image">→</button>';
+      gallery.appendChild(controls);
+      const count = controls.querySelector('span');
+      const update = function () {
+        const activeIndex = thumbnails.findIndex(function (thumbnail) { return thumbnail.classList.contains('flex-active'); });
+        const index = activeIndex < 0 ? 0 : activeIndex;
+        count.textContent = (index + 1) + ' / ' + thumbnails.length;
+        controls.querySelectorAll('[data-gallery-step]').forEach(function (button) {
+          button.hidden = thumbnails.length < 2;
+        });
+      };
+      controls.addEventListener('click', function (event) {
+        const button = event.target.closest('[data-gallery-step]');
+        if (!button) return;
+        const activeIndex = thumbnails.findIndex(function (thumbnail) { return thumbnail.classList.contains('flex-active'); });
+        const currentIndex = activeIndex < 0 ? 0 : activeIndex;
+        const step = Number(button.dataset.galleryStep);
+        thumbnails[(currentIndex + step + thumbnails.length) % thumbnails.length].click();
+      });
+      thumbnails.forEach(function (thumbnail) { thumbnail.addEventListener('click', update); });
+      if (window.MutationObserver) {
+        const observer = new MutationObserver(update);
+        thumbnails.forEach(function (thumbnail) { observer.observe(thumbnail, { attributes: true, attributeFilter: ['class'] }); });
+      }
+      update();
+    });
+  }
+
   function setupRelatedCarousel() {
     const related = document.querySelector('[data-collection="woocommerce/product-collection/related"]');
     if (!related) return;
@@ -112,6 +150,7 @@
   function init() {
     setupReadMore();
     setupQuantity();
+    setupProductGallery();
     setupRelatedCarousel();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

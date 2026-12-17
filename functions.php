@@ -81,6 +81,9 @@ add_filter( 'render_block_core/navigation-link', function ( $html, $block ) {
 
 add_action( 'after_setup_theme', function () {
     add_theme_support( 'woocommerce' );
+    add_theme_support( 'wc-product-gallery-zoom' );
+    add_theme_support( 'wc-product-gallery-lightbox' );
+    add_theme_support( 'wc-product-gallery-slider' );
     add_theme_support( 'custom-logo', array( 'height' => 180, 'width' => 300, 'flex-width' => true, 'flex-height' => true ) );
     add_theme_support( 'editor-styles' );
     add_editor_style( 'assets/css/theme.css' );
@@ -90,7 +93,7 @@ add_action( 'wp_enqueue_scripts', function () {
     wp_enqueue_style( 'hpr-theme', get_theme_file_uri( 'assets/css/theme.css' ), array(), (string) filemtime( get_theme_file_path( 'assets/css/theme.css' ) ) );
     wp_enqueue_script( 'hpr-mini-cart-title', get_theme_file_uri( 'assets/js/mini-cart-title.js' ), array(), (string) filemtime( get_theme_file_path( 'assets/js/mini-cart-title.js' ) ), true );
     if ( function_exists( 'is_product' ) && is_product() ) {
-        wp_enqueue_script( 'hpr-single-product', get_theme_file_uri( 'assets/js/single-product.js' ), array(), (string) filemtime( get_theme_file_path( 'assets/js/single-product.js' ) ), true );
+        wp_enqueue_script( 'hpr-single-product', get_theme_file_uri( 'assets/js/single-product.js' ), array( 'jquery', 'wc-single-product' ), (string) filemtime( get_theme_file_path( 'assets/js/single-product.js' ) ), true );
     }
     wp_add_inline_script( 'hpr-mini-cart-title', 'window.hprMiniCartSettings = ' . wp_json_encode( array(
         'couponEnabled' => (bool) get_theme_mod( 'hpr_mini_cart_coupon_enabled', true ),
