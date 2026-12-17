@@ -902,3 +902,13 @@ body{margin:0;background:var(--hpr-paper)}
  .hpr-single-product .hpr-product-description-feature>img{max-height:190px}
  .hpr-single-product .hpr-product-description-feature-copy{padding:0;border-left:0;font-size:18px}
 }
+
+/* Keep the related-product rail flush with the container and show complete packshots. */
+.hpr-single-product [data-collection="woocommerce/product-collection/related"] ul.wc-block-product-template{width:100%!important;max-width:100%!important;margin:0!important;padding:0 4px 8px 0!important;box-sizing:border-box}
+.hpr-single-product [data-collection="woocommerce/product-collection/related"] li.wc-block-product{flex-basis:calc((100% - 34px)/4)!important;box-sizing:border-box}
+.hpr-single-product [data-collection="woocommerce/product-collection/related"] .wc-block-components-product-image{overflow:hidden}
+.hpr-single-product [data-collection="woocommerce/product-collection/related"] .wc-block-components-product-image>a{display:flex!important;align-items:center;justify-content:center;width:100%;height:100%;overflow:hidden}
+.hpr-single-product [data-collection="woocommerce/product-collection/related"] .wc-block-components-product-image img{display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important}
+.hpr-single-product [data-collection="woocommerce/product-collection/related"] .wp-block-post-title{font-size:15px}
+@media(max-width:800px){.hpr-single-product [data-collection="woocommerce/product-collection/related"] li.wc-block-product{flex-basis:calc((100% - 24px)/3)!important}}
+@media(max-width:560px){.hpr-single-product [data-collection="woocommerce/product-collection/related"] li.wc-block-product{flex-basis:calc((100% - 14px)/2)!important}}

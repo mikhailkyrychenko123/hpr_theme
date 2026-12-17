@@ -18,7 +18,10 @@ function hpr_sanitize_product_shared_tabs( $value ) {
     }
     return $tabs;
 }
-add_action( 'customize_register', function () { require_once get_theme_file_path( 'inc/product-customizer-controls.php' ); }, 1 );
+add_action( 'customize_register', function () {
+    if ( ! class_exists( 'WP_Customize_Control' ) ) require_once ABSPATH . WPINC . '/class-wp-customize-control.php';
+    require_once get_theme_file_path( 'inc/product-customizer-controls.php' );
+}, 1 );
 
 require_once get_theme_file_path( 'inc/blocks.php' );
 require_once get_theme_file_path( 'inc/knowledge.php' );
@@ -120,6 +123,14 @@ add_action( 'customize_register', function ( $customize ) {
         $customize->add_control( $setting, array( 'section'=>'hpr_ticker_visibility', 'label'=>$label, 'type'=>'checkbox' ) );
     }
 } );
+function hpr_get_product_preview_choices() {
+    $choices = array();
+    if ( ! function_exists( 'wc_get_products' ) ) return $choices;
+    foreach ( wc_get_products( array( 'status' => 'publish', 'limit' => -1, 'orderby' => 'title', 'order' => 'ASC', 'return' => 'objects' ) ) as $product ) {
+        $choices[ $product->get_id() ] = array( 'title' => $product->get_name(), 'url' => get_permalink( $product->get_id() ) );
+    }
+    return $choices;
+}
 add_action( 'customize_register', function ( $customize ) {
     $customize->add_section( 'hpr_mini_cart', array(
         'title' => 'Mini-cart drawer',
@@ -154,6 +165,16 @@ add_action( 'customize_register', function ( $customize ) {
         'choices' => array( 'left' => 'To the left of the main image', 'below' => 'Below the main image' ),
     ) );
 
+    $preview_products = hpr_get_product_preview_choices();
+    $first_product_id = $preview_products ? (int) array_key_first( $preview_products ) : 0;
+    $preview_choices = array( 0 => 'Choose a product' );
+    foreach ( $preview_products as $product_id => $product ) $preview_choices[ $product_id ] = $product['title'];
+    $customize->add_setting( 'hpr_product_preview_product_id', array( 'default' => $first_product_id, 'sanitize_callback' => 'absint', 'transport' => 'postMessage' ) );
+    $customize->add_control( 'hpr_product_preview_product_id', array(
+        'section' => 'hpr_product_page', 'label' => 'Preview product page', 'type' => 'select', 'choices' => $preview_choices,
+        'description' => 'Choose a product to preview. Opening this section switches the preview to the selected product page.',
+    ) );
+
     $tabs = array(
         'description'            => array( 'Description', true ),
         'coa'                    => array( 'COA', true ),
@@ -176,7 +197,7 @@ add_action( 'customize_register', function ( $customize ) {
         'default' => 'This product is intended solely for laboratory research purposes by qualified professionals. It is <strong>not</strong> intended for human consumption, medical use, therapeutic use, diagnostic use, or veterinary use. This product has <strong>not</strong> been evaluated or approved by the U.S. Food and Drug Administration (FDA) for any use. Hot Peppers® makes no claims regarding the safety, effectiveness, or suitability of this product for any application outside of legitimate laboratory research. By purchasing this product, the purchaser acknowledges responsibility for complying with all applicable federal, state, and local laws governing the handling and use of research materials.',
         'sanitize_callback' => 'wp_kses_post', 'transport' => 'refresh',
     ) );
-    $customize->add_control( 'hpr_product_fda_disclaimer_content', new HPR_Product_Rich_Text_Customize_Control( $customize, 'hpr_product_fda_disclaimer_content', array(
+    $customize->add_control( new HPR_Product_Rich_Text_Customize_Control( $customize, 'hpr_product_fda_disclaimer_content', array(
         'section' => 'hpr_product_page', 'label' => 'Shared FDA Disclaimer content',
         'description' => 'Format the shared disclaimer and add images if needed. A product can use this shared content or override it in its own Product tabs panel.',
     ) ) );
@@ -217,6 +238,7 @@ add_action( 'customize_controls_enqueue_scripts', function () {
     wp_enqueue_editor();
     wp_enqueue_media();
     wp_enqueue_script( 'hpr-product-shared-tabs-customizer', get_theme_file_uri( 'assets/js/product-tabs-customizer.js' ), array( 'customize-controls', 'jquery', 'wp-editor' ), (string) filemtime( get_theme_file_path( 'assets/js/product-tabs-customizer.js' ) ), true );
+    wp_localize_script( 'hpr-product-shared-tabs-customizer', 'hprProductPreviewUrls', hpr_get_product_preview_choices() );
 } );
 add_filter( 'body_class', function ( $classes ) {
     if ( function_exists( 'is_product' ) && is_product() ) {

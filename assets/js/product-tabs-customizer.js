@@ -145,8 +145,26 @@
     });
   }
 
+  function bindProductPreviewControl(control) {
+    const section = api.section('hpr_product_page');
+    function switchToProduct(productId) {
+      const product = window.hprProductPreviewUrls && window.hprProductPreviewUrls[productId];
+      if (product && product.url && api.previewer && api.previewer.previewUrl) {
+        api.previewer.previewUrl(product.url);
+      }
+    }
+    control.setting.bind('change', switchToProduct);
+    if (section && section.expanded) {
+      section.expanded.bind(function (expanded) {
+        if (expanded) switchToProduct(control.setting.get());
+      });
+      if (section.expanded()) switchToProduct(control.setting.get());
+    }
+  }
+
   api.bind('ready', function () {
     api.control('hpr_product_shared_tabs', bindSharedTabs);
     api.control('hpr_product_fda_disclaimer_content', bindRichTextControl);
+    api.control('hpr_product_preview_product_id', bindProductPreviewControl);
   });
 })(jQuery, wp.customize, window.wp);
