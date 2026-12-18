@@ -1,16 +1,11 @@
 /* HPR order confirmation page */
 .hpr-thankyou-page .hpr-page-heading,.hpr-thankyou-page .wp-block-post-title,.hpr-thankyou-page .entry-title{display:none!important}
 .hpr-thankyou-page .hpr-content{box-sizing:border-box;width:min(1120px,calc(100% - 48px))!important;max-width:none!important;margin:0 auto!important;padding-top:0!important}
+.hpr-thankyou-page .hpr-content::before{content:"Order received\A Thank you. Your order has been received.";display:flex;box-sizing:border-box;align-items:center;min-height:245px;width:100vw;margin:0 calc(50% - 50vw) 24px;padding:30px max(24px,calc((100vw - 1120px)/2));padding-right:calc(max(24px,calc((100vw - 1120px)/2)) + min(38vw,420px));white-space:pre-line;color:#111;font-size:clamp(20px,2.4vw,26px);line-height:1.4;background-color:#fdfcfc;background-image:url("../images/thankyou-header-illustration.png"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 56' preserveAspectRatio='none'%3E%3Cpath d='M-5 43 C290 -36 710 110 1205 9' fill='none' stroke='%23c90020' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");background-position:right max(24px,calc((100vw - 1120px)/2)) center,bottom center;background-repeat:no-repeat;background-size:min(38vw,420px) 205px,100% 28px}
+.hpr-thankyou-page .hpr-content::before:first-line{font-size:clamp(40px,5vw,58px);font-weight:850;letter-spacing:-.045em;line-height:1.05}
 .hpr-thankyou-page .woocommerce-order{max-width:none!important;margin:0!important}
 .hpr-thankyou-page .woocommerce-thankyou-order-received{display:none!important}
 .hpr-thankyou-page .wc-block-order-confirmation-status{display:none!important}
-.hpr-thankyou-page .hpr-thankyou-hero{position:relative;box-sizing:border-box;width:100vw;margin:0 calc(50% - 50vw) 25px;overflow:hidden;background:linear-gradient(180deg,#fff 0%,#faf9f9 100%)}
-.hpr-thankyou-page .hpr-thankyou-hero__inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.82fr);align-items:center;gap:32px;box-sizing:border-box;width:min(1120px,calc(100% - 48px));min-height:230px;margin:0 auto;padding:24px 0 30px}
-.hpr-thankyou-page .hpr-thankyou-hero__copy h1{margin:0 0 9px;color:#111;font-size:clamp(40px,5vw,58px);font-weight:850;letter-spacing:-.045em;line-height:1.02}
-.hpr-thankyou-page .hpr-thankyou-hero__copy p{margin:0;color:#343434;font-size:clamp(19px,2.3vw,25px);line-height:1.35}
-.hpr-thankyou-page .hpr-thankyou-hero__art{display:flex;align-items:center;justify-content:flex-end;min-width:0;height:210px}
-.hpr-thankyou-page .hpr-thankyou-hero__art img{display:block;width:100%;max-width:420px;height:100%;object-fit:contain;object-position:center right}
-.hpr-thankyou-page .hpr-thankyou-wave{height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 56' preserveAspectRatio='none'%3E%3Cpath d='M-5 43 C290 -36 710 110 1205 9' fill='none' stroke='%23c90020' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .hpr-thankyou-page .woocommerce-order-overview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 22px!important;padding:0!important;list-style:none}
 .hpr-thankyou-page .woocommerce-order-overview li{float:none!important;min-width:0;margin:0!important;padding:13px 14px!important;border:1px solid #e3dfdf;border-radius:9px;background:#f7f6f6;color:#242424;font-size:13px!important;line-height:1.45;text-transform:none!important}
 .hpr-thankyou-page .woocommerce-order-overview li strong{display:block;margin-top:4px;color:#333;font-size:14px!important;font-weight:650;line-height:1.4}
@@ -29,20 +24,13 @@
 .hpr-thankyou-page .woocommerce-customer-details address{padding:15px 17px;border:1px solid #e2dede;border-radius:9px;background:#f8f7f7;font-size:14px;line-height:1.55}
 .hpr-thankyou-page .woocommerce-order-details table small{font-size:12px}
 @media(max-width:800px){
- .hpr-thankyou-page .hpr-thankyou-hero__inner{grid-template-columns:minmax(0,1fr) minmax(190px,.72fr);gap:16px;min-height:195px}
- .hpr-thankyou-page .hpr-thankyou-hero__art{height:175px}
  .hpr-thankyou-page .woocommerce-order-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
  .hpr-thankyou-page .woocommerce-order-overview li:last-child{grid-column:1/-1}
 }
 @media(max-width:560px){
- .hpr-thankyou-page .hpr-content{width:calc(100% - 32px)!important;margin-inline:auto!important}
- .hpr-thankyou-page .hpr-thankyou-hero{margin-bottom:18px}
- .hpr-thankyou-page .hpr-thankyou-hero__inner{grid-template-columns:minmax(0,1fr);gap:0;width:calc(100% - 32px);min-height:0;padding:26px 0 14px}
- .hpr-thankyou-page .hpr-thankyou-hero__copy h1{font-size:38px}
- .hpr-thankyou-page .hpr-thankyou-hero__copy p{font-size:18px}
- .hpr-thankyou-page .hpr-thankyou-hero__art{justify-content:center;height:145px;margin-top:8px}
- .hpr-thankyou-page .hpr-thankyou-hero__art img{max-width:290px;object-position:center}
- .hpr-thankyou-page .hpr-thankyou-wave{height:22px}
+ .hpr-thankyou-page main.hpr-content{width:100%!important;margin:0!important;padding:0 16px 36px!important}
+ .hpr-thankyou-page main.hpr-content::before{min-height:260px;margin:0 -16px 18px;padding:24px 16px 150px;align-items:flex-start;font-size:17px;background-position:center bottom 3px,bottom center;background-size:auto 138px,100% 22px}
+ .hpr-thankyou-page main.hpr-content::before:first-line{font-size:36px}
  .hpr-thankyou-page .woocommerce-order-overview{gap:8px}
  .hpr-thankyou-page .woocommerce-order-overview li{padding:10px 11px!important;font-size:12px!important;overflow-wrap:anywhere}
  .hpr-thankyou-page .woocommerce-order-overview li strong{font-size:13px!important;overflow-wrap:anywhere}
