@@ -7,6 +7,11 @@ function hpr_auth_page_kind() {
     return '';
 }
 
+/** Preserve existing Ultimate Member forms and access rules when configured. */
+function hpr_auth_uses_member() {
+    return function_exists('um_get_core_page') && (bool) get_option('um_options',array()) && get_theme_mod('hpr_auth_provider','member')==='member';
+}
+
 add_filter( 'body_class', function ( $classes ) {
     if ( is_page( 'password-reset' ) ) $classes[] = 'hpr-password-reset-page';
     if ( function_exists( 'um_is_core_page' ) && um_is_core_page( 'user' ) ) $classes[] = 'hpr-um-profile-page';
@@ -52,6 +57,7 @@ function hpr_auth_redirect_with_error( $kind, $code, $target = '' ) {
 }
 
 add_action( 'template_redirect', function () {
+    if ( hpr_auth_uses_member() ) return;
     if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_customize_preview() || is_feed() || is_robots() ) return;
 
     $kind = hpr_auth_page_kind();
@@ -151,6 +157,9 @@ add_action( 'template_redirect', function () {
 add_filter( 'the_content', function ( $content ) {
     $kind = hpr_auth_page_kind();
     if ( ! $kind || is_admin() || ! in_the_loop() || ! is_main_query() ) return $content;
+    if ( hpr_auth_uses_member() ) {
+        return '<section class="hpr-auth-page"><div class="hpr-auth-shell"><h1>' . esc_html('login'===$kind?'Login':'Register') . '</h1><div class="hpr-auth-card">' . $content . '</div></div></section>';
+    }
 
     $target = isset( $_GET['redirect_to'] ) ? hpr_auth_safe_redirect_target( $_GET['redirect_to'] ) : home_url( '/' );
     $error = isset( $_GET['hpr_auth_error'] ) ? sanitize_key( wp_unslash( $_GET['hpr_auth_error'] ) ) : '';
@@ -196,3 +205,13 @@ add_filter( 'render_block_core/post-title', function ( $content ) {
 add_filter( 'render_block_hpr/page-heading', function ( $content ) {
     return hpr_auth_page_kind() && ! is_admin() ? '' : $content;
 }, 10, 1 );
+
+add_action('customize_register',function($customize){
+    $customize->add_section('hpr_store_integration',array('title'=>'Store integration','priority'=>39));
+    foreach (array('hpr_checkout_age_field'=>'HPR research confirmation field','hpr_brand_emails'=>'HPR branded email templates') as $key=>$label) {
+        $customize->add_setting($key,array('default'=>$key==='hpr_checkout_age_field','sanitize_callback'=>'rest_sanitize_boolean'));
+        $customize->add_control($key,array('section'=>'hpr_store_integration','label'=>$label,'type'=>'checkbox'));
+    }
+    $customize->add_setting('hpr_auth_provider',array('default'=>'member','sanitize_callback'=>function($value){return $value==='hpr'?'hpr':'member';}));
+    $customize->add_control('hpr_auth_provider',array('section'=>'hpr_store_integration','label'=>'Account forms and access','type'=>'select','choices'=>array('member'=>'Ultimate Member (when configured)','hpr'=>'HPR standalone forms')));
+});

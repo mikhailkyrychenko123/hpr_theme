@@ -30,6 +30,7 @@ function hpr_send_branded_email( $to, $subject, $heading, $body, $button_label =
 
 /** Replace WooCommerce's default header/footer with the shared HPR email design. */
 add_action( 'woocommerce_email', function ( $mailer ) {
+    if ( !get_theme_mod('hpr_brand_emails',false) ) return;
     remove_action( 'woocommerce_email_header', array( $mailer, 'email_header' ), 10 );
     remove_action( 'woocommerce_email_footer', array( $mailer, 'email_footer' ), 10 );
     add_action( 'woocommerce_email_header', function ( $heading ) { echo hpr_email_header_markup( $heading ); }, 10, 1 );
@@ -37,18 +38,22 @@ add_action( 'woocommerce_email', function ( $mailer ) {
 }, 20 );
 
 add_filter( 'woocommerce_email_styles', function ( $css ) {
+    if ( !get_theme_mod('hpr_brand_emails',false) ) return $css;
     $css .= 'body{background:#f3f1f1!important}#wrapper{background:#f3f1f1!important;padding:24px 10px!important}#template_container{border:1px solid #ddd!important;border-radius:12px!important;overflow:hidden!important;background:#fff!important}#body_content{background:#fff!important}#body_content_inner{font-family:Arial,sans-serif!important;line-height:1.45!important}#body_content_inner p{margin:0 0 9px!important;line-height:1.4!important}#body_content_inner p:last-child{margin-bottom:0!important}h2,h3{color:#111!important}table.td,table#addresses,table#order_details{border-radius:8px!important}a{color:#c90020}';
     return $css;
 } );
 
 /** Ultimate Member provides a separate HTML wrapper; style its body when the plugin is active. */
 add_filter( 'um_email_template_html_formatting', function ( $html, $slug, $args ) {
+    if ( !get_theme_mod('hpr_brand_emails',false) ) return $html;
     return '<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#f3f1f1!important;font-family:Arial,sans-serif;color:#111}p{margin:0 0 9px!important;line-height:1.4!important}a{color:#c90020}</style></head>';
 }, 20, 3 );
 add_filter( 'um_email_template_body_attrs', function ( $attrs, $slug, $args ) {
+    if ( !get_theme_mod('hpr_brand_emails',false) ) return $attrs;
     return 'style="margin:0;padding:24px 10px;background:#f3f1f1;font-family:Arial,sans-serif;color:#111;"';
 }, 20, 3 );
 add_filter( 'um_email_send_message_content', function ( $message, $slug, $args ) {
+    if ( !get_theme_mod('hpr_brand_emails',false) ) return $message;
     if ( ! function_exists( 'UM' ) || ! UM()->options()->get( 'email_html' ) ) return $message;
     $logo = esc_url( hpr_email_logo_url() );
     $message = '<table role="presentation" width="600" align="center" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#fff;border:1px solid #ddd;border-radius:12px;overflow:hidden;"><tr><td style="padding:10px 18px;background:#c90020;text-align:center;color:#fff;font:bold 15px Arial,sans-serif;">For laboratory research use only</td></tr><tr><td style="padding:28px 30px 18px;background:#fff;"><img src="' . $logo . '" alt="Hot Peppers Research" width="145" style="display:block;width:145px;max-width:100%;height:auto;border:0;"><div aria-hidden="true" style="height:28px;margin-top:14px;border-top:2px solid #c90020;border-radius:50%;"></div></td></tr><tr><td style="padding:0 30px 28px;background:#fff;font:15px/1.45 Arial,sans-serif;color:#111;">' . $message . '</td></tr><tr><td style="padding:13px 22px;background:#111;color:#fff;font:14px Arial,sans-serif;">Hot Peppers Research <span style="float:right;"><a href="' . esc_url( home_url( '/contact/' ) ) . '" style="color:#fff;text-decoration:none;font-weight:bold;">Help</a>&nbsp;&nbsp;&nbsp;<a href="' . esc_url( get_privacy_policy_url() ?: home_url( '/privacy-policy/' ) ) . '" style="color:#fff;text-decoration:none;font-weight:bold;">Privacy</a></span></td></tr></table>';

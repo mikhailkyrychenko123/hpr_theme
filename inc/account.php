@@ -22,7 +22,7 @@ function hpr_account_current_section() {
 		$map = array(
 			'orders' => 'orders', 'view-order' => 'order-details', 'downloads' => 'downloads',
 			'edit-address' => 'addresses', 'edit-account' => 'account-details', 'customer-logout' => 'logout',
-			'gift-cards' => 'gift-cards', 'stock-notifications' => 'stock-notifications', 'hpr-referrals' => 'referrals',
+			'gift-cards' => 'gift-cards', 'giftcards' => 'gift-cards', 'stock-notifications' => 'stock-notifications', 'backinstock' => 'stock-notifications', 'hpr-referrals' => 'referrals',
 		);
 		foreach ( $map as $endpoint => $section ) {
 			if ( is_wc_endpoint_url( $endpoint ) ) return $section;

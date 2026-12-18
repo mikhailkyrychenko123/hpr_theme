@@ -55,6 +55,7 @@ function hpr_demo_screen() {
           <div class="hpr-demo-card-body">
             <p>Analyze existing URLs and SKUs before importing. A mandatory backup of every original page is completed before any content changes. Update keeps the existing page ID and URL; a copy is created as a draft with its own slug.</p>
             <p><a class="button" href="<?php echo esc_url(get_theme_file_uri('integrations/hpr-recovery.zip')); ?>" download>Download HPR Recovery plugin</a> <a class="button" href="<?php echo esc_url(admin_url('tools.php?page=hpr-recovery')); ?>">Open HPR Recovery</a> <button type="button" class="button" id="hpr-snapshot-analyze">Analyze conflicts</button></p>
+            <p><label>Import mode <select id="hpr-snapshot-mode"><option value="store">Existing Store Migration (preserve store data)</option><option value="full">Full Demo Restore</option></select></label></p>
             <div id="hpr-snapshot-plan" hidden>
               <p id="hpr-snapshot-summary"></p>
               <div style="max-height:420px;overflow:auto"><table class="widefat striped"><thead><tr><th>Existing content</th><th>Slug / type</th><th>Action</th></tr></thead><tbody id="hpr-snapshot-conflicts"></tbody></table></div>
@@ -76,6 +77,8 @@ function hpr_demo_screen() {
                 const analyze=document.getElementById('hpr-snapshot-analyze'), start=document.getElementById('hpr-snapshot-start'), resume=document.getElementById('hpr-snapshot-resume');
                 const progress=document.getElementById('hpr-snapshot-progress'), panel=document.getElementById('hpr-snapshot-plan'), table=document.getElementById('hpr-snapshot-conflicts');
                 let fingerprint='';
+                const mode=document.getElementById('hpr-snapshot-mode');
+                mode.addEventListener('change',()=>{panel.hidden=true;fingerprint='';});
                 async function request(action, extra={}) {
                     const response=await fetch(ajaxurl,{method:'POST',credentials:'same-origin',body:new URLSearchParams({action,nonce:<?php echo wp_json_encode(wp_create_nonce('hpr_snapshot_import')); ?>,...extra})});
                     const result=await response.json(); if(!result.success)throw Error(result.data||'Import request failed.'); return result.data;
@@ -83,26 +86,27 @@ function hpr_demo_screen() {
                 analyze.addEventListener('click',async()=>{
                     analyze.disabled=true; panel.hidden=true; progress.textContent='Analyzing site...';
                     try {
-                        const result=await request('hpr_snapshot_analyze');
+                        const result=await request('hpr_snapshot_analyze',{mode:mode.value});
                         if(result.errors.length){progress.textContent=result.errors.join(' ');return;}
                         fingerprint=result.fingerprint; table.replaceChildren();
                         for(const item of result.conflicts){
                             const row=table.insertRow();const title=row.insertCell();const link=document.createElement('a');link.textContent=item.title||'(Untitled)';link.href=item.url;link.target='_blank';link.rel='noopener';title.append(link);
                             row.insertCell().textContent=item.slug+' / '+item.type;
                             const select=document.createElement('select');select.dataset.source=item.source;select.dataset.type=item.type;
-                            for(const [value,label] of [['keep','Keep existing'],['update','Update existing'],...(item.copy?[['copy','Create draft copy']]:[])]){const opt=document.createElement('option');opt.value=value;opt.textContent=label;select.append(opt);}
+                            for(const [value,label] of [['keep','Keep existing'],['update','Update existing'],['copy','Create draft copy'],['images','Update images only'],['create','Create HPR homepage']].filter(([value])=>item.actions.includes(value))){const opt=document.createElement('option');opt.value=value;opt.textContent=label;select.append(opt);}
                             row.insertCell().append(select);
                         }
                         document.getElementById('hpr-snapshot-summary').textContent=result.total+' content records, '+result.media+' media records, '+result.conflicts.length+' existing conflicts.';
+                        document.querySelectorAll('input[name="snapshot-settings"]').forEach(x=>{x.disabled=mode.value==='store'&&x.value!=='theme';if(x.disabled)x.checked=false;});
                         progress.textContent=result.warnings.join(' ')||'Analysis complete. Review the actions and select the settings to apply.';panel.hidden=false;
                     }catch(error){progress.textContent=error.message;}finally{analyze.disabled=false;}
                 });
                 document.getElementById('hpr-snapshot-keep').addEventListener('click',()=>table.querySelectorAll('select').forEach(x=>x.value='keep'));
-                document.getElementById('hpr-snapshot-update-pages').addEventListener('click',()=>table.querySelectorAll('select[data-type="page"]').forEach(x=>x.value='update'));
+                document.getElementById('hpr-snapshot-update-pages').addEventListener('click',()=>table.querySelectorAll('select[data-type="page"]').forEach(x=>{if([...x.options].some(o=>o.value==='update'))x.value='update';}));
                 async function run(first){
-                    analyze.disabled=start.disabled=true;if(resume)resume.disabled=true;
+                    mode.disabled=analyze.disabled=start.disabled=true;if(resume)resume.disabled=true;
                     try{
-                        if(first){const choices={};table.querySelectorAll('select').forEach(x=>choices[x.dataset.source]=x.value);const settings=[...document.querySelectorAll('input[name="snapshot-settings"]:checked')].map(x=>x.value);const began=await request('hpr_snapshot_import',{start:'1',fingerprint,choices:JSON.stringify(choices),settings:JSON.stringify(settings)});progress.textContent=began.message;}
+                        if(first){const choices={};table.querySelectorAll('select').forEach(x=>choices[x.dataset.source]=x.value);const settings=[...document.querySelectorAll('input[name="snapshot-settings"]:checked')].map(x=>x.value);const began=await request('hpr_snapshot_import',{start:'1',mode:mode.value,fingerprint,choices:JSON.stringify(choices),settings:JSON.stringify(settings)});progress.textContent=began.message;}
                         let done=false;while(!done){const result=await request('hpr_snapshot_import');progress.textContent=result.message;done=result.done;}
                         panel.hidden=true;
                     }catch(error){progress.textContent=error.message+' Reload this page to resume or open HPR Recovery to rollback.';}

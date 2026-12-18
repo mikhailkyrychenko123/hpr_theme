@@ -127,7 +127,11 @@ function hpr_snapshot_match($row,$rows) {
     }
     return $id;
 }
-function hpr_snapshot_analysis() {
+/** Only editorial pages explicitly selected by the operator may be updated in store mode. */
+function hpr_snapshot_store_page($row) {
+    return $row['post_type']==='page' && in_array($row['post_name'],array('coa','fda-disclaimer','faq','contact-us','scientific-educational-knowledge-base','peptide-science-fundamentals','research-compounds','analytical-testing-quality','laboratory-methods','research-integrity','scientific-terminology'),true);
+}
+function hpr_snapshot_analysis($mode='full') {
     $data=hpr_snapshot_data(); $errors=array(); $warnings=array(); $plan=array(); $conflicts=array();
     if (is_multisite()) $errors[]='Multisite import is not supported.';
     if (!class_exists('WooCommerce') || !post_type_exists('um_form')) $errors[]='Activate WooCommerce and Ultimate Member.';
@@ -149,28 +153,34 @@ function hpr_snapshot_analysis() {
     $index=array_column($data['posts'],null,'ID');
     if (!$errors) foreach ($data['posts'] as $row) {
         $id=hpr_snapshot_match($row,$index); $source=(int)$row['ID'];
-        $plan[$source]=array('id'=>$id,'action'=>$id?'keep':'create');
-        if ($id) $conflicts[]=array('source'=>$source,'id'=>$id,'type'=>$row['post_type'],'title'=>$row['post_title'],'slug'=>$row['post_name'],'url'=>get_permalink($id),'copy'=>$row['post_type']==='page');
+        $store=$mode==='store';
+        $eligible=hpr_snapshot_store_page($row);
+        if ($store && $row['post_type']==='page' && $row['post_name']==='hpr-demo-home') {
+            $id=(int)get_option('page_on_front');
+            $actions=$id?array('keep','update'):array('keep','create');
+        } else $actions=$store ? ($id && $eligible ? array('keep','update','copy') : ($id && in_array($row['post_type'],array('product','product_variation'),true) ? array('keep','images') : array('keep'))) : ($row['post_type']==='page' ? array('keep','update','copy') : array('keep','update'));
+        $plan[$source]=array('id'=>$id,'action'=>$store?'keep':($id?'keep':'create'));
+        if ($id || ($store && in_array('create',$actions,true))) $conflicts[]=array('source'=>$source,'id'=>$id,'type'=>$row['post_type'],'title'=>$row['post_title'],'slug'=>$row['post_name'],'url'=>$id?get_permalink($id):home_url('/'),'copy'=>$row['post_type']==='page','actions'=>$actions);
     }
-    return array('errors'=>$errors,'warnings'=>$warnings,'conflicts'=>$conflicts,'plan'=>$plan,'fingerprint'=>hash('sha256',wp_json_encode($plan)),'total'=>count($data['posts']),'media'=>count($data['media']));
+    return array('errors'=>$errors,'warnings'=>$warnings,'conflicts'=>$conflicts,'plan'=>$plan,'fingerprint'=>hash('sha256',wp_json_encode(array($mode,$plan))),'total'=>count($data['posts']),'media'=>count($data['media']));
 }
-function hpr_snapshot_start($fingerprint,$choices,$settings) {
-    $analysis=hpr_snapshot_analysis();
+function hpr_snapshot_start($fingerprint,$choices,$settings,$mode='full') {
+    $analysis=hpr_snapshot_analysis($mode);
     if ($analysis['errors']) throw new RuntimeException(implode(' ',$analysis['errors']));
     if (!hash_equals($analysis['fingerprint'],$fingerprint)) throw new RuntimeException('Site content changed since analysis. Analyze again.');
     $plan=$analysis['plan'];
     foreach ($analysis['conflicts'] as $conflict) {
         $id=$conflict['source']; $action=$choices[$id]??'keep';
-        $allowed=$conflict['copy']?array('keep','update','copy'):array('keep','update');
+        $allowed=$conflict['actions'];
         if (!in_array($action,$allowed,true)) throw new RuntimeException('Invalid conflict action.');
         $plan[$id]['action']=$action;
     }
     // Never add or overwrite variations beneath a product the user elected to keep.
-    foreach (hpr_snapshot_data()['posts'] as $row) if ($row['post_type']==='product_variation' && ($plan[$row['post_parent']]['action']??'')==='keep') $plan[$row['ID']]['action']='keep';
+    if ($mode!=='store') foreach (hpr_snapshot_data()['posts'] as $row) if ($row['post_type']==='product_variation' && ($plan[$row['post_parent']]['action']??'')==='keep') $plan[$row['ID']]['action']='keep';
     $journal_id=hpr_recovery_journal_start();
     hpr_recovery_page_archive_start($journal_id);
     foreach (array('hpr_demo_token','hpr_demo_pages','hpr_demo_products','hpr_demo_media','hpr_demo_previous_front') as $option) hpr_recovery_backup_option($option);
-    $state=array('run'=>$journal_id,'phase'=>'page_archive','index'=>0,'map'=>array(),'owned'=>array(),'terms'=>array(),'plan'=>$plan,'settings'=>array_values(array_intersect(array('site','woocommerce','member','theme'),$settings)));
+    $state=array('run'=>$journal_id,'phase'=>'page_archive','index'=>0,'map'=>array(),'owned'=>array(),'terms'=>array(),'plan'=>$plan,'mode'=>$mode,'settings'=>array_values(array_intersect($mode==='store'?array('theme'):array('site','woocommerce','member','theme'),$settings)));
     update_option('hpr_snapshot_state',$state,false);
     return array('done'=>false,'message'=>'Recovery journal created. Backing up every existing page before import.');
 }
@@ -200,10 +210,18 @@ function hpr_snapshot_apply_settings($data,$state) {
     if (in_array('theme',$selected,true)) {
         hpr_recovery_backup_option('theme_mods_'.get_stylesheet());
         foreach ($data['mods'] as $key=>$value) {
+            if (($state['mode']??'full')==='store' && strpos($key,'hpr_')!==0) continue;
             if ($key==='custom_logo') $value=hpr_snapshot_reference($value,$map);
             elseif ($key==='nav_menu_locations') $value=array_map(function($id) use($state){return $state['terms'][$id]??0;},$value);
             set_theme_mod($key,hpr_snapshot_urls($value,$data));
         }
+    }
+    if (($state['mode']??'full')==='store') {
+        foreach ($data['posts'] as $row) if ($row['post_name']==='hpr-demo-home' && ($state['plan'][$row['ID']]['action']??'keep')==='create') {
+            hpr_recovery_backup_option('show_on_front'); hpr_recovery_backup_option('page_on_front');
+            update_option('page_on_front',$map[$row['ID']]); update_option('show_on_front','page');
+        }
+        return;
     }
     foreach ($data['terms'] as $row) foreach ($row['meta'] as $key=>$value) {
         $id=$state['terms'][$row['term_id']];
@@ -228,14 +246,14 @@ function hpr_snapshot_run_batch() {
     if ($phase==='backup') {
         for ($n=0;$n<15 && $state['index']<count($data['posts']);$n++) {
             $row=$data['posts'][$state['index']]; $choice=$state['plan'][$row['ID']];
-            if ($choice['action']==='update') hpr_recovery_backup_post($choice['id']);
+            if (in_array($choice['action'],array('update','images'),true)) hpr_recovery_backup_post($choice['id']);
             $state['index']++; update_option('hpr_snapshot_state',$state,false);
         }
         if ($state['index']>=count($data['posts'])) {
             foreach ($data['options'] as $key=>$value) if (in_array(strpos($key,'woocommerce_')===0?'woocommerce':'site',$state['settings'],true)) hpr_recovery_backup_option($key);
             if (in_array('member',$state['settings'],true)) foreach(array('um_options','um_core_forms','um_core_directories') as $key) hpr_recovery_backup_option($key);
             if (in_array('theme',$state['settings'],true)) hpr_recovery_backup_option('theme_mods_'.get_stylesheet());
-            $state['index']=0; $state['phase']='terms'; update_option('hpr_snapshot_state',$state,false);
+            $state['index']=0; $state['phase']=($state['mode']??'full')==='store'?'media':'terms'; update_option('hpr_snapshot_state',$state,false);
         }
         return array('done'=>false,'message'=>'Backing up existing records — '.$state['index'].' processed.');
     }
@@ -245,12 +263,12 @@ function hpr_snapshot_run_batch() {
     }
     if ($phase==='settings') {
         hpr_snapshot_apply_settings($data,$state);
-        foreach ($data['posts'] as $row) if ($row['post_type']==='product' && ($state['plan'][$row['ID']]['action']??'keep')!=='keep') {
+        if (($state['mode']??'full')!=='store') foreach ($data['posts'] as $row) if ($row['post_type']==='product' && ($state['plan'][$row['ID']]['action']??'keep')!=='keep') {
             $id=$state['map'][$row['ID']]; $product=wc_get_product($id);
             if ($product && $product->is_type('variable')) WC_Product_Variable::sync($id);
             if ($product) $product->save();
         }
-        if (function_exists('wc_update_product_lookup_tables')) wc_update_product_lookup_tables();
+        if (($state['mode']??'full')!=='store' && function_exists('wc_update_product_lookup_tables')) wc_update_product_lookup_tables();
         flush_rewrite_rules(false); wp_cache_flush();
         $state['phase']='done'; update_option('hpr_snapshot_state',$state,false); hpr_recovery_complete();
         return array('done'=>true,'message'=>'Full demo imported. Rollback is available in Tools в†’ HPR Recovery.');
@@ -280,6 +298,18 @@ function hpr_snapshot_run_batch() {
             $id=$state['map'][$old]; $map=$state['map']; $action=$state['plan'][$old]['action'];
             foreach ($state['plan'] as $source=>$choice) if ($choice['action']==='copy') $map[$source]=$choice['id'];
             if ($action==='keep') { $state['index']++; update_option('hpr_snapshot_state',$state,false); continue; }
+            if ($action==='images') {
+                if (!$id || get_post_type($id)!==$row['post_type']) throw new RuntimeException('Product image destination changed.');
+                if ($row['post_type']==='product_variation' && (int)get_post_field('post_parent',$id)!==hpr_snapshot_reference($row['post_parent'],$map)) throw new RuntimeException('Variation belongs to a different product.');
+                foreach (array('_thumbnail_id','_product_image_gallery') as $key) {
+                    if (empty($row['meta'][$key][0])) continue;
+                    $value=$row['meta'][$key][0];
+                    $value=$key==='_thumbnail_id'?hpr_snapshot_reference($value,$map):implode(',',array_filter(array_map(function($item) use($map){return hpr_snapshot_reference($item,$map);},explode(',',$value))));
+                    if ($value) update_post_meta($id,$key,$value);
+                }
+                wc_delete_product_transients($id);
+                $state['index']++; update_option('hpr_snapshot_state',$state,false); continue;
+            }
             if ($action==='update') {
                 if ($row['post_type']==='product_variation' && (int)get_post_field('post_parent',$id)!==hpr_snapshot_reference($row['post_parent'],$map)) throw new RuntimeException('Variation belongs to a different product: '.$row['post_title']);
                 hpr_recovery_backup_post($id);
@@ -288,12 +318,14 @@ function hpr_snapshot_run_batch() {
             $fields['ID']=$id;
             // Updating a page keeps its URL, ID, parent and existing publication status.
             if ($action==='update' && $row['post_type']==='page') unset($fields['post_status']);
+            if (($state['mode']??'full')==='store' && $action==='update') $fields=array_intersect_key($fields,array_flip(array('ID','post_content')));
             if ($action!=='update') $fields['post_parent']=hpr_snapshot_reference($row['post_parent'],$map);
             if ($action==='copy') $fields['post_status']='draft';
             $fields['post_content']=hpr_snapshot_content($row['post_content'],$data,$map);
-            $fields['post_excerpt']=hpr_snapshot_urls($row['post_excerpt'],$data);
+            if (($state['mode']??'full')!=='store' || $action!=='update') $fields['post_excerpt']=hpr_snapshot_urls($row['post_excerpt'],$data);
             $result=wp_update_post(wp_slash($fields),true); if(is_wp_error($result)) throw new RuntimeException($result->get_error_message());
             foreach ($row['meta'] as $key=>$values) {
+                if (($state['mode']??'full')==='store' && strpos($key,'_hpr_')!==0 && $key!=='_thumbnail_id') continue;
                 delete_post_meta($id,$key);
                 foreach ($values as $value) {
                     $value=hpr_snapshot_urls($value,$data);
@@ -303,7 +335,7 @@ function hpr_snapshot_run_batch() {
                     add_post_meta($id,$key,wp_slash($value));
                 }
             }
-            foreach ($row['terms'] as $tax=>$ids) {
+            if (($state['mode']??'full')!=='store') foreach ($row['terms'] as $tax=>$ids) {
                 $result=wp_set_object_terms($id,array_values(array_filter(array_map(function($item) use($state){return $state['terms'][$item]??0;},$ids))),$tax);
                 if (is_wp_error($result)) throw new RuntimeException($result->get_error_message());
             }
@@ -320,7 +352,7 @@ function hpr_snapshot_run_batch() {
 add_action('wp_ajax_hpr_snapshot_analyze',function(){
     if(!current_user_can('manage_options'))wp_send_json_error('Permission denied.',403);
     check_ajax_referer('hpr_snapshot_import','nonce');
-    try { $result=hpr_snapshot_analysis(); unset($result['plan']); wp_send_json_success($result); } catch(Throwable $e){wp_send_json_error($e->getMessage(),500);}
+    try { $result=hpr_snapshot_analysis(($_POST['mode']??'')==='store'?'store':'full'); unset($result['plan']); wp_send_json_success($result); } catch(Throwable $e){wp_send_json_error($e->getMessage(),500);}
 });
 add_action('wp_ajax_hpr_snapshot_import',function(){
     if(!current_user_can('manage_options'))wp_send_json_error('Permission denied.',403);
@@ -332,7 +364,7 @@ add_action('wp_ajax_hpr_snapshot_import',function(){
         if (!empty($_POST['start'])) {
             $choices=json_decode(wp_unslash($_POST['choices']??'{}'),true); $settings=json_decode(wp_unslash($_POST['settings']??'[]'),true);
             if (!is_array($choices)||!is_array($settings)) throw new RuntimeException('Invalid import plan.');
-            $result=hpr_snapshot_start(sanitize_text_field(wp_unslash($_POST['fingerprint']??'')),$choices,$settings);
+            $result=hpr_snapshot_start(sanitize_text_field(wp_unslash($_POST['fingerprint']??'')),$choices,$settings,($_POST['mode']??'')==='store'?'store':'full');
         } else $result=hpr_snapshot_run_batch();
     } catch(Throwable $e) {if($locked){delete_option('hpr_recovery_import_probe');hpr_recovery_unlock();}wp_send_json_error($e->getMessage(),500);}
     if($locked){delete_option('hpr_recovery_import_probe');hpr_recovery_unlock();}wp_send_json_success($result);

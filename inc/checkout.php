@@ -110,6 +110,7 @@ add_filter( 'render_block_woocommerce/checkout', function ( $html ) {
 
 /** Add the research age confirmation as a native, required WooCommerce checkout field. */
 add_action( 'woocommerce_init', function () {
+    if ( function_exists('hpr_register_age_verification_field') || !get_theme_mod('hpr_checkout_age_field',true) ) return;
     if ( function_exists( 'woocommerce_register_additional_checkout_field' ) ) {
         woocommerce_register_additional_checkout_field( array(
             'id'       => 'hpr/age-confirmation',
