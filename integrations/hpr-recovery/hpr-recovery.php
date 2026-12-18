@@ -2,7 +2,7 @@
 /**
  * Plugin Name: HPR Recovery
  * Description: Independent theme recovery and reversible HPR demo imports.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires at least: 6.6
  * Requires PHP: 7.4
  * Author: HPR
@@ -142,6 +142,8 @@ function hpr_recovery_screen() {
     <?php if ($new_code): ?><div class="notice notice-warning"><p>Save this code in your password manager. It is shown only once:</p><p><code style="user-select:all"><?php echo esc_html($new_code); ?></code></p></div><?php endif; ?>
     <p>Emergency address: <a target="_blank" rel="noopener" href="<?php echo esc_url(add_query_arg('hpr_recovery','1',home_url('/'))); ?>"><?php echo esc_html(add_query_arg('hpr_recovery','1',home_url('/'))); ?></a></p>
     <?php if ($event): ?><div class="notice notice-warning"><p><?php echo esc_html(wp_date('Y-m-d H:i:s',$event['time']).' вЂ” '.$event['reason'].' вЂ” '.$event['fallback']); ?></p></div><?php endif; ?>
+    <hr><h2>Original page backups</h2>
+    <?php $archives=get_option('hpr_recovery_page_archives',array()); if($archives): ?><ul><?php foreach(array_reverse($archives,true) as $run=>$info): $archive=get_option('hpr_recovery_pages_'.$run,array()); ?><li><?php echo esc_html(wp_date('Y-m-d H:i:s',$info['created']).' — '.$info['count'].' original pages'); ?> — <?php if(!empty($archive['complete'])): ?><a href="<?php echo esc_url(hpr_recovery_page_archive_link($run)); ?>">Download JSON backup</a><?php else: ?>Backup incomplete<?php endif; ?></li><?php endforeach; ?></ul><?php else: ?><p>Every existing page is backed up before a protected import can change the site.</p><?php endif; ?>
     <hr><h2>Demo import rollback</h2>
     <?php if ($journal): ?><p>Import: <?php echo esc_html($journal['id'].' вЂ” '.$journal['status']); ?>. Saved changes: <?php echo esc_html(count($journal['entries'])); ?>.</p>
     <?php if ($journal['status']==='imported'): ?><form method="post" onsubmit="return confirm('Discard the saved rollback point?')"><?php wp_nonce_field('hpr_recovery_close'); ?><button name="hpr_recovery_close" value="1" class="button">Accept import and discard rollback point</button></form><?php endif; ?>

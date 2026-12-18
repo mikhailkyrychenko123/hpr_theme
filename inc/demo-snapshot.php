@@ -168,10 +168,11 @@ function hpr_snapshot_start($fingerprint,$choices,$settings) {
     // Never add or overwrite variations beneath a product the user elected to keep.
     foreach (hpr_snapshot_data()['posts'] as $row) if ($row['post_type']==='product_variation' && ($plan[$row['post_parent']]['action']??'')==='keep') $plan[$row['ID']]['action']='keep';
     $journal_id=hpr_recovery_journal_start();
+    hpr_recovery_page_archive_start($journal_id);
     foreach (array('hpr_demo_token','hpr_demo_pages','hpr_demo_products','hpr_demo_media','hpr_demo_previous_front') as $option) hpr_recovery_backup_option($option);
-    $state=array('run'=>$journal_id,'phase'=>'backup','index'=>0,'map'=>array(),'owned'=>array(),'terms'=>array(),'plan'=>$plan,'settings'=>array_values(array_intersect(array('site','woocommerce','member','theme'),$settings)));
+    $state=array('run'=>$journal_id,'phase'=>'page_archive','index'=>0,'map'=>array(),'owned'=>array(),'terms'=>array(),'plan'=>$plan,'settings'=>array_values(array_intersect(array('site','woocommerce','member','theme'),$settings)));
     update_option('hpr_snapshot_state',$state,false);
-    return array('done'=>false,'message'=>'Recovery backup created. Ready to import.');
+    return array('done'=>false,'message'=>'Recovery journal created. Backing up every existing page before import.');
 }
 function hpr_snapshot_apply_settings($data,$state) {
     $selected=$state['settings']; $map=$state['map'];
@@ -218,6 +219,12 @@ function hpr_snapshot_run_batch() {
     if ($journal['status']!=='importing') throw new RuntimeException('Import is no longer active.');
     if (!class_exists('WooCommerce') || !post_type_exists('um_form')) throw new RuntimeException('Activate WooCommerce and Ultimate Member.');
     $phase=$state['phase'];
+    if ($phase!=='page_archive' && empty(get_option('hpr_recovery_pages_'.$state['run'],array())['complete'])) throw new RuntimeException('Mandatory page backup is incomplete. No content changes are permitted.');
+    if ($phase==='page_archive') {
+        $archive=hpr_recovery_page_archive_batch($state['run']);
+        if ($archive['complete']) { $state['phase']='backup'; update_option('hpr_snapshot_state',$state,false); }
+        return array('done'=>false,'message'=>'Mandatory original-page backup: '.$archive['index'].' / '.count($archive['ids']).'.');
+    }
     if ($phase==='backup') {
         for ($n=0;$n<15 && $state['index']<count($data['posts']);$n++) {
             $row=$data['posts'][$state['index']]; $choice=$state['plan'][$row['ID']];

@@ -24,6 +24,54 @@ function hpr_recovery_backup_option($name) {
     $missing=new stdClass(); $value=get_option($name,$missing);
     hpr_recovery_journal_entry('option:'.$name,array('type'=>'option','name'=>$name,'exists'=>$value!==$missing,'value'=>$value===$missing?null:$value));
 }
+/** Mandatory original-page archive, retained independently of the undo journal. */
+function hpr_recovery_page_archive_start($run) {
+    $ids=get_posts(array('post_type'=>'page','post_status'=>array('publish','draft','private','pending','future','trash'),'numberposts'=>-1,'fields'=>'ids','orderby'=>'ID','order'=>'ASC','suppress_filters'=>true));
+    $header=array('id'=>$run,'created'=>time(),'site'=>home_url(),'ids'=>array_map('intval',$ids),'index'=>0,'complete'=>false);
+    if (!add_option('hpr_recovery_pages_'.$run,$header,'','no')) throw new RuntimeException('Cannot initialize mandatory page backup.');
+    $archives=get_option('hpr_recovery_page_archives',array()); $archives[$run]=array('created'=>$header['created'],'count'=>count($ids));
+    update_option('hpr_recovery_page_archives',$archives,false);
+}
+function hpr_recovery_page_archive_batch($run) {
+    $name='hpr_recovery_pages_'.$run; $header=get_option($name,array());
+    if (!$header) throw new RuntimeException('Mandatory page backup was not initialized.');
+    if ($header['complete']) return $header;
+    for ($n=0;$n<12 && $header['index']<count($header['ids']);$n++) {
+        $id=$header['ids'][$header['index']]; $post=get_post($id,ARRAY_A);
+        if (!$post || $post['post_type']!=='page') throw new RuntimeException('Original page '.$id.' disappeared during backup.');
+        $terms=array(); foreach(get_object_taxonomies('page') as $tax) $terms[$tax]=wp_get_object_terms($id,$tax,array('fields'=>'ids'));
+        $record=array('post'=>$post,'url'=>get_permalink($id),'meta'=>get_post_meta($id),'terms'=>$terms);
+        $record_key='hpr_recovery_page_'.$run.'_'.$id;
+        if (!add_option($record_key,$record,'','no') && !is_array(get_option($record_key,false))) throw new RuntimeException('Cannot save original page '.$id);
+        $header['index']++;
+        if (!update_option($name,$header,false) && get_option($name)!==$header) throw new RuntimeException('Cannot checkpoint the page backup.');
+    }
+    if ($header['index']>=count($header['ids'])) {
+        $header['complete']=true;
+        if (!update_option($name,$header,false) && get_option($name)!==$header) throw new RuntimeException('Cannot finalize the page backup.');
+    }
+    return $header;
+}
+function hpr_recovery_page_archive_link($run) {
+    return wp_nonce_url(add_query_arg(array('action'=>'hpr_recovery_download_pages','run'=>$run),admin_url('admin-post.php')),'hpr_recovery_download_pages_'.$run);
+}
+add_action('admin_post_hpr_recovery_download_pages',function(){
+    if (!current_user_can('manage_options')) wp_die('Permission denied.',403);
+    $run=sanitize_text_field(wp_unslash($_GET['run']??''));
+    if (!preg_match('/^[a-f0-9-]{36}$/',$run)) wp_die('Invalid backup.');
+    check_admin_referer('hpr_recovery_download_pages_'.$run);
+    $header=get_option('hpr_recovery_pages_'.$run,array());
+    if (empty($header['complete'])) wp_die('Backup is not complete.');
+    nocache_headers(); header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="hpr-original-pages-'.$run.'.json"');
+    $summary=array('site'=>$header['site'],'created'=>$header['created'],'count'=>count($header['ids']));
+    echo '{"backup":'.wp_json_encode($summary).',"pages":['; $first=true;
+    foreach ($header['ids'] as $id) {
+        $record=get_option('hpr_recovery_page_'.$run.'_'.$id,false);
+        if (!$first) echo ','; echo wp_json_encode($record); $first=false;
+    }
+    echo ']}'; exit;
+});
 function hpr_recovery_backup_post($id) {
     $post=get_post($id,ARRAY_A); if (!$post) throw new RuntimeException('Missing post '.$id);
     $terms=array();
@@ -53,7 +101,10 @@ function hpr_recovery_restore_entry($entry) {
             break;
         case 'post':
             if (!get_post($id)) throw new RuntimeException('Cannot restore missing original post '.$id);
-            $post=$entry['post'];
+            $post=array_intersect_key($entry['post'],array_flip(array('ID','post_author','post_date','post_date_gmt','post_content','post_title','post_excerpt','post_status','comment_status','ping_status','post_password','post_name','to_ping','pinged','post_content_filtered','post_parent','menu_order','post_type','post_mime_type')));
+            // The fallback theme cannot validate HPR's page template names. Restore the exact
+            // saved _wp_page_template with the remaining metadata after the post update.
+            if ($post['post_type']==='page') $post['page_template']='default';
             $result=wp_update_post(wp_slash($post),true);
             if (is_wp_error($result)) throw new RuntimeException($result->get_error_message());
             foreach (get_post_meta($id) as $key=>$values) delete_post_meta($id,$key);

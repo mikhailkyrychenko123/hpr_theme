@@ -72,8 +72,14 @@ add_filter( 'render_block_core/navigation-link', function ( $html, $block ) {
     if ( ! is_string( $href ) ) return $html;
     $host = wp_parse_url( $href, PHP_URL_HOST );
     if ( $host && $host !== wp_parse_url( home_url(), PHP_URL_HOST ) ) return $html;
+    $base_path = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+    if ( $base_path && ! $host && substr( $href, 0, 1 ) === '/' && strpos( $href, '//' ) !== 0 && $href !== $base_path && strpos( $href, $base_path . '/' ) !== 0 ) {
+        $href = home_url( $href );
+        $link->set_attribute( 'href', $href );
+        $html = $link->get_updated_html();
+    }
     $path = untrailingslashit( (string) wp_parse_url( $href, PHP_URL_PATH ) );
-    if ( '/my-account' === $path ) return '';
+    if ( $base_path . '/my-account' === $path ) return '';
     $current = is_front_page() ? home_url( '/' ) : get_permalink( get_queried_object_id() );
     if ( function_exists( 'is_account_page' ) && is_account_page() ) {
         $account = hpr_url( '@account' );

@@ -31,7 +31,11 @@ add_action( 'wp_enqueue_scripts', function () {
 
 function hpr_auth_safe_redirect_target( $target = '' ) {
     $target = is_string( $target ) ? wp_unslash( $target ) : '';
-    return wp_validate_redirect( $target, home_url( '/' ) );
+    $target = wp_validate_redirect( $target, home_url( '/' ) );
+    $base = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+    $path = (string) wp_parse_url( $target, PHP_URL_PATH );
+    if ( $base && $path !== $base && strpos( $path, $base . '/' ) !== 0 ) return home_url( '/' );
+    return $target;
 }
 
 function hpr_auth_post_text( $key ) {
@@ -135,7 +139,10 @@ add_action( 'template_redirect', function () {
     $privacy_page_id = (int) get_option( 'wp_page_for_privacy_policy' );
     if ( is_page( $legal_slugs ) || ( $privacy_page_id && is_page( $privacy_page_id ) ) ) return;
 
-    $requested = home_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/' );
+    $request = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/';
+    $base = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+    if ( $base && ( $request === $base || strpos( $request, $base . '/' ) === 0 ) ) $request = substr( $request, strlen( $base ) );
+    $requested = home_url( '/' . ltrim( $request, '/' ) );
     $login_url = add_query_arg( 'redirect_to', $requested, home_url( '/login/' ) );
     wp_safe_redirect( $login_url );
     exit;

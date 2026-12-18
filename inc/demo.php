@@ -53,7 +53,7 @@ function hpr_demo_screen() {
         <details class="hpr-demo-card" open>
           <summary><span class="hpr-demo-number">★</span><span class="hpr-demo-card-title"><strong>Full HPR site demo</strong><small>Restore the current HPR catalog, pages, media, navigation and theme settings.</small></span><span class="hpr-demo-chevron" aria-hidden="true"></span></summary>
           <div class="hpr-demo-card-body">
-            <p>Analyze existing URLs and SKUs before importing. Update keeps the existing page ID and URL; a copy is created as a draft with its own slug.</p>
+            <p>Analyze existing URLs and SKUs before importing. A mandatory backup of every original page is completed before any content changes. Update keeps the existing page ID and URL; a copy is created as a draft with its own slug.</p>
             <p><a class="button" href="<?php echo esc_url(get_theme_file_uri('integrations/hpr-recovery.zip')); ?>" download>Download HPR Recovery plugin</a> <a class="button" href="<?php echo esc_url(admin_url('tools.php?page=hpr-recovery')); ?>">Open HPR Recovery</a> <button type="button" class="button" id="hpr-snapshot-analyze">Analyze conflicts</button></p>
             <div id="hpr-snapshot-plan" hidden>
               <p id="hpr-snapshot-summary"></p>
