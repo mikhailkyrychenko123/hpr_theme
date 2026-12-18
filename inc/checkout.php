@@ -29,16 +29,17 @@ function hpr_render_thankyou_hero( $order_or_id ) {
     $markup = hpr_thankyou_hero_markup( $order_or_id );
     if ( '' === $markup ) return;
     $rendered = true;
+    $GLOBALS['hpr_thankyou_hero_rendered']=true;
     echo $markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
 add_action( 'woocommerce_before_thankyou', 'hpr_render_thankyou_hero', 1 );
 
 // The Checkout Block prints its own title and paragraph after this action; suppress those copies only when our hero is shown.
 add_filter( 'woocommerce_thankyou_order_received_title', function ( $title, $order ) {
-    return function_exists( 'is_order_received_page' ) && is_order_received_page() && $order instanceof WC_Order && ! $order->has_status( array( 'failed', 'cancelled', 'refunded' ) ) ? '' : $title;
+    return !empty($GLOBALS['hpr_thankyou_hero_rendered']) ? '' : $title;
 }, 99, 2 );
 add_filter( 'woocommerce_thankyou_order_received_text', function ( $text, $order ) {
-    return function_exists( 'is_order_received_page' ) && is_order_received_page() && $order instanceof WC_Order && ! $order->has_status( array( 'failed', 'cancelled', 'refunded' ) ) ? '' : $text;
+    return !empty($GLOBALS['hpr_thankyou_hero_rendered']) ? '' : $text;
 }, 99, 2 );
 
 add_filter( 'woocommerce_order_item_name', function ( $name, $item, $is_visible ) {
@@ -50,9 +51,9 @@ add_filter( 'woocommerce_order_item_name', function ( $name, $item, $is_visible 
     return '<span class="hpr-thankyou-item">' . $image . '<span class="hpr-thankyou-item__name">' . $name . '</span>' . $quantity . '</span>';
 }, 20, 3 );
 
-add_filter( 'woocommerce_order_item_quantity_html', function ( $quantity_html ) {
-    return ! is_admin() && function_exists( 'is_order_received_page' ) && is_order_received_page() ? '' : $quantity_html;
-}, 20 );
+add_filter( 'woocommerce_order_item_quantity_html', function ( $quantity_html, $item=null ) {
+    return !is_admin() && function_exists('is_order_received_page') && is_order_received_page() && $item instanceof WC_Order_Item_Product && $item->get_product() ? '' : $quantity_html;
+}, 20, 2 );
 
 function hpr_checkout_expectations_line_height( $value ) {
     $value = is_numeric( $value ) ? (float) $value : 1.45;
@@ -124,9 +125,9 @@ add_action( 'woocommerce_init', function () {
 
 function hpr_checkout_expectations_card() {
     static $rendered = false;
-    if ( $rendered ) return '';
+    if ( $rendered || !get_theme_mod('hpr_checkout_expectations_enabled',true) ) return '';
     $rendered = true;
-    return '<section class="hpr-checkout-expectations" aria-labelledby="hpr-checkout-expectations-title"><h3 id="hpr-checkout-expectations-title">What to Expect After Placing Your Order</h3><ul><li><span aria-hidden="true">➜</span><span>You will be securely redirected to complete payment through a trusted third-party provider.</span></li><li><span aria-hidden="true">♙</span><span>First-time purchases may require a quick identity check by the payment provider. Your identification is not shared with our store.</span></li><li><span aria-hidden="true">▣</span><span>A standard debit card typically works best. If a credit card is declined, try a debit card instead.</span></li><li><span aria-hidden="true">♙</span><span>Your payment details are handled by the payment provider; we do not see or store your card information.</span></li><li><span aria-hidden="true">✓</span><span>After payment is complete, you will receive an order confirmation email. Some providers will not redirect you back to this store.</span></li></ul></section>';
+    return '<section class="hpr-checkout-expectations" aria-labelledby="hpr-checkout-expectations-title"><h3 id="hpr-checkout-expectations-title">What to Expect After Placing Your Order</h3><ul><li><span aria-hidden="true">➜</span><span>Depending on your payment method, you may be redirected to a payment provider or shown payment instructions.</span></li><li><span aria-hidden="true">♙</span><span>First-time purchases may require a quick identity check by the payment provider. Your identification is not shared with our store.</span></li><li><span aria-hidden="true">▣</span><span>A standard debit card typically works best. If a credit card is declined, try a debit card instead.</span></li><li><span aria-hidden="true">♙</span><span>Your payment details are handled by the payment provider; we do not see or store your card information.</span></li><li><span aria-hidden="true">✓</span><span>Check your order confirmation for your current payment status. Some providers may not redirect you back to this store.</span></li></ul></section>';
 }
 
 add_filter( 'render_block_woocommerce/checkout-payment-block', function ( $content, $block ) {

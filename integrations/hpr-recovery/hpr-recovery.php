@@ -2,7 +2,7 @@
 /**
  * Plugin Name: HPR Recovery
  * Description: Independent theme recovery and reversible HPR demo imports.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires at least: 6.6
  * Requires PHP: 7.4
  * Author: HPR

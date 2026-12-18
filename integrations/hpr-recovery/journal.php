@@ -81,6 +81,9 @@ function hpr_recovery_backup_post($id) {
 function hpr_recovery_backup_term($id,$key) {
     hpr_recovery_journal_entry('term_meta:'.$id.':'.$key,array('type'=>'term_meta','id'=>$id,'key'=>$key,'values'=>get_term_meta($id,$key,false)));
 }
+function hpr_recovery_backup_post_meta($id,$key) {
+    hpr_recovery_journal_entry('post_meta:'.$id.':'.$key,array('type'=>'post_meta','id'=>$id,'key'=>$key,'values'=>get_post_meta($id,$key,false)));
+}
 function hpr_recovery_record_created($kind,$id,$extra=array()) {
     hpr_recovery_journal_entry('created:'.$kind.':'.$id,array_merge(array('type'=>'created_'.$kind,'id'=>$id),$extra));
 }
@@ -98,6 +101,12 @@ function hpr_recovery_restore_entry($entry) {
     switch ($entry['type']) {
         case 'option':
             if ($entry['exists']) update_option($entry['name'],$entry['value']); else delete_option($entry['name']);
+            break;
+        case 'post_meta':
+            if (!get_post($id)) throw new RuntimeException('Cannot restore metadata for missing post '.$id);
+            delete_post_meta($id,$entry['key']);
+            foreach ($entry['values'] as $value) add_post_meta($id,$entry['key'],wp_slash($value));
+            if (function_exists('wc_delete_product_transients')) wc_delete_product_transients($id);
             break;
         case 'post':
             if (!get_post($id)) throw new RuntimeException('Cannot restore missing original post '.$id);
@@ -167,7 +176,7 @@ function hpr_recovery_rollback_batch() {
     if (!$journal['entries']) {
         delete_option('hpr_snapshot_state');
         $journal['status']='rolled_back'; $journal['rolled_back']=time(); hpr_recovery_journal_save($journal);
-        if (function_exists('wc_update_product_lookup_tables')) wc_update_product_lookup_tables();
+        if (($journal['mode']??'full')!=='store' && function_exists('wc_update_product_lookup_tables')) wc_update_product_lookup_tables();
         flush_rewrite_rules(false); wp_cache_flush();
         return array('done'=>true,'message'=>'Import rolled back. Original content and settings restored.');
     }

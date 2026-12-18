@@ -131,11 +131,31 @@ function hpr_snapshot_match($row,$rows) {
 function hpr_snapshot_store_page($row) {
     return $row['post_type']==='page' && in_array($row['post_name'],array('coa','fda-disclaimer','faq','contact-us','scientific-educational-knowledge-base','peptide-science-fundamentals','research-compounds','analytical-testing-quality','laboratory-methods','research-integrity','scientific-terminology'),true);
 }
+
+function hpr_snapshot_store_media($data,$state) {
+    $selected=array(); $documents=array();
+    foreach ($data['posts'] as $row) {
+        $action=$state['plan'][$row['ID']]['action']??'keep';
+        if ($action==='keep') continue;
+        if ($action==='images') {
+            foreach (array('_thumbnail_id','_product_image_gallery') as $key) foreach (explode(',',(string)($row['meta'][$key][0]??'')) as $id) if ($id) $selected[(int)$id]=true;
+        } else $documents[]=wp_json_encode(array($row['post_content'],$row['meta']),JSON_UNESCAPED_SLASHES);
+    }
+    if (in_array('theme',$state['settings'],true)) $documents[]=wp_json_encode($data['mods'],JSON_UNESCAPED_SLASHES);
+    $document=implode("\n",$documents);
+    foreach ($data['media'] as $media) {
+        $id=(int)$media['ID'];
+        if (preg_match('/(?<![0-9])'.$id.'(?![0-9])/',$document) || strpos($document,$media['file'])!==false) $selected[$id]=true;
+        foreach ($media['metadata']['sizes']??array() as $size) if (strpos($document,$size['file'])!==false) $selected[$id]=true;
+    }
+    return array_values(array_filter($data['media'],function($row) use($selected){return isset($selected[(int)$row['ID']]);}));
+}
 function hpr_snapshot_analysis($mode='full') {
     $data=hpr_snapshot_data(); $errors=array(); $warnings=array(); $plan=array(); $conflicts=array();
     if (is_multisite()) $errors[]='Multisite import is not supported.';
     if (!class_exists('WooCommerce') || !post_type_exists('um_form')) $errors[]='Activate WooCommerce and Ultimate Member.';
     if (!function_exists('hpr_recovery_journal') || !hpr_recovery_fallback() || !get_option('hpr_recovery_code_hash')) $errors[]='Install HPR Recovery, select a working backup theme and generate a recovery code in Tools в†’ HPR Recovery.';
+    if ($mode==='store' && !function_exists('hpr_recovery_backup_post_meta')) $errors[]='Update HPR Recovery to version 1.2 or later for safe product-image rollback.';
     if (!class_exists('ZipArchive')) $errors[]='PHP ZIP extension is required.';
     elseif (!is_readable(get_theme_file_path('demo/snapshot/media.zip'))) $errors[]='Demo media archive is missing.';
     else {
@@ -156,9 +176,9 @@ function hpr_snapshot_analysis($mode='full') {
         $store=$mode==='store';
         $eligible=hpr_snapshot_store_page($row);
         if ($store && $row['post_type']==='page' && $row['post_name']==='hpr-demo-home') {
-            $id=(int)get_option('page_on_front');
+            $id=get_option('show_on_front')==='page'?(int)get_option('page_on_front'):0;
             $actions=$id?array('keep','update'):array('keep','create');
-        } else $actions=$store ? ($id && $eligible ? array('keep','update','copy') : ($id && in_array($row['post_type'],array('product','product_variation'),true) ? array('keep','images') : array('keep'))) : ($row['post_type']==='page' ? array('keep','update','copy') : array('keep','update'));
+        } else $actions=$store ? ($eligible ? ($id?array('keep','update','copy'):array('keep','create')) : ($id && in_array($row['post_type'],array('product','product_variation'),true) ? array('keep','images') : array('keep'))) : ($row['post_type']==='page' ? array('keep','update','copy') : array('keep','update'));
         $plan[$source]=array('id'=>$id,'action'=>$store?'keep':($id?'keep':'create'));
         if ($id || ($store && in_array('create',$actions,true))) $conflicts[]=array('source'=>$source,'id'=>$id,'type'=>$row['post_type'],'title'=>$row['post_title'],'slug'=>$row['post_name'],'url'=>$id?get_permalink($id):home_url('/'),'copy'=>$row['post_type']==='page','actions'=>$actions);
     }
@@ -175,9 +195,13 @@ function hpr_snapshot_start($fingerprint,$choices,$settings,$mode='full') {
         if (!in_array($action,$allowed,true)) throw new RuntimeException('Invalid conflict action.');
         $plan[$id]['action']=$action;
     }
+    if ($mode==='store') foreach (hpr_snapshot_data()['posts'] as $row) {
+        if ($plan[$row['ID']]['action']==='create' && !empty($row['post_parent']) && empty($plan[$row['post_parent']]['id']) && ($plan[$row['post_parent']]['action']??'')!=='create') throw new RuntimeException('Select the parent page before creating '.$row['post_title']);
+    }
     // Never add or overwrite variations beneath a product the user elected to keep.
     if ($mode!=='store') foreach (hpr_snapshot_data()['posts'] as $row) if ($row['post_type']==='product_variation' && ($plan[$row['post_parent']]['action']??'')==='keep') $plan[$row['ID']]['action']='keep';
     $journal_id=hpr_recovery_journal_start();
+    $journal=hpr_recovery_journal(); $journal['mode']=$mode; hpr_recovery_journal_save($journal);
     hpr_recovery_page_archive_start($journal_id);
     foreach (array('hpr_demo_token','hpr_demo_pages','hpr_demo_products','hpr_demo_media','hpr_demo_previous_front') as $option) hpr_recovery_backup_option($option);
     $state=array('run'=>$journal_id,'phase'=>'page_archive','index'=>0,'map'=>array(),'owned'=>array(),'terms'=>array(),'plan'=>$plan,'mode'=>$mode,'settings'=>array_values(array_intersect($mode==='store'?array('theme'):array('site','woocommerce','member','theme'),$settings)));
@@ -246,7 +270,8 @@ function hpr_snapshot_run_batch() {
     if ($phase==='backup') {
         for ($n=0;$n<15 && $state['index']<count($data['posts']);$n++) {
             $row=$data['posts'][$state['index']]; $choice=$state['plan'][$row['ID']];
-            if (in_array($choice['action'],array('update','images'),true)) hpr_recovery_backup_post($choice['id']);
+            if ($choice['action']==='update') hpr_recovery_backup_post($choice['id']);
+            if ($choice['action']==='images') foreach (array('_thumbnail_id','_product_image_gallery') as $key) hpr_recovery_backup_post_meta($choice['id'],$key);
             $state['index']++; update_option('hpr_snapshot_state',$state,false);
         }
         if ($state['index']>=count($data['posts'])) {
@@ -273,7 +298,7 @@ function hpr_snapshot_run_batch() {
         $state['phase']='done'; update_option('hpr_snapshot_state',$state,false); hpr_recovery_complete();
         return array('done'=>true,'message'=>'Full demo imported. Rollback is available in Tools в†’ HPR Recovery.');
     }
-    $rows=$phase==='media'?$data['media']:$data['posts'];
+    $rows=$phase==='media'?(($state['mode']??'full')==='store'?hpr_snapshot_store_media($data,$state):$data['media']):$data['posts'];
     if ($phase==='media') { $archive=new ZipArchive(); if ($archive->open(get_theme_file_path('demo/snapshot/media.zip'))!==true) throw new RuntimeException('Cannot open demo media archive.'); }
     $limit=$phase==='media'?6:12;
     for ($n=0;$n<$limit && $state['index']<count($rows);$n++) {
