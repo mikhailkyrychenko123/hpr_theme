@@ -9,11 +9,12 @@ function hpr_auth_page_kind() {
 
 add_filter( 'body_class', function ( $classes ) {
     if ( is_page( 'password-reset' ) ) $classes[] = 'hpr-password-reset-page';
+    if ( ! is_user_logged_in() && is_page( array( 'password-reset', 'terms-and-conditions-2', 'privacy' ) ) ) $classes[] = 'hpr-guest-restricted-page';
     return $classes;
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
-    if ( ! is_page( 'password-reset' ) ) return;
+    if ( ! is_page( array( 'password-reset', 'terms-and-conditions-2', 'privacy' ) ) ) return;
     $style_path = get_theme_file_path( 'assets/css/password-reset.css' );
     wp_enqueue_style( 'hpr-password-reset', get_theme_file_uri( 'assets/css/password-reset.css' ), array( 'hpr-theme' ), (string) filemtime( $style_path ) );
 }, 20 );
