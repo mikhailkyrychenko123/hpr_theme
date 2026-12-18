@@ -7,6 +7,17 @@ function hpr_auth_page_kind() {
     return '';
 }
 
+add_filter( 'body_class', function ( $classes ) {
+    if ( is_page( 'password-reset' ) ) $classes[] = 'hpr-password-reset-page';
+    return $classes;
+} );
+
+add_action( 'wp_enqueue_scripts', function () {
+    if ( ! is_page( 'password-reset' ) ) return;
+    $style_path = get_theme_file_path( 'assets/css/password-reset.css' );
+    wp_enqueue_style( 'hpr-password-reset', get_theme_file_uri( 'assets/css/password-reset.css' ), array( 'hpr-theme' ), (string) filemtime( $style_path ) );
+}, 20 );
+
 function hpr_auth_safe_redirect_target( $target = '' ) {
     $target = is_string( $target ) ? wp_unslash( $target ) : '';
     return wp_validate_redirect( $target, home_url( '/' ) );
