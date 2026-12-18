@@ -1,4 +1,5 @@
 /* HPR order confirmation page */
+body.hpr-thankyou-page{overflow-x:clip}
 .hpr-thankyou-page .hpr-page-heading,.hpr-thankyou-page .wp-block-post-title,.hpr-thankyou-page .entry-title{display:none!important}
 .hpr-thankyou-page .hpr-content,.hpr-thankyou-page main.wp-block-group{box-sizing:border-box;width:min(1120px,calc(100% - 48px))!important;max-width:none!important;margin:0 auto!important;padding-top:0!important}
 .hpr-thankyou-page main.wp-block-group>*{max-width:none!important}
@@ -36,7 +37,6 @@
  .hpr-thankyou-page .woocommerce-order-overview li:last-child{grid-column:1/-1}
 }
 @media(max-width:560px){
- body.hpr-thankyou-page{overflow-x:clip}
  .hpr-thankyou-page main.hpr-content,.hpr-thankyou-page main.wp-block-group{width:100%!important;margin:0!important;padding:0 16px 36px!important}
  .hpr-thankyou-page .hpr-thankyou-hero{width:calc(100% + 32px);margin:0 -16px 18px}
  .hpr-thankyou-page .hpr-thankyou-hero__inner{grid-template-columns:minmax(0,1.25fr) minmax(96px,.75fr);align-items:center;gap:10px;width:100%;min-height:0;padding:18px 16px 16px}
