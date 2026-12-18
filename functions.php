@@ -29,6 +29,7 @@ require_once get_theme_file_path( 'inc/demo.php' );
 require_once get_theme_file_path( 'inc/contact.php' );
 require_once get_theme_file_path( 'inc/account.php' );
 
+require_once get_theme_file_path( 'inc/auth.php' );
 // Keep WooCommerce's standard account and mini-cart blocks in the theme header only.
 add_filter( 'hooked_block_types', function ( $types, $position, $anchor ) {
     return array_values( array_diff( $types, array( 'woocommerce/customer-account', 'woocommerce/mini-cart' ) ) );
