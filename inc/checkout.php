@@ -70,6 +70,11 @@ add_action( 'customize_register', function ( $customize ) {
 
 /** Link the checkout's terms notice to the store's configured legal pages. */
 add_filter( 'render_block_woocommerce/checkout', function ( $html ) {
+    if ( function_exists( 'is_order_received_page' ) && is_order_received_page() ) {
+        $order_id = absint( get_query_var( 'order-received' ) );
+        if ( $order_id ) $html = hpr_thankyou_hero_markup( $order_id ) . $html;
+        return $html;
+    }
     if ( false === stripos( $html, 'By proceeding with your purchase' ) ) return $html;
 
     $terms_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'terms' ) : '';

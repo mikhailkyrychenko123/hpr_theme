@@ -21,11 +21,11 @@
 .hpr-thankyou-page table.woocommerce-table--order-details thead th{background:#f3f1f1;color:#202020;font-size:13px;font-weight:750}
 .hpr-thankyou-page table.woocommerce-table--order-details tfoot th,.hpr-thankyou-page table.woocommerce-table--order-details tfoot td{background:#faf9f9}
 .hpr-thankyou-page table.woocommerce-table--order-details tr:last-child th,.hpr-thankyou-page table.woocommerce-table--order-details tr:last-child td{border-bottom:0}
-.hpr-thankyou-page .hpr-thankyou-item{display:grid;grid-template-columns:58px minmax(0,1fr) max-content;align-items:center;gap:12px;width:100%;min-width:0}
+.hpr-thankyou-page .hpr-thankyou-item{display:flex;align-items:center;gap:12px;width:fit-content;max-width:100%;min-width:0}
 .hpr-thankyou-page .hpr-thankyou-product-image{display:block;flex:0 0 58px;width:58px;height:58px;margin:0!important;border-radius:7px;background:#f5f4f4;object-fit:contain}
-.hpr-thankyou-page .hpr-thankyou-item__name{min-width:0}
+.hpr-thankyou-page .hpr-thankyou-item__name{flex:0 1 auto;min-width:0}
 .hpr-thankyou-page .hpr-thankyou-item__name a{font-weight:650}
-.hpr-thankyou-page .hpr-thankyou-item__quantity{white-space:nowrap;text-align:right}
+.hpr-thankyou-page .hpr-thankyou-item__quantity{flex:0 0 auto;white-space:nowrap}
 .hpr-thankyou-page .woocommerce-customer-details address{padding:15px 17px;border:1px solid #e2dede;border-radius:9px;background:#f8f7f7;font-size:14px;line-height:1.55}
 .hpr-thankyou-page .woocommerce-order-details table small{font-size:12px}
 @media(max-width:800px){
@@ -50,7 +50,7 @@
  .hpr-thankyou-page table.woocommerce-table--order-details{font-size:13px}
  .hpr-thankyou-page table.woocommerce-table--order-details th,.hpr-thankyou-page table.woocommerce-table--order-details td{padding:9px 8px}
  .hpr-thankyou-page .hpr-thankyou-item{gap:8px}
- .hpr-thankyou-page .hpr-thankyou-item{grid-template-columns:44px minmax(0,1fr) max-content;gap:8px}
+ .hpr-thankyou-page .hpr-thankyou-item{gap:8px}
  .hpr-thankyou-page .hpr-thankyou-product-image{width:44px;height:44px}
  .hpr-thankyou-page table.woocommerce-table--order-details th:last-child,.hpr-thankyou-page table.woocommerce-table--order-details td.product-total{width:76px}
 }
