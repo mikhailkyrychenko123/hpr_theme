@@ -1,8 +1,8 @@
 # Full HPR demo snapshot
 
-Open **HPR THEME → Demo Content → Full HPR site demo** on a fresh WordPress site with WooCommerce and Ultimate Member activated. Confirm and click **Import full site demo**. Keep the tab open while the importer runs. If interrupted, click the same button to resume.
+Install and configure the independent HPR Recovery plugin from `integrations/hpr-recovery.zip` before activating HPR. In **HPR THEME → Demo Content → Full HPR site demo**, click Analyze conflicts, review each action, choose which settings to apply and start the protected import. WooCommerce and Ultimate Member must be active. Keep the tab open while the importer runs; if interrupted, reload and click Resume interrupted import.
 
-The December 18, 2026 snapshot contains 32 pages, 33 products, 66 product variations, 139 linked media attachments (including processed product images and their existing thumbnail sizes), navigation, active theme styles, Ultimate Member forms and selected storefront settings. Existing objects with matching slugs are reused and updated, so use a fresh installation or staging copy. The older individual demo import buttons remain available.
+The December 18, 2026 snapshot contains 32 pages, 33 products, 66 product variations, 139 linked media attachments (including processed product images and their existing thumbnail sizes), navigation, active theme styles, Ultimate Member forms and selected storefront settings. Matching objects are kept by default. Update preserves existing page IDs and URLs; Create draft copy produces a separate draft. The undo journal is available from Tools → HPR Recovery even if HPR is deactivated. See the plugin README for the recovery procedure. The older individual sample import buttons remain available.
 
 User accounts, customer data, real orders, payment credentials, API keys, plugin licenses and arbitrary database options are excluded. Install and configure payment, shipping and external services separately. Imported content uses new local WordPress IDs and upload URLs.
 

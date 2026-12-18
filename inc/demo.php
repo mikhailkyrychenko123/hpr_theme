@@ -11,6 +11,7 @@ function hpr_demo_ids() { return get_option( 'hpr_demo_pages', array() ); }
 function hpr_demo_guard() {
     if ( ! current_user_can( 'manage_options' ) ) wp_die( esc_html__( 'Permission denied.', 'hpr-theme' ) );
     check_admin_referer( 'hpr_demo' );
+    if (function_exists('hpr_recovery_journal')) { $j=hpr_recovery_journal(); if (in_array($j['status']??'',array('importing','rolling_back'),true)) wp_die('Finish or roll back the protected import first.'); }
 }
 function hpr_demo_redirect( $message ) {
 	wp_safe_redirect( add_query_arg( array( 'page'=>'hpr-demo', 'hpr_message'=>$message ), admin_url( 'admin.php' ) ) );
@@ -46,37 +47,69 @@ function hpr_demo_screen() {
         <div><span class="hpr-demo-summary-icon" aria-hidden="true">▣</span><span><strong><?php echo esc_html( count( $products ) ); ?></strong><small>Demo products</small></span></div>
         <div><span class="hpr-demo-summary-icon" aria-hidden="true">▧</span><span><strong><?php echo esc_html( count( $media ) ); ?></strong><small>Imported images</small></span></div>
       </div>
-      <div class="hpr-demo-intro"><strong>How this works</strong><span>Each import runs in small batches. Existing site content is skipped and is not replaced.</span></div>
+      <div class="hpr-demo-intro"><strong>How this works</strong><span>Protected full import analyzes conflicts and saves changes for recovery. Individual sample imports skip existing content.</span></div>
 
       <div class="hpr-demo-sections">
         <details class="hpr-demo-card" open>
           <summary><span class="hpr-demo-number">★</span><span class="hpr-demo-card-title"><strong>Full HPR site demo</strong><small>Restore the current HPR catalog, pages, media, navigation and theme settings.</small></span><span class="hpr-demo-chevron" aria-hidden="true"></span></summary>
           <div class="hpr-demo-card-body">
-            <p>Recommended for a fresh WordPress installation with WooCommerce and Ultimate Member active. This restores published content and replaces matching default pages, products and theme settings. Use a staging site if you already have content.</p>
-            <label class="hpr-demo-check"><input id="hpr-snapshot-accept" type="checkbox"><span><strong>I want to restore the full HPR demo on this site.</strong></span></label>
-            <button type="button" class="button button-primary hpr-demo-primary" id="hpr-snapshot-start">Import full site demo</button>
+            <p>Analyze existing URLs and SKUs before importing. Update keeps the existing page ID and URL; a copy is created as a draft with its own slug.</p>
+            <p><a class="button" href="<?php echo esc_url(get_theme_file_uri('integrations/hpr-recovery.zip')); ?>" download>Download HPR Recovery plugin</a> <a class="button" href="<?php echo esc_url(admin_url('tools.php?page=hpr-recovery')); ?>">Open HPR Recovery</a> <button type="button" class="button" id="hpr-snapshot-analyze">Analyze conflicts</button></p>
+            <div id="hpr-snapshot-plan" hidden>
+              <p id="hpr-snapshot-summary"></p>
+              <div style="max-height:420px;overflow:auto"><table class="widefat striped"><thead><tr><th>Existing content</th><th>Slug / type</th><th>Action</th></tr></thead><tbody id="hpr-snapshot-conflicts"></tbody></table></div>
+              <p><button type="button" id="hpr-snapshot-keep" class="button">Keep all existing</button> <button type="button" id="hpr-snapshot-update-pages" class="button">Update matched pages</button></p>
+              <fieldset><legend><strong>Settings to import</strong></legend>
+              <label><input type="checkbox" name="snapshot-settings" value="site"> Site identity, homepage, permalinks and privacy page</label><br>
+              <label><input type="checkbox" name="snapshot-settings" value="woocommerce"> WooCommerce storefront and page assignments</label><br>
+              <label><input type="checkbox" name="snapshot-settings" value="member"> Ultimate Member forms and page settings</label><br>
+              <label><input type="checkbox" name="snapshot-settings" value="theme"> Theme Customizer settings</label></fieldset>
+              <p><label><input id="hpr-snapshot-accept" type="checkbox"> I have reviewed the plan and want to start a protected import.</label></p>
+              <button type="button" class="button button-primary hpr-demo-primary" id="hpr-snapshot-start">Start protected import</button>
+            </div>
+            <?php $snapshot_state=get_option('hpr_snapshot_state',array()); $snapshot_journal=function_exists('hpr_recovery_journal')?hpr_recovery_journal():array(); ?>
+            <?php if(!empty($snapshot_state['run']) && ($snapshot_journal['status']??'')==='importing'): ?><p><button type="button" class="button button-primary" id="hpr-snapshot-resume">Resume interrupted import</button></p><?php endif; ?>
+            <?php if($snapshot_journal && in_array($snapshot_journal['status'],array('importing','imported','rolling_back'),true)): ?><p><a class="button" href="<?php echo esc_url(admin_url('tools.php?page=hpr-recovery')); ?>">Rollback saved import</a></p><?php endif; ?>
             <p id="hpr-snapshot-progress" role="status" aria-live="polite"></p>
             <script>
             (() => {
-                const button = document.getElementById('hpr-snapshot-start');
-                const consent = document.getElementById('hpr-snapshot-accept');
-                const progress = document.getElementById('hpr-snapshot-progress');
-                button.addEventListener('click', async () => {
-                    if (!consent.checked) { progress.textContent = 'Please confirm the full demo import.'; return; }
-                    button.disabled = true;
+                const analyze=document.getElementById('hpr-snapshot-analyze'), start=document.getElementById('hpr-snapshot-start'), resume=document.getElementById('hpr-snapshot-resume');
+                const progress=document.getElementById('hpr-snapshot-progress'), panel=document.getElementById('hpr-snapshot-plan'), table=document.getElementById('hpr-snapshot-conflicts');
+                let fingerprint='';
+                async function request(action, extra={}) {
+                    const response=await fetch(ajaxurl,{method:'POST',credentials:'same-origin',body:new URLSearchParams({action,nonce:<?php echo wp_json_encode(wp_create_nonce('hpr_snapshot_import')); ?>,...extra})});
+                    const result=await response.json(); if(!result.success)throw Error(result.data||'Import request failed.'); return result.data;
+                }
+                analyze.addEventListener('click',async()=>{
+                    analyze.disabled=true; panel.hidden=true; progress.textContent='Analyzing site...';
                     try {
-                        let done = false;
-                        while (!done) {
-                            const body = new URLSearchParams({action:'hpr_snapshot_import', nonce:<?php echo wp_json_encode(wp_create_nonce('hpr_snapshot_import')); ?>});
-                            const response = await fetch(ajaxurl, {method:'POST', body, credentials:'same-origin'});
-                            const result = await response.json();
-                            if (!result.success) throw new Error(result.data || 'Import failed.');
-                            progress.textContent = result.data.message;
-                            done = result.data.done;
+                        const result=await request('hpr_snapshot_analyze');
+                        if(result.errors.length){progress.textContent=result.errors.join(' ');return;}
+                        fingerprint=result.fingerprint; table.replaceChildren();
+                        for(const item of result.conflicts){
+                            const row=table.insertRow();const title=row.insertCell();const link=document.createElement('a');link.textContent=item.title||'(Untitled)';link.href=item.url;link.target='_blank';link.rel='noopener';title.append(link);
+                            row.insertCell().textContent=item.slug+' / '+item.type;
+                            const select=document.createElement('select');select.dataset.source=item.source;select.dataset.type=item.type;
+                            for(const [value,label] of [['keep','Keep existing'],['update','Update existing'],...(item.copy?[['copy','Create draft copy']]:[])]){const opt=document.createElement('option');opt.value=value;opt.textContent=label;select.append(opt);}
+                            row.insertCell().append(select);
                         }
-                    } catch (error) { progress.textContent = error.message + ' Click Import full site demo to resume.'; }
-                    finally { button.disabled = false; }
+                        document.getElementById('hpr-snapshot-summary').textContent=result.total+' content records, '+result.media+' media records, '+result.conflicts.length+' existing conflicts.';
+                        progress.textContent=result.warnings.join(' ')||'Analysis complete. Review the actions and select the settings to apply.';panel.hidden=false;
+                    }catch(error){progress.textContent=error.message;}finally{analyze.disabled=false;}
                 });
+                document.getElementById('hpr-snapshot-keep').addEventListener('click',()=>table.querySelectorAll('select').forEach(x=>x.value='keep'));
+                document.getElementById('hpr-snapshot-update-pages').addEventListener('click',()=>table.querySelectorAll('select[data-type="page"]').forEach(x=>x.value='update'));
+                async function run(first){
+                    analyze.disabled=start.disabled=true;if(resume)resume.disabled=true;
+                    try{
+                        if(first){const choices={};table.querySelectorAll('select').forEach(x=>choices[x.dataset.source]=x.value);const settings=[...document.querySelectorAll('input[name="snapshot-settings"]:checked')].map(x=>x.value);const began=await request('hpr_snapshot_import',{start:'1',fingerprint,choices:JSON.stringify(choices),settings:JSON.stringify(settings)});progress.textContent=began.message;}
+                        let done=false;while(!done){const result=await request('hpr_snapshot_import');progress.textContent=result.message;done=result.done;}
+                        panel.hidden=true;
+                    }catch(error){progress.textContent=error.message+' Reload this page to resume or open HPR Recovery to rollback.';}
+                    finally{analyze.disabled=start.disabled=false;if(resume)resume.disabled=false;}
+                }
+                start.addEventListener('click',()=>{if(!document.getElementById('hpr-snapshot-accept').checked){progress.textContent='Confirm the reviewed plan first.';return;}run(true);});
+                if(resume)resume.addEventListener('click',()=>run(false));
             })();
             </script>
           </div>
