@@ -19,9 +19,13 @@ add_action( 'wp_enqueue_scripts', function () {
         $style_path = get_theme_file_path( 'assets/css/password-reset.css' );
         wp_enqueue_style( 'hpr-password-reset', get_theme_file_uri( 'assets/css/password-reset.css' ), array( 'hpr-theme' ), (string) filemtime( $style_path ) );
     }
-    if ( function_exists( 'um_is_core_page' ) && um_is_core_page( 'user' ) ) {
-        $style_path = get_theme_file_path( 'assets/css/member-profile.css' );
-        wp_enqueue_style( 'hpr-member-profile', get_theme_file_uri( 'assets/css/member-profile.css' ), array( 'hpr-theme' ), (string) filemtime( $style_path ) );
+    if ( function_exists( 'um_is_core_page' ) ) {
+        $style_path = get_theme_file_path( 'assets/css/ultimate-member.css' );
+        wp_enqueue_style( 'hpr-ultimate-member', get_theme_file_uri( 'assets/css/ultimate-member.css' ), array( 'hpr-theme' ), (string) filemtime( $style_path ) );
+        if ( um_is_core_page( 'user' ) ) {
+            $style_path = get_theme_file_path( 'assets/css/member-profile.css' );
+            wp_enqueue_style( 'hpr-member-profile', get_theme_file_uri( 'assets/css/member-profile.css' ), array( 'hpr-theme', 'hpr-ultimate-member' ), (string) filemtime( $style_path ) );
+        }
     }
 }, 20 );
 

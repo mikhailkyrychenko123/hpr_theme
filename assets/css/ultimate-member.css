@@ -1,0 +1,38 @@
+/* HPR visual layer for Ultimate Member. Loaded only while the plugin is active. */
+.um{--hpr-um-red:#c90020;--hpr-um-red-dark:#a9001b;--hpr-um-ink:#171717;--hpr-um-muted:#66717c;--hpr-um-border:#d9d4d4;--hpr-um-soft:#f5f3f3;color:var(--hpr-um-ink);font-family:inherit}
+.um,.um *{box-sizing:border-box}
+.um .um-form,.um .um-account,.um .um-profile{color:var(--hpr-um-ink);font-family:inherit}
+.um .um-field-label label,.um .um-field-label{color:#26313b;font-weight:650}
+.um .um-field-label{margin-bottom:7px}
+.um input[type=text],.um input[type=email],.um input[type=password],.um input[type=tel],.um input[type=number],.um input[type=url],.um input[type=search],.um textarea,.um select,.um .select2-selection{
+ width:100%;max-width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--hpr-um-border)!important;border-radius:7px!important;background:#fff!important;color:var(--hpr-um-ink)!important;font:inherit;font-size:14px;line-height:1.4;box-shadow:none!important;transition:border-color .18s ease,box-shadow .18s ease
+}
+.um textarea{min-height:110px;resize:vertical}
+.um input[type=text]:focus,.um input[type=email]:focus,.um input[type=password]:focus,.um input[type=tel]:focus,.um input[type=number]:focus,.um input[type=url]:focus,.um input[type=search]:focus,.um textarea:focus,.um select:focus,.um .select2-selection:focus{
+ border-color:var(--hpr-um-red)!important;outline:0!important;box-shadow:0 0 0 3px rgba(201,0,32,.12)!important
+}
+.um input[type=checkbox],.um input[type=radio]{accent-color:var(--hpr-um-red)}
+.um .um-field{margin-bottom:18px}
+.um .um-field-error,.um .um-notice.err{border-radius:7px}
+.um .um-form a:not(.um-button),.um .um-account-main a:not(.um-button),.um .um-profile-body a:not(.um-button){color:var(--hpr-um-red)}
+.um .um-form a:not(.um-button):hover,.um .um-account-main a:not(.um-button):hover,.um .um-profile-body a:not(.um-button):hover{color:var(--hpr-um-red-dark)}
+.um .um-button,.um a.um-button,.um input[type=submit],.um input[type=button],.um .um-request-button{
+ display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 20px!important;border:1px solid var(--hpr-um-red)!important;border-radius:999px!important;background:var(--hpr-um-red)!important;color:#fff!important;font-family:inherit;font-size:14px;font-weight:750;line-height:1.2;text-decoration:none!important;box-shadow:none!important;transition:background .18s ease,border-color .18s ease,transform .18s ease
+}
+.um .um-button:hover,.um a.um-button:hover,.um input[type=submit]:hover,.um input[type=button]:hover,.um .um-request-button:hover{border-color:var(--hpr-um-red-dark)!important;background:var(--hpr-um-red-dark)!important;color:#fff!important;transform:translateY(-1px)}
+.um .um-account-side ul{overflow:hidden;border:1px solid var(--hpr-um-border);border-radius:10px;background:#fff}
+.um .um-account-side li{margin:0!important;border-bottom:1px solid #eee}
+.um .um-account-side li:last-child{border-bottom:0}
+.um .um-account-side li a{padding:12px 14px!important;color:#30343a!important;font-size:14px;font-weight:650}
+.um .um-account-side li a:hover{background:var(--hpr-um-soft)!important;color:var(--hpr-um-red)!important}
+.um .um-account-side li a.current,.um .um-account-side li a.current:hover{background:var(--hpr-um-red)!important;color:#fff!important}
+.um .um-account-heading,.um .um-header .um-name{color:var(--hpr-um-ink)}
+.um .um-account-main{color:#30343a}
+.um .um-profile-nav{background:var(--hpr-um-soft)}
+.um .um-profile-nav-item a,.um .um-profile-nav-item a:hover{color:#30343a!important}
+.um .um-profile-nav-item.active a,.um .um-profile-nav-item.active a:hover{background:var(--hpr-um-red)!important;color:#fff!important}
+.um .um-field-divider{border-color:#e6e2e2}
+@media(max-width:600px){
+ .um input[type=text],.um input[type=email],.um input[type=password],.um input[type=tel],.um input[type=number],.um input[type=url],.um input[type=search],.um textarea,.um select{font-size:16px}
+ .um .um-button,.um a.um-button,.um input[type=submit],.um input[type=button]{min-height:44px}
+}

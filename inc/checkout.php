@@ -12,11 +12,17 @@ add_action( 'wp_enqueue_scripts', function () {
     wp_enqueue_style( 'hpr-thankyou', get_theme_file_uri( 'assets/css/thankyou.css' ), array( 'hpr-theme' ), (string) filemtime( $style_path ) );
 }, 20 );
 
-add_action( 'woocommerce_before_thankyou', function ( $order_id ) {
-    $order = wc_get_order( $order_id );
+function hpr_render_thankyou_hero( $order_or_id ) {
+    static $rendered = false;
+    if ( $rendered ) return;
+    $order = $order_or_id instanceof WC_Order ? $order_or_id : wc_get_order( $order_or_id );
     if ( ! $order || $order->has_status( 'failed' ) ) return;
-    echo '<section class="hpr-thankyou-hero" aria-labelledby="hpr-thankyou-title"><div class="hpr-thankyou-hero__inner"><div class="hpr-thankyou-hero__copy"><h1 id="hpr-thankyou-title">Order received</h1><p>Thank you. Your order has been received.</p></div><div class="hpr-thankyou-hero__art"><img src="' . esc_url( get_theme_file_uri( 'assets/images/thankyou-header-illustration.png' ) ) . '" alt="Researchers reviewing an order and a research vial" loading="eager"></div></div><div class="hpr-thankyou-wave" aria-hidden="true"></div></section>';
-}, 1 );
+    $rendered = true;
+    echo '<section class="hpr-thankyou-hero" aria-labelledby="hpr-thankyou-title"><div class="hpr-thankyou-hero__inner"><div class="hpr-thankyou-hero__copy"><h1 id="hpr-thankyou-title">Order received</h1><p>Thank you. Your order has been received.</p></div><div class="hpr-thankyou-hero__art"><img src="' . esc_url( get_theme_file_uri( 'assets/images/thankyou-header-illustration.png' ) ) . '" alt="A researcher packing a research order" loading="eager"></div></div><div class="hpr-thankyou-wave" aria-hidden="true"></div></section>';
+}
+add_action( 'woocommerce_before_thankyou', 'hpr_render_thankyou_hero', 1 );
+// The checkout block's confirmation view can skip the classic before-thankyou hook.
+add_action( 'woocommerce_order_details_before_order_table', 'hpr_render_thankyou_hero', 1 );
 
 add_filter( 'woocommerce_order_item_name', function ( $name, $item, $is_visible ) {
     if ( is_admin() || ! function_exists( 'is_order_received_page' ) || ! is_order_received_page() || ! ( $item instanceof WC_Order_Item_Product ) ) return $name;

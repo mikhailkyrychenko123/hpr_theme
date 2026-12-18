@@ -25,6 +25,10 @@
 .hpr-thankyou-page .hpr-thankyou-product-image{display:block;flex:0 0 58px;width:58px;height:58px;margin:0!important;border-radius:7px;background:#f5f4f4;object-fit:contain}
 .hpr-thankyou-page .hpr-thankyou-item__name{min-width:0}
 .hpr-thankyou-page .hpr-thankyou-item__name a{font-weight:650}
+.hpr-thankyou-page table.woocommerce-table--order-details td.woocommerce-table__product-name{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;column-gap:12px}
+.hpr-thankyou-page table.woocommerce-table--order-details td.woocommerce-table__product-name .hpr-thankyou-item{grid-column:1;grid-row:1}
+.hpr-thankyou-page table.woocommerce-table--order-details td.woocommerce-table__product-name .product-quantity{grid-column:2;grid-row:1;margin:0!important;white-space:nowrap}
+.hpr-thankyou-page table.woocommerce-table--order-details td.woocommerce-table__product-name .wc-item-meta,.hpr-thankyou-page table.woocommerce-table--order-details td.woocommerce-table__product-name dl.variation{grid-column:1/-1}
 .hpr-thankyou-page .woocommerce-customer-details address{padding:15px 17px;border:1px solid #e2dede;border-radius:9px;background:#f8f7f7;font-size:14px;line-height:1.55}
 .hpr-thankyou-page .woocommerce-order-details table small{font-size:12px}
 @media(max-width:800px){
@@ -49,4 +53,5 @@
  .hpr-thankyou-page table.woocommerce-table--order-details th,.hpr-thankyou-page table.woocommerce-table--order-details td{padding:9px 8px}
  .hpr-thankyou-page .hpr-thankyou-item{gap:8px}
  .hpr-thankyou-page .hpr-thankyou-product-image{flex-basis:44px;width:44px;height:44px}
+ .hpr-thankyou-page table.woocommerce-table--order-details td.woocommerce-table__product-name{column-gap:8px}
 }
