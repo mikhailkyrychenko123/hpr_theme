@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/demo-snapshot.php';
 
 function hpr_demo_token() {
     $token = get_option( 'hpr_demo_token' );
@@ -12,14 +13,14 @@ function hpr_demo_guard() {
     check_admin_referer( 'hpr_demo' );
 }
 function hpr_demo_redirect( $message ) {
-    wp_safe_redirect( add_query_arg( array( 'page'=>'hpr-demo', 'hpr_message'=>$message ), admin_url( 'themes.php' ) ) );
+	wp_safe_redirect( add_query_arg( array( 'page'=>'hpr-demo', 'hpr_message'=>$message ), admin_url( 'admin.php' ) ) );
     exit;
 }
 add_action( 'admin_menu', function () {
-    add_theme_page( 'HPR Demo', 'HPR Demo', 'manage_options', 'hpr-demo', 'hpr_demo_screen' );
+	add_submenu_page( 'hpr-theme', 'Demo Content', 'Demo Content', 'manage_options', 'hpr-demo', 'hpr_demo_screen' );
 } );
 add_action( 'admin_enqueue_scripts', function ( $hook ) {
-    if ( 'appearance_page_hpr-demo' !== $hook ) return;
+	if ( 'hpr-theme_page_hpr-demo' !== $hook ) return;
     wp_enqueue_style( 'hpr-demo-admin', get_theme_file_uri( 'assets/css/hpr-demo-admin.css' ), array(), (string) filemtime( get_theme_file_path( 'assets/css/hpr-demo-admin.css' ) ) );
 } );
 function hpr_demo_screen() {
@@ -48,6 +49,38 @@ function hpr_demo_screen() {
       <div class="hpr-demo-intro"><strong>How this works</strong><span>Each import runs in small batches. Existing site content is skipped and is not replaced.</span></div>
 
       <div class="hpr-demo-sections">
+        <details class="hpr-demo-card" open>
+          <summary><span class="hpr-demo-number">★</span><span class="hpr-demo-card-title"><strong>Full HPR site demo</strong><small>Restore the current HPR catalog, pages, media, navigation and theme settings.</small></span><span class="hpr-demo-chevron" aria-hidden="true"></span></summary>
+          <div class="hpr-demo-card-body">
+            <p>Recommended for a fresh WordPress installation with WooCommerce and Ultimate Member active. This restores published content and replaces matching default pages, products and theme settings. Use a staging site if you already have content.</p>
+            <label class="hpr-demo-check"><input id="hpr-snapshot-accept" type="checkbox"><span><strong>I want to restore the full HPR demo on this site.</strong></span></label>
+            <button type="button" class="button button-primary hpr-demo-primary" id="hpr-snapshot-start">Import full site demo</button>
+            <p id="hpr-snapshot-progress" role="status" aria-live="polite"></p>
+            <script>
+            (() => {
+                const button = document.getElementById('hpr-snapshot-start');
+                const consent = document.getElementById('hpr-snapshot-accept');
+                const progress = document.getElementById('hpr-snapshot-progress');
+                button.addEventListener('click', async () => {
+                    if (!consent.checked) { progress.textContent = 'Please confirm the full demo import.'; return; }
+                    button.disabled = true;
+                    try {
+                        let done = false;
+                        while (!done) {
+                            const body = new URLSearchParams({action:'hpr_snapshot_import', nonce:<?php echo wp_json_encode(wp_create_nonce('hpr_snapshot_import')); ?>});
+                            const response = await fetch(ajaxurl, {method:'POST', body, credentials:'same-origin'});
+                            const result = await response.json();
+                            if (!result.success) throw new Error(result.data || 'Import failed.');
+                            progress.textContent = result.data.message;
+                            done = result.data.done;
+                        }
+                    } catch (error) { progress.textContent = error.message + ' Click Import full site demo to resume.'; }
+                    finally { button.disabled = false; }
+                });
+            })();
+            </script>
+          </div>
+        </details>
         <details class="hpr-demo-card" open>
           <summary><span class="hpr-demo-number">01</span><span class="hpr-demo-card-title"><strong>Demo pages</strong><small>Create the reference pages from the included HTML layouts.</small></span><span class="hpr-demo-chevron" aria-hidden="true"></span></summary>
           <div class="hpr-demo-card-body">

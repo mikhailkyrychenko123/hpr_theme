@@ -274,6 +274,11 @@
         "default": "",
         "label": "Title (leave blank for page title)"
       },
+      "accent": {
+        "type": "string",
+        "default": "",
+        "label": "Red heading text (leave blank for preset)"
+      },
       "description": {
         "type": "string",
         "default": "",

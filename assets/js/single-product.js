@@ -119,6 +119,98 @@
     });
   }
 
+  function setupProductGalleryZoom() {
+    if (window.matchMedia && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    document.querySelectorAll('.hpr-single-product .woocommerce-product-gallery__image img:not(.zoomImg)').forEach(function (image) {
+      const slide = image.closest('.woocommerce-product-gallery__image');
+      if (!slide || slide.dataset.hprHoverZoom === '1') return;
+      slide.dataset.hprHoverZoom = '1';
+      slide.addEventListener('pointerenter', function (event) {
+        if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+        slide.classList.add('hpr-hover-zoom-active');
+      });
+      slide.addEventListener('pointermove', function (event) {
+        if (!slide.classList.contains('hpr-hover-zoom-active')) return;
+        const rect = slide.getBoundingClientRect();
+        const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+        slide.style.setProperty('--hpr-zoom-x', x + '%');
+        slide.style.setProperty('--hpr-zoom-y', y + '%');
+      });
+      slide.addEventListener('pointerleave', function () {
+        slide.classList.remove('hpr-hover-zoom-active');
+        slide.style.removeProperty('--hpr-zoom-x');
+        slide.style.removeProperty('--hpr-zoom-y');
+      });
+    });
+  }
+
+  function setupProductGalleryLightbox() {
+    const galleries = document.querySelectorAll('.hpr-single-product .woocommerce-product-gallery');
+    if (!galleries.length) return;
+
+    let dialog = document.querySelector('[data-hpr-product-lightbox]');
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.className = 'hpr-lightbox hpr-product-lightbox';
+      dialog.setAttribute('data-hpr-product-lightbox', '');
+      dialog.setAttribute('aria-label', 'Product image gallery');
+      dialog.innerHTML = '<button type="button" class="hpr-lightbox-close" aria-label="Close image preview">×</button><button type="button" class="hpr-product-lightbox-nav hpr-product-lightbox-prev" aria-label="Previous image">‹</button><img alt=""><button type="button" class="hpr-product-lightbox-nav hpr-product-lightbox-next" aria-label="Next image">›</button><p aria-live="polite"></p>';
+      dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
+      dialog.querySelector('.hpr-lightbox-close').addEventListener('click', function () { dialog.close(); });
+      document.body.appendChild(dialog);
+    }
+
+    let activeGallery = null;
+    let activeIndex = 0;
+    const image = dialog.querySelector('img');
+    const caption = dialog.querySelector('p');
+    function slides() {
+      return activeGallery ? Array.from(activeGallery.querySelectorAll('.woocommerce-product-gallery__image')).filter(function (slide) {
+        return slide.querySelector('a img:not(.zoomImg)');
+      }) : [];
+    }
+    function render(index) {
+      const items = slides();
+      if (!items.length) return;
+      activeIndex = (index + items.length) % items.length;
+      const slide = items[activeIndex];
+      const img = slide.querySelector('a img:not(.zoomImg)');
+      const anchor = img.closest('a');
+      image.src = anchor.href || img.currentSrc || img.src;
+      image.alt = img.alt || '';
+      caption.textContent = (img.alt || 'Product image') + '  ·  ' + (activeIndex + 1) + ' / ' + items.length;
+      dialog.querySelector('.hpr-product-lightbox-prev').hidden = items.length < 2;
+      dialog.querySelector('.hpr-product-lightbox-next').hidden = items.length < 2;
+    }
+    dialog.querySelector('.hpr-product-lightbox-prev').addEventListener('click', function () { render(activeIndex - 1); });
+    dialog.querySelector('.hpr-product-lightbox-next').addEventListener('click', function () { render(activeIndex + 1); });
+    dialog.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); render(activeIndex - 1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); render(activeIndex + 1); }
+    });
+
+    galleries.forEach(function (gallery) {
+      if (gallery.dataset.hprProductLightboxReady === '1') return;
+      gallery.dataset.hprProductLightboxReady = '1';
+      gallery.addEventListener('click', function (event) {
+        const trigger = event.target.closest('.woocommerce-product-gallery__trigger');
+        const link = event.target.closest('.woocommerce-product-gallery__image a');
+        if (!trigger && !link) return;
+        if (link && event.target.closest('img.zoomImg')) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        activeGallery = gallery;
+        const current = event.target.closest('.woocommerce-product-gallery__image');
+        let index = slides().indexOf(current);
+        if (index < 0) index = slides().findIndex(function (slide) { return slide.classList.contains('flex-active-slide'); });
+        render(index < 0 ? 0 : index);
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else window.open(image.src, '_blank', 'noopener');
+      }, true);
+    });
+  }
+
   function watchForProductGallery() {
     setupProductGallery();
     if (!window.MutationObserver || !document.body) return;
@@ -189,7 +281,7 @@
 
   function setupOutOfStockFallback() {
     const settings = window.hprSingleProductSettings || {};
-    if (!settings.outOfStock) return;
+    if (!settings.outOfStock || settings.isVariable) return;
     const summary = document.querySelector('.hpr-product-summary-column');
     if (!summary) return;
     const existing = Array.from(summary.querySelectorAll('.stock, .woocommerce-variation-availability')).some(function (element) {
@@ -209,23 +301,28 @@
     const styleButtons = function () {
       const buttons = document.querySelectorAll(selector);
       buttons.forEach(function (button) {
-        const accessibleLabel = button.getAttribute('aria-label') || button.value || button.textContent.trim() || 'Notify me when available';
-        if (button.getAttribute('aria-label') !== accessibleLabel) button.setAttribute('aria-label', accessibleLabel);
+        if (button.getAttribute('aria-label') !== 'Notify me') button.setAttribute('aria-label', 'Notify me');
         if (button.matches('input')) {
           if (button.value !== 'Notify me') button.value = 'Notify me';
         } else if (button.textContent.trim() !== 'Notify me') {
           button.textContent = 'Notify me';
         }
       });
-      return buttons.length > 0;
     };
-    if (styleButtons()) return;
     const waitlistRoot = document.querySelector('.hpr-product-summary-column') || document.body;
+    if (!waitlistRoot || waitlistRoot.dataset.hprWaitlistButtonObserver === '1') return;
+    waitlistRoot.dataset.hprWaitlistButtonObserver = '1';
+    styleButtons();
     const observer = new MutationObserver(function () {
-      if (styleButtons()) observer.disconnect();
+      styleButtons();
     });
-    observer.observe(waitlistRoot, { childList: true, subtree: true });
-    window.setTimeout(function () { observer.disconnect(); }, 10000);
+    observer.observe(waitlistRoot, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['aria-label', 'value'] });
+    waitlistRoot.addEventListener('change', styleButtons, true);
+    if (window.jQuery) {
+      window.jQuery(waitlistRoot).on('found_variation.hprWaitlist reset_data.hprWaitlist woocommerce_variation_has_changed.hprWaitlist', function () {
+        window.setTimeout(styleButtons, 0);
+      });
+    }
   }
 
   function setupVariationButtonState() {
@@ -246,6 +343,46 @@
           event.stopImmediatePropagation();
         }
       }, true);
+    });
+  }
+
+  function setupVariationPrice() {
+    const price = document.querySelector('.hpr-product-summary-column>.wp-block-woocommerce-product-price');
+    if (!price || !window.jQuery) return;
+    const initialPriceHtml = price.innerHTML;
+    window.jQuery('.hpr-single-product form.variations_form').each(function () {
+      const form = window.jQuery(this);
+      form.on('found_variation.hprProductPrice', function (event, variation) {
+        if (variation && variation.price_html) price.innerHTML = variation.price_html;
+      });
+      form.on('reset_data.hprProductPrice hide_variation.hprProductPrice', function () {
+        price.innerHTML = initialPriceHtml;
+      });
+    });
+  }
+
+  function setupVariationGalleryRefresh() {
+    if (!window.jQuery) return;
+    window.jQuery('.hpr-single-product form.variations_form').each(function () {
+      const form = window.jQuery(this);
+      if (form.data('hprGalleryRefreshBound')) return;
+      form.data('hprGalleryRefreshBound', true);
+      form.on('found_variation.hprGalleryRefresh reset_data.hprGalleryRefresh hide_variation.hprGalleryRefresh', function () {
+        window.setTimeout(function () {
+          const gallery = window.jQuery('.hpr-single-product .woocommerce-product-gallery').first();
+          if (!gallery.length) return;
+          const firstThumbnail = gallery.find('.flex-control-thumbs li:first img');
+          if (firstThumbnail.length) firstThumbnail.trigger('flexslider-click');
+          else gallery.trigger('woocommerce_gallery_reset_slide_position');
+          const slider = gallery.data('flexslider');
+          if (slider) {
+            gallery.flexslider(0);
+            if (typeof slider.resize === 'function') slider.resize();
+          }
+          window.jQuery(window).trigger('resize');
+          gallery.trigger('woocommerce_gallery_init_zoom');
+        }, 60);
+      });
     });
   }
 
@@ -287,12 +424,16 @@
   function init() {
     setupReadMore();
     setupQuantity();
+    setupProductGalleryZoom();
+    setupProductGalleryLightbox();
     watchForProductGallery();
     setupRelatedCarousel();
     setupAutoOpenCart();
     setupOutOfStockFallback();
     setupWaitlistButton();
     setupVariationButtonState();
+    setupVariationPrice();
+    setupVariationGalleryRefresh();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

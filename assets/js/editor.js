@@ -61,7 +61,7 @@
       edit:({attributes:a,setAttributes}) => {
         const props = useBlockProps({className:'hpr-editor-preview'});
         const first = name === 'hero' && a.slides && a.slides[0];
-        const label = first ? [first.title,first.accent,first.suffix].join(' ') : (a.title || a.text || spec.title);
+        const label = first ? [first.title,first.accent,first.suffix].join(' ') : (name === 'page-heading' ? [a.title || spec.title,a.accent].filter(Boolean).join(' — ') : (a.title || a.text || spec.title));
         return el(Fragment, {},
           el(InspectorControls, {}, el(PanelBody,{title:spec.title,initialOpen:true},
             ...Object.keys(spec.fields).map(k => control(spec.fields[k],a[k],v=>setAttributes({[k]:v}),k)))),

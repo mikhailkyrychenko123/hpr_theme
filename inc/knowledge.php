@@ -3,14 +3,13 @@ defined( 'ABSPATH' ) || exit;
 
 /** A focused editor entry point for the Knowledge Base home and its child articles. */
 add_action( 'admin_menu', function () {
-	add_menu_page(
+	add_submenu_page(
+		'hpr-theme',
 		__( 'Knowledge Base', 'hpr-theme' ),
 		__( 'Knowledge Base', 'hpr-theme' ),
 		'edit_pages',
 		'hpr-knowledge',
-		'hpr_knowledge_admin_screen',
-		'dashicons-welcome-learn-more',
-		26
+		'hpr_knowledge_admin_screen'
 	);
 } );
 

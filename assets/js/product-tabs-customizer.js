@@ -10,6 +10,21 @@
       gecko_spellcheck: false,
       content_style: 'html,body{background:#fff!important;color:#222!important}body{font-family:Arial,sans-serif;font-size:14px;}',
       setup: function (editor) {
+        const stripBookmarks = function (content) {
+          return String(content || '')
+            .replace(/<span\b(?=[^>]*data-mce-type=["']bookmark["'])[^>]*>[\s\S]*?<\/span>/gi, '')
+            .replace(/<span\b(?=[^>]*class=["'][^"']*mce_SELRES_(?:start|end))[^>]*>[\s\S]*?<\/span>/gi, '');
+        };
+        editor.on('BeforeSetContent', function (event) { event.content = stripBookmarks(event.content); });
+        editor.on('GetContent', function (event) { event.content = stripBookmarks(event.content); });
+        editor.on('init', function () {
+          const textarea = document.getElementById(editor.id);
+          const wrap = textarea && textarea.closest('.wp-editor-wrap');
+          if (wrap) {
+            wrap.classList.add('tmce-active');
+            wrap.classList.remove('html-active');
+          }
+        });
         editor.on('change keyup undo redo', function () {
           const textarea = document.getElementById(editor.id);
           if (textarea) textarea.dispatchEvent(new Event('input', { bubbles: true }));
@@ -19,28 +34,51 @@
     quicktags: true
   };
 
+  function stripBookmarks(content) {
+    return String(content || '')
+      .replace(/<span\b(?=[^>]*data-mce-type=["']bookmark["'])[^>]*>[\s\S]*?<\/span>/gi, '')
+      .replace(/<span\b(?=[^>]*class=["'][^"']*mce_SELRES_(?:start|end))[^>]*>[\s\S]*?<\/span>/gi, '')
+      .replace(/<span\b(?=[^>]*mce_SELRES_(?:start|end))[^>]*>[\s\S]*?<\/span>/gi, '')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '');
+  }
+
   function editorContent(textarea) {
     const editor = wp && wp.editor && wp.editor.getContent ? wp.editor.getContent(textarea.id) : null;
     const tiny = window.tinymce && window.tinymce.get(textarea.id);
     const content = tiny ? tiny.getContent() : (editor || textarea.value);
-    return String(content || '')
-      .replace(/<span\b(?=[^>]*data-mce-type=["']bookmark["'])(?=[^>]*class=["'][^"']*mce_SELRES_(?:start|end))[^>]*>\s*<\/span>/gi, '')
-      .replace(/<span\b(?=[^>]*class=["'][^"']*mce_SELRES_(?:start|end))(?=[^>]*data-mce-type=["']bookmark["'])[^>]*>\s*<\/span>/gi, '')
-      .replace(/<span\b[^>]*data-mce-type=["']bookmark["'][^>]*>\s*<\/span>/gi, '');
+    return stripBookmarks(content);
   }
 
-  function initializeEditor(textarea) {
-    if (!wp || !wp.editor || !wp.editor.initialize || !textarea || window.tinymce && window.tinymce.get(textarea.id)) return;
+  function initializeEditor(textarea, attempts) {
+    attempts = attempts || 0;
+    if (!textarea || !textarea.id || window.tinymce && window.tinymce.get(textarea.id)) return;
+    if (!wp || !wp.editor || !wp.editor.initialize || !window.tinymce) {
+      if (attempts < 40) window.setTimeout(function () { initializeEditor(textarea, attempts + 1); }, 150);
+      return;
+    }
     if (textarea.dataset.hprEditorInitRequested === '1') return;
+    textarea.value = stripBookmarks(textarea.value);
     textarea.dataset.hprEditorInitRequested = '1';
-    wp.editor.initialize(textarea.id, editorOptions);
+    try {
+      wp.editor.initialize(textarea.id, editorOptions);
+    } catch (error) {
+      delete textarea.dataset.hprEditorInitRequested;
+      if (attempts < 40) window.setTimeout(function () { initializeEditor(textarea, attempts + 1); }, 150);
+    }
   }
 
   function labelEditorModes(container) {
     if (!container) return;
-    container.querySelectorAll('.wp-editor-wrap').forEach(function (editor) {
-      const visual = editor.querySelector('.wp-switch-editor.switch-tmce');
-      const code = editor.querySelector('.wp-switch-editor.switch-html');
+    const wrappers = container.matches && container.matches('.wp-editor-wrap')
+      ? [container].concat(Array.from(container.querySelectorAll('.wp-editor-wrap')))
+      : Array.from(container.querySelectorAll('.wp-editor-wrap'));
+    wrappers.forEach(function (editor) {
+      const visuals = Array.from(editor.querySelectorAll('.wp-switch-editor.switch-tmce'));
+      const codes = Array.from(editor.querySelectorAll('.wp-switch-editor.switch-html'));
+      visuals.slice(1).forEach(function (button) { button.remove(); });
+      codes.slice(1).forEach(function (button) { button.remove(); });
+      const visual = visuals[0];
+      const code = codes[0];
       const textarea = editor.querySelector('textarea.wp-editor-area');
       if (textarea) { textarea.setAttribute('spellcheck', 'false'); textarea.style.setProperty('color', '#222', 'important'); textarea.style.setProperty('background-color', '#fff', 'important'); textarea.style.fontSize = '14px'; }
       if (visual) { visual.textContent = 'Visual'; visual.setAttribute('aria-label', 'Visual editor'); }
@@ -62,6 +100,7 @@
     function attach() {
       const editor = window.tinymce && window.tinymce.get(textarea.id);
       if (editor) {
+        labelEditorModes(textarea.closest('.wp-editor-wrap'));
         const body = editor.getBody();
         if (body) {
           body.setAttribute('spellcheck', 'false');
@@ -135,9 +174,12 @@
     });
 
     list.querySelectorAll('textarea').forEach(function (textarea) {
+      textarea.value = stripBookmarks(textarea.value);
+      initializeEditor(textarea);
       watchEditor(textarea, sync);
     });
     labelEditorModes(container);
+    window.setTimeout(function () { labelEditorModes(container); }, 300);
   }
 
   function bindRichTextControl(control) {
@@ -145,10 +187,27 @@
     const textarea = container && container.querySelector('textarea.wp-editor-area');
     if (!textarea) return;
     const sync = function () { control.setting.set(editorContent(textarea)); };
+    const cleanExistingContent = stripBookmarks(textarea.value);
+    if (cleanExistingContent !== textarea.value) {
+      textarea.value = cleanExistingContent;
+      control.setting.set(cleanExistingContent);
+    }
     textarea.addEventListener('input', sync);
     textarea.addEventListener('change', sync);
+    initializeEditor(textarea);
     watchEditor(textarea, sync);
     labelEditorModes(container);
+    container.addEventListener('click', function (event) {
+      const switchButton = event.target.closest('.wp-switch-editor');
+      if (!switchButton) return;
+      const editor = textarea.id && window.tinymce && window.tinymce.get(textarea.id);
+      if (editor && switchButton.classList.contains('switch-html')) {
+        textarea.value = stripBookmarks(editor.getContent());
+      } else {
+        textarea.value = stripBookmarks(textarea.value);
+      }
+    }, true);
+    window.setTimeout(function () { labelEditorModes(container); }, 300);
   }
 
   function bindProductPreviewControl(control) {

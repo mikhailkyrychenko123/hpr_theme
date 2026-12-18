@@ -24,17 +24,24 @@ add_action( 'customize_register', function () {
 }, 1 );
 
 require_once get_theme_file_path( 'inc/blocks.php' );
+require_once get_theme_file_path( 'inc/instructions.php' );
 require_once get_theme_file_path( 'inc/knowledge.php' );
 require_once get_theme_file_path( 'inc/demo.php' );
 require_once get_theme_file_path( 'inc/contact.php' );
 require_once get_theme_file_path( 'inc/account.php' );
-
 require_once get_theme_file_path( 'inc/auth.php' );
 require_once get_theme_file_path( 'inc/checkout.php' );
+require_once get_theme_file_path( 'inc/email.php' );
+
 // Keep WooCommerce's standard account and mini-cart blocks in the theme header only.
 add_filter( 'hooked_block_types', function ( $types, $position, $anchor ) {
     return array_values( array_diff( $types, array( 'woocommerce/customer-account', 'woocommerce/mini-cart' ) ) );
 }, 20, 3 );
+
+// Keep the header cart available only after a customer has signed in.
+add_filter( 'render_block_woocommerce/mini-cart', function ( $html ) {
+    return is_user_logged_in() ? $html : '';
+}, 20 );
 
 // The account block normally outputs a profile photo when a customer is signed in.
 // Remove only that avatar so WooCommerce renders its standard account line icon instead.
@@ -62,8 +69,11 @@ add_filter( 'render_block_core/navigation-link', function ( $html, $block ) {
     $link = new WP_HTML_Tag_Processor( $html );
     if ( ! $link->next_tag( 'A' ) ) return $html;
     $href = $link->get_attribute( 'href' );
-    if ( ! is_string( $href ) || wp_parse_url( $href, PHP_URL_HOST ) !== wp_parse_url( home_url(), PHP_URL_HOST ) ) return $html;
+    if ( ! is_string( $href ) ) return $html;
+    $host = wp_parse_url( $href, PHP_URL_HOST );
+    if ( $host && $host !== wp_parse_url( home_url(), PHP_URL_HOST ) ) return $html;
     $path = untrailingslashit( (string) wp_parse_url( $href, PHP_URL_PATH ) );
+    if ( '/my-account' === $path ) return '';
     $current = is_front_page() ? home_url( '/' ) : get_permalink( get_queried_object_id() );
     if ( function_exists( 'is_account_page' ) && is_account_page() ) {
         $account = hpr_url( '@account' );
@@ -93,12 +103,18 @@ add_action( 'after_setup_theme', function () {
 } );
 add_action( 'wp_enqueue_scripts', function () {
     wp_enqueue_style( 'hpr-theme', get_theme_file_uri( 'assets/css/theme.css' ), array(), (string) filemtime( get_theme_file_path( 'assets/css/theme.css' ) ) );
+    if ( function_exists( 'hpr_checkout_expectations_line_height' ) ) {
+        $line_height = hpr_checkout_expectations_line_height( get_theme_mod( 'hpr_checkout_expectations_line_height', '1.45' ) );
+        wp_add_inline_style( 'hpr-theme', '.hpr-checkout-expectations li{line-height:' . esc_attr( $line_height ) . '}' );
+    }
+    wp_register_script( 'hpr-catalog-filters', get_theme_file_uri( 'assets/js/catalog-filters.js' ), array(), (string) filemtime( get_theme_file_path( 'assets/js/catalog-filters.js' ) ), true );
     wp_enqueue_script( 'hpr-mini-cart-title', get_theme_file_uri( 'assets/js/mini-cart-title.js' ), array(), (string) filemtime( get_theme_file_path( 'assets/js/mini-cart-title.js' ) ), true );
     if ( function_exists( 'is_product' ) && is_product() ) {
         wp_enqueue_script( 'hpr-single-product', get_theme_file_uri( 'assets/js/single-product.js' ), array( 'jquery', 'wc-single-product' ), (string) filemtime( get_theme_file_path( 'assets/js/single-product.js' ) ), true );
         $product = wc_get_product( get_queried_object_id() );
         wp_localize_script( 'hpr-single-product', 'hprSingleProductSettings', array(
             'outOfStock' => $product ? ! $product->is_in_stock() : false,
+            'isVariable' => $product ? $product->is_type( 'variable' ) : false,
             'stockMessage' => __( 'Out of stock', 'hpr-theme' ),
         ) );
     }
@@ -333,7 +349,7 @@ add_action( 'add_meta_boxes_page', function () {
 } );
 function hpr_page_heading_box( $post ) {
     wp_nonce_field( 'hpr_page_heading', 'hpr_page_heading_nonce' );
-    foreach ( array( 'title'=>'Heading override', 'description'=>'Description' ) as $key=>$label ) {
+    foreach ( array( 'title'=>'Heading override', 'accent'=>'Red heading text (optional)', 'description'=>'Description' ) as $key=>$label ) {
         echo '<p><label>' . esc_html( $label ) . '<input class="widefat" name="hpr_heading_' . esc_attr( $key ) . '" value="' . esc_attr( get_post_meta( $post->ID, '_hpr_heading_' . $key, true ) ) . '"></label></p>';
     }
     $id = (int) get_post_meta( $post->ID, '_hpr_heading_image', true );
@@ -344,7 +360,7 @@ function hpr_page_heading_box( $post ) {
 }
 add_action( 'save_post_page', function ( $id ) {
     if ( ! isset( $_POST['hpr_page_heading_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['hpr_page_heading_nonce'] ) ), 'hpr_page_heading' ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_revision( $id ) ) return;
-    foreach ( array( 'title', 'description' ) as $key ) {
+    foreach ( array( 'title', 'accent', 'description' ) as $key ) {
         $value = isset( $_POST['hpr_heading_' . $key] ) ? sanitize_text_field( wp_unslash( $_POST['hpr_heading_' . $key] ) ) : '';
         update_post_meta( $id, '_hpr_heading_' . $key, $value );
     }
@@ -401,16 +417,32 @@ add_action( 'woocommerce_admin_process_product_object', function ( $product ) {
         $product->update_meta_data( '_hpr_catalog_badge', in_array( $badge, array( '', 'out-of-stock', 'sale', 'backorder' ), true ) ? $badge : '' );
     }
 } );
+if ( ! function_exists( 'hpr_product_or_variation_on_backorder' ) ) {
+    function hpr_product_or_variation_on_backorder( $product ) {
+        if ( ! $product || ! is_a( $product, 'WC_Product' ) ) return false;
+        if ( $product->is_type( 'variable' ) ) {
+            foreach ( $product->get_children() as $variation_id ) {
+                $variation = wc_get_product( $variation_id );
+                if ( $variation && $variation->is_on_backorder( 1 ) ) return true;
+            }
+            return false;
+        }
+        return $product->is_on_backorder( 1 );
+    }
+}
 add_filter( 'render_block_woocommerce/product-image', function ( $html, $block ) {
     if ( ! function_exists( 'wc_get_product' ) || ! is_shop() && ! is_product_taxonomy() ) return $html;
     $product = wc_get_product( get_the_ID() );
     if ( ! $product ) return $html;
     $badge = (string) $product->get_meta( '_hpr_catalog_badge' );
+    if ( hpr_product_or_variation_on_backorder( $product ) ) $badge = 'backorder';
     if ( '' === $badge ) {
         $slug = $product->get_slug();
         if ( 'adamax' === $slug ) $badge = 'out-of-stock';
         elseif ( 'ahk-cu' === $slug ) $badge = 'sale';
     }
+    // Use the native WooCommerce sale badge when the price is discounted.
+    if ( 'sale' === $badge && $product->is_on_sale() ) return $html;
     $labels = array( 'out-of-stock'=>'Out of stock', 'sale'=>'Sale', 'backorder'=>'Backorder' );
     if ( ! isset( $labels[$badge] ) ) return $html;
     $markup = '<span class="hpr-product-badge hpr-product-badge--' . esc_attr( $badge ) . '">' . esc_html( $labels[$badge] ) . '</span>';
@@ -635,7 +667,7 @@ add_filter( 'woocommerce_product_tabs', function ( $tabs ) {
 
 add_action( 'cwg_instock_before_heading', function ( $product_id, $variation_id ) {
     if ( ! function_exists( 'is_product' ) || ! is_product() ) return;
-    echo '<p class="hpr-waitlist-intro">Out of stock. Join the waitlist to be notified.</p>';
+    echo '<p class="hpr-waitlist-intro">Join the waitlist to be notified.</p>';
 }, 10, 2 );
 add_action( 'init', function () {
     $pattern = file_get_contents( get_theme_file_path( 'demo/home.html' ) );
