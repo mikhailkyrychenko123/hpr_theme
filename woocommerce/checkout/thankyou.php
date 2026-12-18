@@ -15,21 +15,6 @@ defined( 'ABSPATH' ) || exit;
 
 <div class="woocommerce-order">
 	<?php if ( $order ) : ?>
-		<?php if ( ! $order->has_status( 'failed' ) ) : ?>
-			<section class="hpr-thankyou-hero" aria-labelledby="hpr-thankyou-title">
-				<div class="hpr-thankyou-hero__inner">
-					<div class="hpr-thankyou-hero__copy">
-						<h1 id="hpr-thankyou-title"><?php esc_html_e( 'Order received', 'woocommerce' ); ?></h1>
-						<p><?php esc_html_e( 'Thank you. Your order has been received.', 'woocommerce' ); ?></p>
-					</div>
-					<div class="hpr-thankyou-hero__art">
-						<img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/thankyou-header-illustration.png' ) ); ?>" alt="<?php esc_attr_e( 'Researchers reviewing a verified laboratory order', 'hpr-theme' ); ?>" loading="eager">
-					</div>
-				</div>
-				<div class="hpr-thankyou-wave" aria-hidden="true"></div>
-			</section>
-		<?php endif; ?>
-
 		<?php do_action( 'woocommerce_before_thankyou', $order->get_id() ); ?>
 
 		<?php if ( $order->has_status( 'failed' ) ) : ?>
