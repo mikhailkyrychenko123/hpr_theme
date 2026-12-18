@@ -13,23 +13,36 @@ add_action( 'wp_enqueue_scripts', function () {
 }, 20 );
 
 function hpr_thankyou_hero_markup( $order_or_id ) {
-    static $rendered = false;
-    if ( $rendered ) return '';
     $order = $order_or_id instanceof WC_Order ? $order_or_id : wc_get_order( $order_or_id );
     if ( ! $order || $order->has_status( 'failed' ) ) return '';
-    $rendered = true;
     return '<section class="hpr-thankyou-hero" aria-labelledby="hpr-thankyou-title"><div class="hpr-thankyou-hero__inner"><div class="hpr-thankyou-hero__copy"><h1 id="hpr-thankyou-title">Order received</h1><p>Thank you. Your order has been received.</p></div><div class="hpr-thankyou-hero__art"><img src="' . esc_url( get_theme_file_uri( 'assets/images/thankyou-header-illustration.png' ) ) . '" alt="A researcher packing a research order" loading="eager"></div></div><div class="hpr-thankyou-wave" aria-hidden="true"></div></section>';
 }
-add_action( 'woocommerce_before_thankyou', function ( $order_id ) { echo hpr_thankyou_hero_markup( $order_id ); }, 1 );
+function hpr_render_thankyou_hero( $order_or_id ) {
+    static $rendered = false;
+    if ( $rendered ) return;
+    $markup = hpr_thankyou_hero_markup( $order_or_id );
+    if ( '' === $markup ) return;
+    $rendered = true;
+    echo $markup;
+}
+add_action( 'woocommerce_before_thankyou', 'hpr_render_thankyou_hero', 1 );
 // The checkout block's confirmation view can skip the classic before-thankyou hook.
-add_action( 'woocommerce_order_details_before_order_table', function ( $order ) { echo hpr_thankyou_hero_markup( $order ); }, 1 );
-// Block-based checkout can render the order confirmation without firing either classic hook.
-add_filter( 'the_content', function ( $content ) {
-    if ( is_admin() || ! function_exists( 'is_order_received_page' ) || ! is_order_received_page() ) return $content;
+add_action( 'woocommerce_order_details_before_order_table', 'hpr_render_thankyou_hero', 1 );
+
+// Inject the hero from the footer as a fallback for custom order-confirmation renderers.
+add_action( 'wp_footer', function () {
+    if ( ! function_exists( 'is_order_received_page' ) || ! is_order_received_page() ) return;
     $order_id = absint( get_query_var( 'order-received' ) );
-    if ( ! $order_id ) return $content;
-    return hpr_thankyou_hero_markup( $order_id ) . $content;
-}, 8 );
+    if ( ! $order_id && ! empty( $_GET['key'] ) ) {
+        $order_key = sanitize_text_field( wp_unslash( $_GET['key'] ) );
+        $order_id = function_exists( 'wc_get_order_id_by_order_key' ) ? absint( wc_get_order_id_by_order_key( $order_key ) ) : 0;
+    }
+    if ( ! $order_id ) return;
+    $markup = hpr_thankyou_hero_markup( $order_id );
+    if ( '' === $markup ) return;
+    echo '<template id="hpr-thankyou-hero-template">' . $markup . '</template>';
+    echo '<script>(function(){var t=document.getElementById("hpr-thankyou-hero-template");if(!t)return;var heroes=document.querySelectorAll(".hpr-thankyou-hero");var hero=heroes.length?heroes[0]:t.content.firstElementChild;for(var i=1;i<heroes.length;i++){heroes[i].remove()}if(!hero)return;var target=document.querySelector(".woocommerce-order-overview")||document.querySelector(".woocommerce-order-details")||document.querySelector(".woocommerce-order");if(target){if(hero.parentNode){hero.parentNode.removeChild(hero)}target.parentNode.insertBefore(hero,target)}else if(!heroes.length){document.body.appendChild(hero)}})();</script>';
+}, 99 );
 
 add_filter( 'woocommerce_order_item_name', function ( $name, $item, $is_visible ) {
     if ( is_admin() || ! function_exists( 'is_order_received_page' ) || ! is_order_received_page() || ! ( $item instanceof WC_Order_Item_Product ) ) return $name;
