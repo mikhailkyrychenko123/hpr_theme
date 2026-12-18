@@ -12,25 +12,37 @@ add_action( 'wp_enqueue_scripts', function () {
     wp_enqueue_style( 'hpr-thankyou', get_theme_file_uri( 'assets/css/thankyou.css' ), array( 'hpr-theme' ), (string) filemtime( $style_path ) );
 }, 20 );
 
-function hpr_render_thankyou_hero( $order_or_id ) {
+function hpr_thankyou_hero_markup( $order_or_id ) {
     static $rendered = false;
-    if ( $rendered ) return;
+    if ( $rendered ) return '';
     $order = $order_or_id instanceof WC_Order ? $order_or_id : wc_get_order( $order_or_id );
-    if ( ! $order || $order->has_status( 'failed' ) ) return;
+    if ( ! $order || $order->has_status( 'failed' ) ) return '';
     $rendered = true;
-    echo '<section class="hpr-thankyou-hero" aria-labelledby="hpr-thankyou-title"><div class="hpr-thankyou-hero__inner"><div class="hpr-thankyou-hero__copy"><h1 id="hpr-thankyou-title">Order received</h1><p>Thank you. Your order has been received.</p></div><div class="hpr-thankyou-hero__art"><img src="' . esc_url( get_theme_file_uri( 'assets/images/thankyou-header-illustration.png' ) ) . '" alt="A researcher packing a research order" loading="eager"></div></div><div class="hpr-thankyou-wave" aria-hidden="true"></div></section>';
+    return '<section class="hpr-thankyou-hero" aria-labelledby="hpr-thankyou-title"><div class="hpr-thankyou-hero__inner"><div class="hpr-thankyou-hero__copy"><h1 id="hpr-thankyou-title">Order received</h1><p>Thank you. Your order has been received.</p></div><div class="hpr-thankyou-hero__art"><img src="' . esc_url( get_theme_file_uri( 'assets/images/thankyou-header-illustration.png' ) ) . '" alt="A researcher packing a research order" loading="eager"></div></div><div class="hpr-thankyou-wave" aria-hidden="true"></div></section>';
 }
-add_action( 'woocommerce_before_thankyou', 'hpr_render_thankyou_hero', 1 );
+add_action( 'woocommerce_before_thankyou', function ( $order_id ) { echo hpr_thankyou_hero_markup( $order_id ); }, 1 );
 // The checkout block's confirmation view can skip the classic before-thankyou hook.
-add_action( 'woocommerce_order_details_before_order_table', 'hpr_render_thankyou_hero', 1 );
+add_action( 'woocommerce_order_details_before_order_table', function ( $order ) { echo hpr_thankyou_hero_markup( $order ); }, 1 );
+// Block-based checkout can render the order confirmation without firing either classic hook.
+add_filter( 'the_content', function ( $content ) {
+    if ( is_admin() || ! function_exists( 'is_order_received_page' ) || ! is_order_received_page() ) return $content;
+    $order_id = absint( get_query_var( 'order-received' ) );
+    if ( ! $order_id ) return $content;
+    return hpr_thankyou_hero_markup( $order_id ) . $content;
+}, 8 );
 
 add_filter( 'woocommerce_order_item_name', function ( $name, $item, $is_visible ) {
     if ( is_admin() || ! function_exists( 'is_order_received_page' ) || ! is_order_received_page() || ! ( $item instanceof WC_Order_Item_Product ) ) return $name;
     $product = $item->get_product();
     if ( ! $product ) return $name;
     $image = $product->get_image( 'woocommerce_thumbnail', array( 'class' => 'hpr-thankyou-product-image', 'loading' => 'lazy' ) );
-    return '<span class="hpr-thankyou-item">' . $image . '<span class="hpr-thankyou-item__name">' . $name . '</span></span>';
+    $quantity = '<strong class="hpr-thankyou-item__quantity">&times;&nbsp;' . esc_html( $item->get_quantity() ) . '</strong>';
+    return '<span class="hpr-thankyou-item">' . $image . '<span class="hpr-thankyou-item__name">' . $name . '</span>' . $quantity . '</span>';
 }, 20, 3 );
+
+add_filter( 'woocommerce_order_item_quantity_html', function ( $quantity_html ) {
+    return ! is_admin() && function_exists( 'is_order_received_page' ) && is_order_received_page() ? '' : $quantity_html;
+}, 20 );
 
 function hpr_checkout_expectations_line_height( $value ) {
     $value = is_numeric( $value ) ? (float) $value : 1.45;
