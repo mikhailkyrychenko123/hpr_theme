@@ -11,10 +11,6 @@ function hpr_coa_fields() {
     );
 }
 
-function hpr_coa_layouts() {
-    return array( 'table' => 'Laboratory table', 'cards' => 'Key result cards', 'document' => 'Certificate preview' );
-}
-
 function hpr_coa_records( $id ) {
     $rows = get_post_meta( $id, '_hpr_coa_records', true );
     if ( ! is_array( $rows ) ) return array();
@@ -49,12 +45,10 @@ add_action( 'woocommerce_product_data_panels', function () {
     $id = $post->ID;
     $rows = get_post_meta( $id, '_hpr_coa_records', true );
     $rows = is_array( $rows ) ? array_values( $rows ) : array();
-    $layout = get_post_meta( $id, '_hpr_coa_layout', true ) ?: 'table';
     ?>
     <div id="hpr_coa_panel" class="panel woocommerce_options_panel hidden">
         <?php wp_nonce_field( 'hpr_coa_save', 'hpr_coa_nonce' ); ?>
         <p class="form-field"><label for="hpr_coa_enabled">Show COA for this product</label><input id="hpr_coa_enabled" name="hpr_coa_enabled" type="checkbox" value="1" <?php checked( 'yes' === get_post_meta( $id, '_hpr_coa_enabled', true ) ); ?>> The global COA switch must also be enabled. Only confirmed certificates appear publicly.</p>
-        <p class="form-field"><label for="hpr_coa_layout">Layout</label><select id="hpr_coa_layout" name="hpr_coa_layout"><?php foreach ( hpr_coa_layouts() as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $layout, $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></p>
         <div id="hpr-coa-rows"><?php foreach ( $rows as $index => $row ) hpr_coa_admin_row( $row, $index ); ?></div>
         <p class="form-field"><button type="button" class="button" id="hpr-coa-add">Add certificate</button></p>
         <template id="hpr-coa-template"><?php hpr_coa_admin_row( array(), '__INDEX__' ); ?></template>
@@ -64,9 +58,7 @@ add_action( 'woocommerce_product_data_panels', function () {
 
 add_action( 'woocommerce_admin_process_product_object', function ( $product ) {
     if ( empty( $_POST['hpr_coa_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['hpr_coa_nonce'] ) ), 'hpr_coa_save' ) || ! current_user_can( 'edit_post', $product->get_id() ) ) return;
-    $layout = sanitize_key( wp_unslash( $_POST['hpr_coa_layout'] ?? '' ) );
     $product->update_meta_data( '_hpr_coa_enabled', isset( $_POST['hpr_coa_enabled'] ) ? 'yes' : 'no' );
-    $product->update_meta_data( '_hpr_coa_layout', isset( hpr_coa_layouts()[$layout] ) ? $layout : 'table' );
     $submitted = isset( $_POST['hpr_coa_records'] ) && is_array( $_POST['hpr_coa_records'] ) ? wp_unslash( $_POST['hpr_coa_records'] ) : array();
     $rows = array();
     foreach ( array_slice( $submitted, 0, 25 ) as $row ) {
@@ -106,32 +98,25 @@ add_filter( 'woocommerce_product_tabs', function ( $tabs ) {
 function hpr_render_product_coa() {
     $id = get_queried_object_id();
     $rows = hpr_coa_records( $id );
-    $layout = get_post_meta( $id, '_hpr_coa_layout', true ) ?: 'table';
-    if ( ! isset( hpr_coa_layouts()[$layout] ) ) $layout = 'table';
     if ( ! $rows && ! hpr_coa_preview_allowed( $id ) ) return;
     if ( ! $rows ) {
         $drafts = get_post_meta( $id, '_hpr_coa_records', true );
         $rows = is_array( $drafts ) && $drafts ? $drafts : array( array( 'sample' => get_the_title( $id ) ) );
         echo '<p class="hpr-coa-empty"><strong>Admin preview only.</strong> Draft example fields — no verified COA has been published.</p>';
     }
-    echo '<div class="hpr-coa hpr-coa--' . esc_attr( $layout ) . '"><h2>Certificate of Analysis</h2>';
+    echo '<div class="hpr-coa hpr-coa--document"><h2>Certificate of Analysis</h2>';
     foreach ( $rows as $index => $row ) {
         $url = ! empty( $row['verified'] ) ? ( $row['document'] ?? '' ) : '';
         $image = $url && preg_match( '/\.(png|jpe?g|webp|gif)(?:\?|$)/i', $url );
         $dialog = 'hpr-coa-document-' . $id . '-' . $index;
         echo '<article class="hpr-coa-report"><header><div><h3>' . esc_html( $row['sample'] ) . '</h3><p>' . esc_html( $row['laboratory'] ?? 'Certificate unavailable — design preview only' ) . '</p></div>';
         if ( ! empty( $row['lot'] ) ) echo '<span class="hpr-coa-lot">Lot ' . esc_html( $row['lot'] ) . '</span>';
-        echo '</header><div class="hpr-coa-body">';
-        if ( 'document' === $layout && $image ) echo '<button type="button" class="hpr-coa-thumbnail" data-coa-open="' . esc_attr( $dialog ) . '"><img src="' . esc_url( $url ) . '" alt="Open original certificate" loading="lazy"></button>';
+        echo '</header><div class="hpr-coa-body' . ( $image ? ' hpr-coa-body--with-document' : '' ) . '">';
+        if ( $image ) echo '<button type="button" class="hpr-coa-thumbnail" data-coa-open="' . esc_attr( $dialog ) . '"><img src="' . esc_url( $url ) . '" alt="Open original certificate" loading="lazy"></button>';
         echo '<div class="hpr-coa-results">';
-        if ( 'cards' === $layout ) {
-            echo '<div class="hpr-coa-cards">';
-            foreach ( array( 'purity' => 'Purity', 'identity' => 'Identity', 'net_content' => 'Net content' ) as $key => $label ) echo '<div><span>' . esc_html( $label ) . '</span><strong>' . esc_html( $row[$key] ?? '—' ) . '</strong></div>';
-            echo '</div>';
-        }
         echo '<dl class="hpr-coa-details">';
         foreach ( hpr_coa_fields() as $key => $label ) {
-            if ( in_array( $key, array( 'sample', 'laboratory', 'lot', 'document' ), true ) || ( 'cards' === $layout && in_array( $key, array( 'purity', 'identity', 'net_content' ), true ) ) || empty( $row[$key] ) ) continue;
+            if ( in_array( $key, array( 'sample', 'laboratory', 'lot', 'document' ), true ) || empty( $row[$key] ) ) continue;
             echo '<div><dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( $row[$key] ) . '</dd></div>';
         }
         echo '</dl>';
