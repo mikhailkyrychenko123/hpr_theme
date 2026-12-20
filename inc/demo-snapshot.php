@@ -102,8 +102,43 @@ function hpr_snapshot_terms($data) {
     return $map;
 }
 
+/** Match variations within the matched parent using all attribute values. */
+function hpr_snapshot_variation_attributes($meta) {
+    $attributes=array();
+    foreach ($meta as $key=>$values) {
+        if (strpos($key,'attribute_')!==0) continue;
+        $name=substr($key,10);
+        if (strpos($name,'pa_')===0) $name=substr($name,3);
+        $attributes[sanitize_title($name)]=sanitize_title((string)($values[0]??''));
+    }
+    ksort($attributes);
+    return $attributes;
+}
+function hpr_snapshot_variation_match($row,$rows) {
+    $parent=$rows[$row['post_parent']]??null;
+    $parent_id=$parent?hpr_snapshot_match($parent,$rows):0;
+    if (!$parent_id) return 0;
+    $attributes=hpr_snapshot_variation_attributes($row['meta']);
+    $matches=array();
+    foreach (get_posts(array('post_parent'=>$parent_id,'post_type'=>'product_variation','post_status'=>array('publish','private','draft','pending','future'),'numberposts'=>-1,'fields'=>'ids','suppress_filters'=>true)) as $id) {
+        $candidate=hpr_snapshot_variation_attributes(get_post_meta($id));
+        // RT3 previously used a local 20mg attribute instead of Vial Weight.
+        if ($parent['post_name']==='rt3' && $candidate===array('20mg'=>'20mg')) $candidate=array('vial-weight'=>'20mg');
+        if ($attributes && $attributes===$candidate) $matches[]=(int)$id;
+    }
+    if (count($matches)>1) throw new RuntimeException('Ambiguous variation attributes: '.$row['post_title']);
+    $id=$matches[0]??0;
+    if (!empty($row['meta']['_sku'][0])) {
+        $sku_id=(int)wc_get_product_id_by_sku($row['meta']['_sku'][0]);
+        if ($sku_id && (get_post_type($sku_id)!=='product_variation' || (int)get_post_field('post_parent',$sku_id)!==$parent_id || ($id && $id!==$sku_id))) throw new RuntimeException('Variation SKU conflict: '.$row['post_title']);
+        if ($sku_id) return $sku_id;
+    }
+    return $id;
+}
+
 /** Identify conflicts before writing anything to the destination. */
 function hpr_snapshot_match($row,$rows) {
+    if ($row['post_type']==='product_variation') return hpr_snapshot_variation_match($row,$rows);
     if (empty($row['post_name'])) {
         if ($row['post_type']!=='wp_navigation' || empty($row['post_title'])) return 0;
         $matches=get_posts(array('title'=>$row['post_title'],'post_type'=>'wp_navigation','post_status'=>'any','numberposts'=>1,'fields'=>'ids','suppress_filters'=>true));
@@ -172,18 +207,26 @@ function hpr_snapshot_analysis($mode='full') {
     }
     if (version_compare(PHP_VERSION,'7.4','<') || version_compare(get_bloginfo('version'),'6.6','<')) $errors[]='WordPress 6.6 and PHP 7.4 or newer are required.';
     $memory=wp_convert_hr_to_bytes(ini_get('memory_limit')); if ($memory>0 && $memory<128*1024*1024) $warnings[]='PHP memory limit is below 128 MB.';
-    $index=array_column($data['posts'],null,'ID');
+    $index=array_column($data['posts'],null,'ID'); $catalog_ids=array();
     if (!$errors) foreach ($data['posts'] as $row) {
-        $id=hpr_snapshot_match($row,$index); $source=(int)$row['ID'];
+        $source=(int)$row['ID'];
         $store=$mode==='store';
+        $product_row=$row['post_type']==='product_variation'?($index[$row['post_parent']]??$row):$row;
+        $excluded=$store && in_array($product_row['post_type'],array('product','product_variation'),true) && substr($product_row['post_name'],-13)==='-landing-demo';
+        $id=$excluded?0:hpr_snapshot_match($row,$index);
+        if ($id && in_array($row['post_type'],array('product','product_variation'),true)) {
+            if (isset($catalog_ids[$id])) throw new RuntimeException('Multiple demo entries match the same catalog ID: '.$row['post_title']);
+            $catalog_ids[$id]=true;
+        }
+        if ($store && !$excluded && !$id && in_array($row['post_type'],array('product','product_variation'),true)) $warnings[]='Unmatched catalog entry preserved/skipped: '.$row['post_title'];
         $eligible=hpr_snapshot_store_page($row);
         if ($store && $row['post_type']==='page' && $row['post_name']==='hpr-demo-home') {
             $id=get_option('show_on_front')==='page'?(int)get_option('page_on_front'):0;
             $actions=$id?array('keep','update'):array('keep','create');
-        } else $actions=$store ? ($eligible ? ($id?array('keep','update','copy'):array('keep','create')) : ($id && in_array($row['post_type'],array('product','product_variation'),true) ? array('keep','images') : array('keep'))) : ($row['post_type']==='page' ? array('keep','update','copy') : array('keep','update'));
+        } else $actions=$store ? ($eligible ? ($id?array('keep','update'):array('keep','create')) : ($id && in_array($row['post_type'],array('product','product_variation'),true) ? array('keep','images') : array('keep'))) : ($row['post_type']==='page' ? array('keep','update','copy') : array('keep','update'));
         if ($store && $id && $row['post_type']==='product' && !empty($row['meta']['_hpr_coa_records'][0]) && ($row['meta']['_hpr_coa_enabled'][0]??'')==='yes') $actions=array_merge($actions,array('coa','images_coa'));
         $plan[$source]=array('id'=>$id,'action'=>$store?'keep':($id?'keep':'create'));
-        if ($id || ($store && in_array('create',$actions,true))) $conflicts[]=array('source'=>$source,'id'=>$id,'type'=>$row['post_type'],'title'=>$row['post_title'],'slug'=>$row['post_name'],'url'=>$id?get_permalink($id):home_url('/'),'copy'=>$row['post_type']==='page','actions'=>$actions);
+        if ($id || ($store && in_array('create',$actions,true))) $conflicts[]=array('source'=>$source,'id'=>$id,'type'=>$row['post_type'],'title'=>$row['post_title'],'slug'=>$row['post_name'],'url'=>$id?get_permalink($id):home_url('/'),'copy'=>in_array('copy',$actions,true),'actions'=>$actions);
     }
     return array('errors'=>$errors,'warnings'=>$warnings,'conflicts'=>$conflicts,'plan'=>$plan,'fingerprint'=>hash('sha256',wp_json_encode(array($mode,$plan))),'total'=>count($data['posts']),'media'=>count($data['media']));
 }

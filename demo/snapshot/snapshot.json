@@ -4416,7 +4416,9 @@
         ],
         "pa_vial-weight": [
           36,
-          35
+          35,
+          54,
+          42
         ]
       }
     },
@@ -8263,7 +8265,10 @@
           36,
           35,
           42,
-          50
+          50,
+          45,
+          43,
+          53
         ]
       }
     },
@@ -8596,6 +8601,645 @@
         ],
         "wp_template_part_area": [
           52
+        ]
+      }
+    },
+    {
+      "ID": 480,
+      "post_content": "",
+      "post_title": "TZ2 - 80mg",
+      "post_excerpt": "Vial Weight: 60mg",
+      "post_status": "private",
+      "comment_status": "closed",
+      "ping_status": "closed",
+      "post_name": "tz2-80mg",
+      "post_parent": 322,
+      "menu_order": 5,
+      "post_type": "product_variation",
+      "meta": {
+        "_variation_description": [
+          ""
+        ],
+        "_regular_price": [
+          "142"
+        ],
+        "_tax_status": [
+          "taxable"
+        ],
+        "_tax_class": [
+          "parent"
+        ],
+        "_manage_stock": [
+          "yes"
+        ],
+        "_backorders": [
+          "no"
+        ],
+        "_sold_individually": [
+          "no"
+        ],
+        "_virtual": [
+          "no"
+        ],
+        "_downloadable": [
+          "no"
+        ],
+        "_download_limit": [
+          "-1"
+        ],
+        "_download_expiry": [
+          "-1"
+        ],
+        "_stock": [
+          "0"
+        ],
+        "_stock_status": [
+          "outofstock"
+        ],
+        "attribute_pa_vial-weight": [
+          "80mg"
+        ],
+        "_price": [
+          "142"
+        ],
+        "_product_version": [
+          "11.3.2"
+        ],
+        "_thumbnail_id": [
+          "446"
+        ]
+      },
+      "terms": {
+        "product_visibility": [
+          9
+        ]
+      }
+    },
+    {
+      "ID": 481,
+      "post_content": "",
+      "post_title": "TZ2 - 100mg",
+      "post_excerpt": "Vial Weight: 60mg",
+      "post_status": "private",
+      "comment_status": "closed",
+      "ping_status": "closed",
+      "post_name": "tz2-100mg",
+      "post_parent": 322,
+      "menu_order": 6,
+      "post_type": "product_variation",
+      "meta": {
+        "_variation_description": [
+          ""
+        ],
+        "_regular_price": [
+          "170"
+        ],
+        "_tax_status": [
+          "taxable"
+        ],
+        "_tax_class": [
+          "parent"
+        ],
+        "_manage_stock": [
+          "yes"
+        ],
+        "_backorders": [
+          "no"
+        ],
+        "_sold_individually": [
+          "no"
+        ],
+        "_virtual": [
+          "no"
+        ],
+        "_downloadable": [
+          "no"
+        ],
+        "_download_limit": [
+          "-1"
+        ],
+        "_download_expiry": [
+          "-1"
+        ],
+        "_stock": [
+          "0"
+        ],
+        "_stock_status": [
+          "outofstock"
+        ],
+        "attribute_pa_vial-weight": [
+          "100mg"
+        ],
+        "_price": [
+          "170"
+        ],
+        "_product_version": [
+          "11.3.2"
+        ],
+        "_thumbnail_id": [
+          "446"
+        ]
+      },
+      "terms": {
+        "product_visibility": [
+          9
+        ]
+      }
+    },
+    {
+      "ID": 482,
+      "post_content": "",
+      "post_title": "TZ2 - 120mg",
+      "post_excerpt": "Vial Weight: 60mg",
+      "post_status": "private",
+      "comment_status": "closed",
+      "ping_status": "closed",
+      "post_name": "tz2-120mg",
+      "post_parent": 322,
+      "menu_order": 7,
+      "post_type": "product_variation",
+      "meta": {
+        "_variation_description": [
+          ""
+        ],
+        "_regular_price": [
+          "199"
+        ],
+        "_tax_status": [
+          "taxable"
+        ],
+        "_tax_class": [
+          "parent"
+        ],
+        "_manage_stock": [
+          "yes"
+        ],
+        "_backorders": [
+          "no"
+        ],
+        "_sold_individually": [
+          "no"
+        ],
+        "_virtual": [
+          "no"
+        ],
+        "_downloadable": [
+          "no"
+        ],
+        "_download_limit": [
+          "-1"
+        ],
+        "_download_expiry": [
+          "-1"
+        ],
+        "_stock": [
+          "0"
+        ],
+        "_stock_status": [
+          "outofstock"
+        ],
+        "attribute_pa_vial-weight": [
+          "120mg"
+        ],
+        "_price": [
+          "199"
+        ],
+        "_product_version": [
+          "11.3.2"
+        ],
+        "_thumbnail_id": [
+          "446"
+        ]
+      },
+      "terms": {
+        "product_visibility": [
+          9
+        ]
+      }
+    },
+    {
+      "ID": 483,
+      "post_content": "",
+      "post_title": "SM1 - 15mg",
+      "post_excerpt": "Vial Weight: 20mg",
+      "post_status": "private",
+      "comment_status": "closed",
+      "ping_status": "closed",
+      "post_name": "sm1-15mg",
+      "post_parent": 235,
+      "menu_order": 2,
+      "post_type": "product_variation",
+      "meta": {
+        "_variation_description": [
+          ""
+        ],
+        "_regular_price": [
+          "33"
+        ],
+        "_tax_status": [
+          "taxable"
+        ],
+        "_tax_class": [
+          "parent"
+        ],
+        "_manage_stock": [
+          "yes"
+        ],
+        "_backorders": [
+          "no"
+        ],
+        "_sold_individually": [
+          "no"
+        ],
+        "_virtual": [
+          "no"
+        ],
+        "_downloadable": [
+          "no"
+        ],
+        "_download_limit": [
+          "-1"
+        ],
+        "_download_expiry": [
+          "-1"
+        ],
+        "_stock": [
+          "0"
+        ],
+        "_stock_status": [
+          "outofstock"
+        ],
+        "attribute_pa_vial-weight": [
+          "15mg"
+        ],
+        "_price": [
+          "33"
+        ],
+        "_product_version": [
+          "11.3.2"
+        ],
+        "_thumbnail_id": [
+          "463"
+        ]
+      },
+      "terms": {
+        "product_visibility": [
+          9
+        ]
+      }
+    },
+    {
+      "ID": 484,
+      "post_content": "",
+      "post_title": "SM1 - 30mg",
+      "post_excerpt": "Vial Weight: 20mg",
+      "post_status": "private",
+      "comment_status": "closed",
+      "ping_status": "closed",
+      "post_name": "sm1-30mg",
+      "post_parent": 235,
+      "menu_order": 4,
+      "post_type": "product_variation",
+      "meta": {
+        "_variation_description": [
+          ""
+        ],
+        "_regular_price": [
+          "51"
+        ],
+        "_tax_status": [
+          "taxable"
+        ],
+        "_tax_class": [
+          "parent"
+        ],
+        "_manage_stock": [
+          "yes"
+        ],
+        "_backorders": [
+          "no"
+        ],
+        "_sold_individually": [
+          "no"
+        ],
+        "_virtual": [
+          "no"
+        ],
+        "_downloadable": [
+          "no"
+        ],
+        "_download_limit": [
+          "-1"
+        ],
+        "_download_expiry": [
+          "-1"
+        ],
+        "_stock": [
+          "0"
+        ],
+        "_stock_status": [
+          "outofstock"
+        ],
+        "attribute_pa_vial-weight": [
+          "30mg"
+        ],
+        "_price": [
+          "51"
+        ],
+        "_product_version": [
+          "11.3.2"
+        ],
+        "_thumbnail_id": [
+          "463"
+        ]
+      },
+      "terms": {
+        "product_visibility": [
+          9
+        ]
+      }
+    },
+    {
+      "ID": 485,
+      "post_content": "",
+      "post_title": "TB500 - 5mg",
+      "post_excerpt": "Vial Weight: 60mg",
+      "post_status": "private",
+      "comment_status": "closed",
+      "ping_status": "closed",
+      "post_name": "tb500-5mg",
+      "post_parent": 208,
+      "menu_order": 1,
+      "post_type": "product_variation",
+      "meta": {
+        "_variation_description": [
+          ""
+        ],
+        "_regular_price": [
+          "64"
+        ],
+        "_tax_status": [
+          "taxable"
+        ],
+        "_tax_class": [
+          "parent"
+        ],
+        "_manage_stock": [
+          "yes"
+        ],
+        "_backorders": [
+          "no"
+        ],
+        "_sold_individually": [
+          "no"
+        ],
+        "_virtual": [
+          "no"
+        ],
+        "_downloadable": [
+          "no"
+        ],
+        "_download_limit": [
+          "-1"
+        ],
+        "_download_expiry": [
+          "-1"
+        ],
+        "_stock": [
+          "0"
+        ],
+        "_stock_status": [
+          "outofstock"
+        ],
+        "attribute_pa_vial-weight": [
+          "5mg"
+        ],
+        "_price": [
+          "64"
+        ],
+        "_product_version": [
+          "11.3.2"
+        ],
+        "_thumbnail_id": [
+          "469"
+        ]
+      },
+      "terms": {
+        "product_visibility": [
+          9
+        ]
+      }
+    },
+    {
+      "ID": 486,
+      "post_content": "",
+      "post_title": "TB500 - 10mg",
+      "post_excerpt": "Vial Weight: 60mg",
+      "post_status": "private",
+      "comment_status": "closed",
+      "ping_status": "closed",
+      "post_name": "tb500-10mg",
+      "post_parent": 208,
+      "menu_order": 2,
+      "post_type": "product_variation",
+      "meta": {
+        "_variation_description": [
+          ""
+        ],
+        "_regular_price": [
+          "132"
+        ],
+        "_tax_status": [
+          "taxable"
+        ],
+        "_tax_class": [
+          "parent"
+        ],
+        "_manage_stock": [
+          "yes"
+        ],
+        "_backorders": [
+          "no"
+        ],
+        "_sold_individually": [
+          "no"
+        ],
+        "_virtual": [
+          "no"
+        ],
+        "_downloadable": [
+          "no"
+        ],
+        "_download_limit": [
+          "-1"
+        ],
+        "_download_expiry": [
+          "-1"
+        ],
+        "_stock": [
+          "0"
+        ],
+        "_stock_status": [
+          "outofstock"
+        ],
+        "attribute_pa_vial-weight": [
+          "10mg"
+        ],
+        "_price": [
+          "132"
+        ],
+        "_product_version": [
+          "11.3.2"
+        ],
+        "_thumbnail_id": [
+          "469"
+        ]
+      },
+      "terms": {
+        "product_visibility": [
+          9
+        ]
+      }
+    },
+    {
+      "ID": 487,
+      "post_content": "",
+      "post_title": "VIP - 5mg",
+      "post_excerpt": "Vial Weight: 60mg",
+      "post_status": "private",
+      "comment_status": "closed",
+      "ping_status": "closed",
+      "post_name": "vip-5mg",
+      "post_parent": 217,
+      "menu_order": 1,
+      "post_type": "product_variation",
+      "meta": {
+        "_variation_description": [
+          ""
+        ],
+        "_regular_price": [
+          "48"
+        ],
+        "_tax_status": [
+          "taxable"
+        ],
+        "_tax_class": [
+          "parent"
+        ],
+        "_manage_stock": [
+          "yes"
+        ],
+        "_backorders": [
+          "no"
+        ],
+        "_sold_individually": [
+          "no"
+        ],
+        "_virtual": [
+          "no"
+        ],
+        "_downloadable": [
+          "no"
+        ],
+        "_download_limit": [
+          "-1"
+        ],
+        "_download_expiry": [
+          "-1"
+        ],
+        "_stock": [
+          "0"
+        ],
+        "_stock_status": [
+          "outofstock"
+        ],
+        "attribute_pa_vial-weight": [
+          "5mg"
+        ],
+        "_price": [
+          "48"
+        ],
+        "_product_version": [
+          "11.3.2"
+        ],
+        "_thumbnail_id": [
+          "467"
+        ]
+      },
+      "terms": {
+        "product_visibility": [
+          9
+        ]
+      }
+    },
+    {
+      "ID": 488,
+      "post_content": "",
+      "post_title": "VIP - 10mg",
+      "post_excerpt": "Vial Weight: 60mg",
+      "post_status": "private",
+      "comment_status": "closed",
+      "ping_status": "closed",
+      "post_name": "vip-10mg",
+      "post_parent": 217,
+      "menu_order": 2,
+      "post_type": "product_variation",
+      "meta": {
+        "_variation_description": [
+          ""
+        ],
+        "_regular_price": [
+          "104"
+        ],
+        "_tax_status": [
+          "taxable"
+        ],
+        "_tax_class": [
+          "parent"
+        ],
+        "_manage_stock": [
+          "yes"
+        ],
+        "_backorders": [
+          "no"
+        ],
+        "_sold_individually": [
+          "no"
+        ],
+        "_virtual": [
+          "no"
+        ],
+        "_downloadable": [
+          "no"
+        ],
+        "_download_limit": [
+          "-1"
+        ],
+        "_download_expiry": [
+          "-1"
+        ],
+        "_stock": [
+          "0"
+        ],
+        "_stock_status": [
+          "outofstock"
+        ],
+        "attribute_pa_vial-weight": [
+          "10mg"
+        ],
+        "_price": [
+          "104"
+        ],
+        "_product_version": [
+          "11.3.2"
+        ],
+        "_thumbnail_id": [
+          "467"
+        ]
+      },
+      "terms": {
+        "product_visibility": [
+          9
         ]
       }
     }
@@ -20745,6 +21389,32 @@
       "description": "",
       "parent": 0,
       "count": 1,
+      "filter": "raw",
+      "meta": []
+    },
+    {
+      "term_id": 53,
+      "name": "120mg",
+      "slug": "120mg",
+      "term_group": 0,
+      "term_taxonomy_id": 53,
+      "taxonomy": "pa_vial-weight",
+      "description": "",
+      "parent": 0,
+      "count": 0,
+      "filter": "raw",
+      "meta": []
+    },
+    {
+      "term_id": 54,
+      "name": "15mg",
+      "slug": "15mg",
+      "term_group": 0,
+      "term_taxonomy_id": 54,
+      "taxonomy": "pa_vial-weight",
+      "description": "",
+      "parent": 0,
+      "count": 0,
       "filter": "raw",
       "meta": []
     }
