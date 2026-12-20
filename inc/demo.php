@@ -93,7 +93,7 @@ function hpr_demo_screen() {
                             const row=table.insertRow();const title=row.insertCell();const link=document.createElement('a');link.textContent=item.title||'(Untitled)';link.href=item.url;link.target='_blank';link.rel='noopener';title.append(link);
                             row.insertCell().textContent=item.slug+' / '+item.type;
                             const select=document.createElement('select');select.dataset.source=item.source;select.dataset.type=item.type;
-                            for(const [value,label] of [['keep','Keep existing'],['update','Update existing'],['copy','Create draft copy'],['images','Update images only'],['create','Create new page']].filter(([value])=>item.actions.includes(value))){const opt=document.createElement('option');opt.value=value;opt.textContent=label;select.append(opt);}
+                            for(const [value,label] of [['keep','Keep existing'],['update','Update existing'],['copy','Create draft copy'],['images','Update images only'],['coa','Update COA only'],['images_coa','Update images and COA'],['create','Create new page']].filter(([value])=>item.actions.includes(value))){const opt=document.createElement('option');opt.value=value;opt.textContent=label;select.append(opt);}
                             row.insertCell().append(select);
                         }
                         document.getElementById('hpr-snapshot-summary').textContent=result.total+' content records, '+result.media+' media records, '+result.conflicts.length+' existing conflicts.';

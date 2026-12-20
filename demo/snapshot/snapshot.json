@@ -2329,6 +2329,27 @@
         "_price": [
           "48.00",
           "67.00"
+        ],
+        "_hpr_coa_enabled": [
+          "no"
+        ],
+        "_hpr_coa_records": [
+          [
+            {
+              "sample": "ADAMAX 5mg (draft example)",
+              "laboratory": "Enter laboratory name",
+              "lot": "Enter lot number",
+              "accession": "Enter accession number",
+              "reported": "Enter reported date",
+              "purity": "—",
+              "identity": "—",
+              "net_content": "—",
+              "appearance": "Enter sample appearance",
+              "method": "Enter analytical method",
+              "document": "",
+              "verified": 0
+            }
+          ]
         ]
       },
       "terms": {

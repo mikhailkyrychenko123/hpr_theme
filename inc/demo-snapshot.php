@@ -137,9 +137,11 @@ function hpr_snapshot_store_media($data,$state) {
     foreach ($data['posts'] as $row) {
         $action=$state['plan'][$row['ID']]['action']??'keep';
         if ($action==='keep') continue;
-        if ($action==='images') {
+        if (in_array($action,array('images','images_coa'),true)) {
             foreach (array('_thumbnail_id','_product_image_gallery') as $key) foreach (explode(',',(string)($row['meta'][$key][0]??'')) as $id) if ($id) $selected[(int)$id]=true;
-        } else $documents[]=wp_json_encode(array($row['post_content'],$row['meta']),JSON_UNESCAPED_SLASHES);
+        }
+        if (in_array($action,array('coa','images_coa'),true)) $documents[]=wp_json_encode($row['meta']['_hpr_coa_records']??array(),JSON_UNESCAPED_SLASHES);
+        elseif ($action!=='images') $documents[]=wp_json_encode(array($row['post_content'],$row['meta']),JSON_UNESCAPED_SLASHES);
     }
     if (in_array('theme',$state['settings'],true)) $documents[]=wp_json_encode($data['mods'],JSON_UNESCAPED_SLASHES);
     $document=implode("\n",$documents);
@@ -179,6 +181,7 @@ function hpr_snapshot_analysis($mode='full') {
             $id=get_option('show_on_front')==='page'?(int)get_option('page_on_front'):0;
             $actions=$id?array('keep','update'):array('keep','create');
         } else $actions=$store ? ($eligible ? ($id?array('keep','update','copy'):array('keep','create')) : ($id && in_array($row['post_type'],array('product','product_variation'),true) ? array('keep','images') : array('keep'))) : ($row['post_type']==='page' ? array('keep','update','copy') : array('keep','update'));
+        if ($store && $id && $row['post_type']==='product' && !empty($row['meta']['_hpr_coa_records'][0]) && ($row['meta']['_hpr_coa_enabled'][0]??'')==='yes') $actions=array_merge($actions,array('coa','images_coa'));
         $plan[$source]=array('id'=>$id,'action'=>$store?'keep':($id?'keep':'create'));
         if ($id || ($store && in_array('create',$actions,true))) $conflicts[]=array('source'=>$source,'id'=>$id,'type'=>$row['post_type'],'title'=>$row['post_title'],'slug'=>$row['post_name'],'url'=>$id?get_permalink($id):home_url('/'),'copy'=>$row['post_type']==='page','actions'=>$actions);
     }
@@ -271,7 +274,8 @@ function hpr_snapshot_run_batch() {
         for ($n=0;$n<15 && $state['index']<count($data['posts']);$n++) {
             $row=$data['posts'][$state['index']]; $choice=$state['plan'][$row['ID']];
             if ($choice['action']==='update') hpr_recovery_backup_post($choice['id']);
-            if ($choice['action']==='images') foreach (array('_thumbnail_id','_product_image_gallery') as $key) hpr_recovery_backup_post_meta($choice['id'],$key);
+            if (in_array($choice['action'],array('images','images_coa'),true)) foreach (array('_thumbnail_id','_product_image_gallery') as $key) hpr_recovery_backup_post_meta($choice['id'],$key);
+            if (in_array($choice['action'],array('coa','images_coa'),true)) foreach (array('_hpr_coa_records','_hpr_coa_enabled') as $key) hpr_recovery_backup_post_meta($choice['id'],$key);
             $state['index']++; update_option('hpr_snapshot_state',$state,false);
         }
         if ($state['index']>=count($data['posts'])) {
@@ -323,14 +327,19 @@ function hpr_snapshot_run_batch() {
             $id=$state['map'][$old]; $map=$state['map']; $action=$state['plan'][$old]['action'];
             foreach ($state['plan'] as $source=>$choice) if ($choice['action']==='copy') $map[$source]=$choice['id'];
             if ($action==='keep') { $state['index']++; update_option('hpr_snapshot_state',$state,false); continue; }
-            if ($action==='images') {
+            if (in_array($action,array('images','coa','images_coa'),true)) {
                 if (!$id || get_post_type($id)!==$row['post_type']) throw new RuntimeException('Product image destination changed.');
                 if ($row['post_type']==='product_variation' && (int)get_post_field('post_parent',$id)!==hpr_snapshot_reference($row['post_parent'],$map)) throw new RuntimeException('Variation belongs to a different product.');
-                foreach (array('_thumbnail_id','_product_image_gallery') as $key) {
+                if ($action!=='coa') foreach (array('_thumbnail_id','_product_image_gallery') as $key) {
                     if (empty($row['meta'][$key][0])) continue;
                     $value=$row['meta'][$key][0];
                     $value=$key==='_thumbnail_id'?hpr_snapshot_reference($value,$map):implode(',',array_filter(array_map(function($item) use($map){return hpr_snapshot_reference($item,$map);},explode(',',$value))));
                     if ($value) update_post_meta($id,$key,$value);
+                }
+                if ($action!=='images') {
+                    if ($row['post_type']!=='product' || empty($row['meta']['_hpr_coa_records'][0]) || ($row['meta']['_hpr_coa_enabled'][0]??'')!=='yes') throw new RuntimeException('No verified COA data for this product.');
+                    update_post_meta($id,'_hpr_coa_records',wp_slash(hpr_snapshot_urls($row['meta']['_hpr_coa_records'][0],$data)));
+                    update_post_meta($id,'_hpr_coa_enabled','yes');
                 }
                 wc_delete_product_transients($id);
                 $state['index']++; update_option('hpr_snapshot_state',$state,false); continue;
