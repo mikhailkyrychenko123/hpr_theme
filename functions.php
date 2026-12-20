@@ -32,6 +32,7 @@ require_once get_theme_file_path( 'inc/account.php' );
 require_once get_theme_file_path( 'inc/auth.php' );
 require_once get_theme_file_path( 'inc/checkout.php' );
 require_once get_theme_file_path( 'inc/email.php' );
+require_once get_theme_file_path( 'inc/product-coa.php' );
 
 // Keep WooCommerce's standard account and mini-cart blocks in the theme header only.
 add_filter( 'hooked_block_types', function ( $types, $position, $anchor ) {
@@ -218,6 +219,7 @@ add_action( 'customize_register', function ( $customize ) {
         $setting = 'hpr_product_tab_' . $slug;
         $customize->add_setting( $setting, array( 'default' => $tab[1], 'sanitize_callback' => 'wp_validate_boolean', 'transport' => 'refresh' ) );
         $customize->add_control( $setting, array( 'section' => 'hpr_product_page', 'label' => 'Show ' . $tab[0] . ' tab', 'type' => 'checkbox' ) );
+        if ( 'coa' === $slug ) continue;
         $title_setting = 'hpr_product_tab_title_' . $slug;
         $customize->add_setting( $title_setting, array( 'default' => $tab[0], 'sanitize_callback' => 'sanitize_text_field', 'transport' => 'refresh' ) );
         $customize->add_control( $title_setting, array( 'section' => 'hpr_product_page', 'label' => $tab[0] . ' tab title', 'type' => 'text' ) );
@@ -231,15 +233,6 @@ add_action( 'customize_register', function ( $customize ) {
         'section' => 'hpr_product_page', 'label' => 'Shared FDA Disclaimer content',
         'description' => 'Format the shared disclaimer and add images if needed. A product can use this shared content or override it in its own Product tabs panel.',
     ) ) );
-    $customize->add_setting( 'hpr_product_coa_content', array(
-        'default' => '<h2>Certificate of Analysis</h2><p>Review available batch documentation or contact support for a copy.</p>',
-        'sanitize_callback' => 'wp_kses_post', 'transport' => 'refresh',
-    ) );
-    $customize->add_control( new HPR_Product_Rich_Text_Customize_Control( $customize, 'hpr_product_coa_content', array(
-        'section' => 'hpr_product_page', 'label' => 'Shared COA tab content',
-        'description' => 'Shown when a product has no product-specific COA content. Add batch-specific details in that product’s Product tabs panel.',
-    ) ) );
-
     $customize->add_setting( 'hpr_product_read_more_enabled', array( 'default' => true, 'sanitize_callback' => 'wp_validate_boolean', 'transport' => 'refresh' ) );
     $customize->add_control( 'hpr_product_read_more_enabled', array( 'section' => 'hpr_product_page', 'label' => 'Show Read more for long descriptions', 'type' => 'checkbox' ) );
     $customize->add_setting( 'hpr_product_read_more_chars', array( 'default' => 1200, 'sanitize_callback' => 'absint', 'transport' => 'refresh' ) );
@@ -410,70 +403,6 @@ add_action( 'pre_get_posts', function ( $query ) {
         $query->set( 'meta_query', $meta );
     }
 }, 20 );
-add_action( 'woocommerce_product_options_general_product_data', function () {
-    if ( function_exists( 'woocommerce_wp_select' ) ) woocommerce_wp_select( array(
-        'id'=>'_hpr_catalog_badge', 'label'=>'Shop badge', 'desc_tip'=>true,
-        'description'=>'Optional label shown on the product image in the shop catalog.',
-        'options'=>array( ''=>'No badge', 'out-of-stock'=>'Out of stock', 'sale'=>'Sale', 'backorder'=>'Backorder' ),
-    ) );
-} );
-add_action( 'woocommerce_admin_process_product_object', function ( $product ) {
-    if ( isset( $_POST['_hpr_catalog_badge'] ) ) {
-        $badge = sanitize_key( wp_unslash( $_POST['_hpr_catalog_badge'] ) );
-        $product->update_meta_data( '_hpr_catalog_badge', in_array( $badge, array( '', 'out-of-stock', 'sale', 'backorder' ), true ) ? $badge : '' );
-    }
-} );
-if ( ! function_exists( 'hpr_product_or_variation_on_backorder' ) ) {
-    function hpr_product_or_variation_on_backorder( $product ) {
-        if ( ! $product || ! is_a( $product, 'WC_Product' ) ) return false;
-        if ( $product->is_type( 'variable' ) ) {
-            foreach ( $product->get_children() as $variation_id ) {
-                $variation = wc_get_product( $variation_id );
-                if ( $variation && $variation->is_on_backorder( 1 ) ) return true;
-            }
-            return false;
-        }
-        return $product->is_on_backorder( 1 );
-    }
-}
-add_filter( 'render_block_woocommerce/product-image', function ( $html, $block ) {
-    if ( ! function_exists( 'wc_get_product' ) || ! is_shop() && ! is_product_taxonomy() ) return $html;
-    $product = wc_get_product( get_the_ID() );
-    if ( ! $product ) return $html;
-    $badge = (string) $product->get_meta( '_hpr_catalog_badge' );
-    if ( hpr_product_or_variation_on_backorder( $product ) ) $badge = 'backorder';
-    if ( '' === $badge ) {
-        $slug = $product->get_slug();
-        if ( 'adamax' === $slug ) $badge = 'out-of-stock';
-        elseif ( 'ahk-cu' === $slug ) $badge = 'sale';
-    }
-    // Use the native WooCommerce sale badge when the price is discounted.
-    if ( 'sale' === $badge && $product->is_on_sale() ) return $html;
-    $labels = array( 'out-of-stock'=>'Out of stock', 'sale'=>'Sale', 'backorder'=>'Backorder' );
-    if ( ! isset( $labels[$badge] ) ) return $html;
-    $markup = '<span class="hpr-product-badge hpr-product-badge--' . esc_attr( $badge ) . '">' . esc_html( $labels[$badge] ) . '</span>';
-    $pos = strrpos( $html, '</' );
-    return false === $pos ? $html . $markup : substr( $html, 0, $pos ) . $markup . substr( $html, $pos );
-}, 20, 2 );
-add_filter( 'render_block_woocommerce/product-button', function ( $html, $block ) {
-    if ( ! function_exists( 'wc_get_product' ) || ( ! is_shop() && ! is_product_taxonomy() ) ) return $html;
-    $product = wc_get_product( get_the_ID() );
-    if ( ! $product || $product->is_in_stock() ) return $html;
-
-    return '<div class="wp-block-woocommerce-product-button hpr-outofstock-cta"><p class="hpr-outofstock-waitlist"><a href="' . esc_url( $product->get_permalink() ) . '">Join the waitlist</a> to be notified when this product becomes available.</p></div>';
-}, 20, 2 );
-add_action( 'woocommerce_product_options_general_product_data', function () {
-    if ( function_exists( 'woocommerce_wp_text_input' ) ) {
-        woocommerce_wp_text_input( array( 'id'=>'_hpr_coa_url', 'label'=>'Batch COA URL',
-            'type'=>'url', 'description'=>'Link to the available certificate for this product.', 'desc_tip'=>true ) );
-    }
-} );
-add_action( 'woocommerce_admin_process_product_object', function ( $product ) {
-    if ( isset( $_POST['_hpr_coa_url'] ) && is_scalar( $_POST['_hpr_coa_url'] ) ) {
-        $product->update_meta_data( '_hpr_coa_url', esc_url_raw( wp_unslash( $_POST['_hpr_coa_url'] ) ) );
-    }
-} );
-
 add_filter( 'woocommerce_product_data_tabs', function ( $tabs ) {
     $tabs['hpr_product_tabs'] = array(
         'label'    => 'Product tabs',
@@ -488,7 +417,6 @@ add_action( 'woocommerce_product_data_panels', function () {
     $mode    = get_post_meta( $post->ID, '_hpr_fda_disclaimer_mode', true ) ?: 'shared';
     $title   = get_post_meta( $post->ID, '_hpr_fda_disclaimer_title', true );
     $content = get_post_meta( $post->ID, '_hpr_fda_disclaimer_content', true );
-    $coa_content = get_post_meta( $post->ID, '_hpr_coa_content', true );
     $rows    = get_post_meta( $post->ID, '_hpr_product_custom_tabs', true );
     $rows    = is_array( $rows ) ? array_values( $rows ) : array();
     wp_nonce_field( 'hpr_save_product_tabs', 'hpr_product_tabs_nonce' );
@@ -506,10 +434,6 @@ add_action( 'woocommerce_product_data_panels', function () {
             </p>
             <p class="form-field hpr-fda-custom-field"><label for="_hpr_fda_disclaimer_title">Product-specific tab title</label><input type="text" id="_hpr_fda_disclaimer_title" name="_hpr_fda_disclaimer_title" value="<?php echo esc_attr( $title ); ?>" class="short"><span class="description">Used only when the custom option is selected above.</span></p>
             <div class="form-field hpr-fda-custom-field"><label for="_hpr_fda_disclaimer_content">Product-specific disclaimer content</label><?php wp_editor( $content, '_hpr_fda_disclaimer_content', array( 'textarea_name' => '_hpr_fda_disclaimer_content', 'textarea_rows' => 7, 'media_buttons' => true, 'teeny' => false, 'quicktags' => true ) ); ?><span class="description">Leave empty to use the shared copy.</span></div>
-        </div>
-        <div class="options_group hpr-product-coa-content">
-            <p class="form-field"><strong>COA tab content for this product</strong><br>Paste or format this product’s certificate details here. The Batch COA URL is in Product data → General. If the content below is empty, the COA tab shows a standard message and the link.</p>
-            <div class="form-field"><?php wp_editor( $coa_content, '_hpr_coa_content', array( 'textarea_name' => '_hpr_coa_content', 'textarea_rows' => 8, 'media_buttons' => true, 'teeny' => false, 'quicktags' => true ) ); ?></div>
         </div>
         <div class="options_group hpr-product-custom-tabs">
             <p class="form-field"><strong>Tabs only for this product</strong><br>Add product-specific information without changing shared tabs on other products.</p>
@@ -542,7 +466,6 @@ add_action( 'woocommerce_admin_process_product_object', function ( $product ) {
     $product->update_meta_data( '_hpr_fda_disclaimer_mode', $mode );
     $product->update_meta_data( '_hpr_fda_disclaimer_title', isset( $_POST['_hpr_fda_disclaimer_title'] ) ? sanitize_text_field( wp_unslash( $_POST['_hpr_fda_disclaimer_title'] ) ) : '' );
     $product->update_meta_data( '_hpr_fda_disclaimer_content', isset( $_POST['_hpr_fda_disclaimer_content'] ) ? wp_kses_post( wp_unslash( $_POST['_hpr_fda_disclaimer_content'] ) ) : '' );
-    $product->update_meta_data( '_hpr_coa_content', isset( $_POST['_hpr_coa_content'] ) ? wp_kses_post( wp_unslash( $_POST['_hpr_coa_content'] ) ) : '' );
 
     $submitted = isset( $_POST['hpr_product_custom_tabs'] ) && is_array( $_POST['hpr_product_custom_tabs'] ) ? wp_unslash( $_POST['hpr_product_custom_tabs'] ) : array();
     $clean     = array();
@@ -608,18 +531,6 @@ add_filter( 'woocommerce_product_tabs', function ( $tabs ) {
     }
     if ( isset( $tabs['description'] ) ) $tabs['description']['callback'] = 'hpr_render_product_description_tab';
 
-    if ( get_theme_mod( 'hpr_product_tab_coa', true ) ) $tabs['hpr_coa'] = array(
-        'title' => ( trim( (string) get_theme_mod( 'hpr_product_tab_title_coa', 'COA' ) ) ?: 'COA' ), 'priority' => 15, 'callback' => function () {
-            $url = get_post_meta( get_the_ID(), '_hpr_coa_url', true );
-            $product_content = get_post_meta( get_the_ID(), '_hpr_coa_content', true );
-            $shared_content = get_theme_mod( 'hpr_product_coa_content', '<h2>Certificate of Analysis</h2><p>Review available batch documentation or contact support for a copy.</p>' );
-            $content = $product_content ?: $shared_content;
-            if ( $content ) echo apply_filters( 'the_content', $content );
-            else echo '<h2>Certificate of Analysis</h2><p>Review available batch documentation or contact support for a copy.</p>';
-            if ( $url ) echo '<p><a href="' . esc_url( $url ) . '">View certificate →</a></p>';
-            elseif ( ! $product_content ) echo '<p><a href="' . esc_url( hpr_url( '@coa' ) ) . '">COA information →</a></p>';
-        },
-    );
     $shared_fda_content = get_theme_mod( 'hpr_product_fda_disclaimer_content', 'This product is intended solely for laboratory research purposes by qualified professionals. It is <strong>not</strong> intended for human consumption, medical use, therapeutic use, diagnostic use, or veterinary use. This product has <strong>not</strong> been evaluated or approved by the U.S. Food and Drug Administration (FDA) for any use. Hot Peppers® makes no claims regarding the safety, effectiveness, or suitability of this product for any application outside of legitimate laboratory research. By purchasing this product, the purchaser acknowledges responsibility for complying with all applicable federal, state, and local laws governing the handling and use of research materials.' );
     $fda_tab_title = trim( (string) get_theme_mod( 'hpr_product_tab_title_fda_disclaimer', 'FDA Disclaimer' ) ) ?: 'FDA Disclaimer';
     $fda_mode = get_post_meta( get_queried_object_id(), '_hpr_fda_disclaimer_mode', true ) ?: 'shared';
