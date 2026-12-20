@@ -20,6 +20,14 @@ function hpr_snapshot_reference($id, $map) {
 }
 
 function hpr_snapshot_block_ids($value, $map, $key = '') {
+    // HPR Featured Compounds stores product IDs as a comma-separated string.
+    if ($key === 'productIds' && is_string($value)) {
+        $ids = array_map('trim', explode(',', $value));
+        $mapped = array_filter(array_map(function($id) use ($map) {
+            return hpr_snapshot_reference($id, $map);
+        }, $ids));
+        return implode(',', $mapped);
+    }
     if (is_array($value)) {
         foreach ($value as $name=>$item) $value[$name] = hpr_snapshot_block_ids($item, $map, is_string($name) ? $name : $key);
         return $value;
