@@ -8,7 +8,7 @@ WordPress stores the following separately from the theme:
 - Restore `additional.css` via Appearance → Customize → Additional CSS.
 - Manage homepage and product carousels under Customize → HPR Homepage Reviews. Set product selection under HPR Product Display.
 
-HPR Reviews → Add Homepage Review accepts a display name, review text, rating, optional photo and product. Published general reviews appear on the homepage. Product reviews also appear after that product's details. Carousel Preview contains seven fictional examples. Enable Show demo reviews to all visitors to display them on the homepage while there are no complete reviews. Site login restrictions still apply.
+HPR Reviews → Add Homepage Review accepts a display name, review text, rating, optional photo and product. Published general reviews appear on the homepage. Linked reviews appear in the Reviews tab when WooCommerce reviews and HPR product display are enabled. Products without a native reviews tab get a read-only tab if cards exist. Demo records are editable HPR testimonials stored in the database with _hpr_demo set to 1. They are not included in the code export. Enable Show demo reviews to all visitors to display samples when no complete real HPR entries match the current selection. Native WooCommerce ratings and counts exclude HPR cards. Site login restrictions still apply.
 
 Use `[hpr_reviews]`, `[hpr_reviews limit="6"]`, `[hpr_reviews product="current"]` or `[hpr_reviews product="334"]`. Automatic placement switches are independent of explicit shortcodes.
 
