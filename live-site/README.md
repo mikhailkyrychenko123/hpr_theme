@@ -13,3 +13,7 @@ HPR Reviews → Add Homepage Review accepts a display name, review text, rating,
 Use `[hpr_reviews]`, `[hpr_reviews limit="6"]`, `[hpr_reviews product="current"]` or `[hpr_reviews product="334"]`. Automatic placement switches are independent of explicit shortcodes.
 
 This snapshot covers theme code, HPR snippets and additional CSS. Site content, customer data, orders, media library, saved Customizer values and plugin settings live in the WordPress database or uploads and require a separate backup.
+
+## Homepage placement
+
+Insert HPR Reviews (<!-- wp:hpr/reviews /-->) immediately after HPR featured compounds in Home. WordPress stores the placement in page content. Removing the block removes this slider. The active snippet registers the dynamic block. Customize → HPR Homepage Reviews controls homepage visibility, section title, optional header note and rating summary. Demo cards do not contribute to the summary. The average and count cover only the real HPR cards selected for the slider. Block settings can narrow the selection and override the title, note and autoplay.
