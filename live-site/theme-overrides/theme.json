@@ -1,0 +1,104 @@
+{
+	"$schema": "https://schemas.wp.org/wp/7.2/theme.json",
+	"settings": {
+		"appearanceTools": true,
+		"color": {
+			"palette": [
+				{
+					"color": "#c90020",
+					"name": "HPR Red",
+					"slug": "hpr-red"
+				},
+				{
+					"color": "#111212",
+					"name": "Ink",
+					"slug": "ink"
+				},
+				{
+					"color": "#fafafa",
+					"name": "Paper",
+					"slug": "paper"
+				},
+				{
+					"color": "#e8e8e8",
+					"name": "Soft gray",
+					"slug": "soft"
+				},
+				{
+					"color": "#ffffff",
+					"name": "White",
+					"slug": "white"
+				}
+			]
+		},
+		"layout": {
+			"contentSize": "780px",
+			"wideSize": "1180px"
+		},
+		"typography": {
+			"fontFamilies": [
+				{
+					"fontFace": [
+						{
+							"fontFamily": "Montserrat",
+							"fontStyle": "normal",
+							"fontWeight": "400 900",
+							"src": [
+								"file:./assets/fonts/montserrat-latin.woff2"
+							]
+						}
+					],
+					"fontFamily": "Montserrat, Arial, sans-serif",
+					"name": "Montserrat",
+					"slug": "montserrat"
+				}
+			]
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "#fafafa",
+			"text": "#111212"
+		},
+		"elements": {
+			"button": {
+				"border": {
+					"radius": "999px"
+				},
+				"color": {
+					"background": "#c90020",
+					"text": "#ffffff"
+				}
+			},
+			"heading": {
+				"typography": {
+					"fontWeight": "800",
+					"letterSpacing": "-0.045em",
+					"lineHeight": "1.08"
+				}
+			},
+			"link": {
+				"color": {
+					"text": "#a8001b"
+				}
+			}
+		},
+		"typography": {
+			"fontFamily": "var(--wp--preset--font-family--montserrat)",
+			"lineHeight": "1.5"
+		}
+	},
+	"templateParts": [
+		{
+			"area": "header",
+			"name": "header",
+			"title": "HPR Header"
+		},
+		{
+			"area": "footer",
+			"name": "footer",
+			"title": "HPR Footer"
+		}
+	],
+	"version": 3
+}

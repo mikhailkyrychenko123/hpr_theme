@@ -1,0 +1,141 @@
+/* HPR: live Ultimate Member login presentation */
+body.hpr-auth-login .hpr-auth-page::before {
+  content: ""; display: block; width: 100vw;
+  height: clamp(22px, 3vw, 52px); margin: 0 calc(50% - 50vw) 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 56' preserveAspectRatio='none'%3E%3Cpath d='M-5 43 C290 -36 710 110 1205 9' stroke='%23c90020' fill='none' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+body.hpr-auth-login .hpr-auth-page { background-position: center 42px; }
+body.hpr-auth-login .hpr-auth-card .um-login { width: 100%; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+body.hpr-auth-login .um-login .um-form { margin: 0 !important; padding: 0 !important; }
+body.hpr-auth-login .um-login [data-key="um_block_593_5"] { display: none !important; }
+body.hpr-auth-login .um-login .um-col-1:has(> [data-key="um_block_593_5"]) { display: none !important; }
+body.hpr-auth-login .um-login [data-key="um_block_593_4"] { color: #667080; font-size: 16px; line-height: 1.7; padding: 0 !important; margin: 0 0 16px !important; }
+body.hpr-auth-login .um-login .um-col-1 { padding: 0 !important; }
+body.hpr-auth-login .um-login .um-row { margin: 0 !important; }
+body.hpr-auth-login .um-login .um-field { padding-top: 0; margin: 0 0 18px !important; }
+body.hpr-auth-login .um-login .um-field-label label { font-size: 15px; font-weight: 400; color: #344052; }
+body.hpr-auth-login .um-login .um-req { color: #c90020; }
+body.hpr-auth-login .um-login input[type="text"], body.hpr-auth-login .um-login input[type="password"] { min-height: 48px; font-size: 16px; }
+body.hpr-auth-login .um-login .um-col-alt { margin: 0 !important; padding: 0 !important; }
+body.hpr-auth-login .um-login .um-field-c { margin: 0 0 40px !important; }
+body.hpr-auth-login .um-login .um-field-checkbox-option { color: #344052; font-size: 15px; }
+body.hpr-auth-login .um-login .um-half { width: calc((100% - 14px) / 2) !important; }
+body.hpr-auth-login .um-login .um-button { width: 100%; min-height: 50px !important; font-size: 15px !important; font-weight: 750 !important; margin: 0 !important; }
+body.hpr-auth-login .um-login a.um-button.um-alt { background: #fff !important; color: #c90020 !important; border-color: #c90020 !important; }
+body.hpr-auth-login .um-login a.um-button.um-alt:hover { background: #fff0f2 !important; color: #a9001b !important; }
+body.hpr-auth-login .um-login .um-col-alt-b { margin: 34px 0 16px !important; }
+body.hpr-auth-login .um-login a.um-link-alt { font-size: 15px !important; color: #718096 !important; text-decoration: underline !important; }
+@media (max-width: 600px) {
+  body.hpr-auth-login .hpr-auth-page { background-position: center 26px; padding-left: 16px; padding-right: 16px; }
+  body.hpr-auth-login .hpr-auth-card { padding: 20px; }
+  body.hpr-auth-login .um-login .um-field-c { margin-bottom: 24px !important; }
+  body.hpr-auth-login .um-login .um-col-alt-b { margin-top: 24px !important; }
+}
+
+/* HPR: widen the live account workspace to match the demo */
+body.woocommerce-account .hpr-account-main .wp-block-post-content > .woocommerce {
+  width: 100%; max-width: 1000px !important; margin-left: auto; margin-right: auto;
+}
+
+/* HPR: live Ultimate Member registration presentation */
+body.hpr-auth-register .hpr-auth-page::before {
+  content: ""; display: block; width: 100vw;
+  height: clamp(22px, 3vw, 52px); margin: 0 calc(50% - 50vw) 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 56' preserveAspectRatio='none'%3E%3Cpath d='M-5 43 C290 -36 710 110 1205 9' stroke='%23c90020' fill='none' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+body.hpr-auth-register .hpr-auth-page { background-position: center 42px; }
+body.hpr-auth-register .hpr-auth-card .um-register { width: 100%; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+body.hpr-auth-register .um-register .um-form { margin: 0 !important; padding: 0 !important; }
+body.hpr-auth-register .um-register [data-key="um_block_592_12"],
+body.hpr-auth-register .um-register .um-col-1:has(> [data-key="um_block_592_12"]) { display: none !important; }
+body.hpr-auth-register .um-register [data-key="um_block_592_11"] { color: #667080; font-size: 16px; line-height: 1.7; padding: 0 !important; margin: 0 0 20px !important; }
+body.hpr-auth-register .um-register .um-col-1 { padding: 0 !important; }
+body.hpr-auth-register .um-register .um-row { margin: 0 !important; }
+body.hpr-auth-register .um-register .um-col-1:has(> .um-field-user_login) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; align-items: start; }
+body.hpr-auth-register .um-register .um-col-1:has(> .um-field-user_login) > .um-field { min-width: 0; grid-column: 1 / -1; margin: 0 !important; padding: 0 !important; }
+body.hpr-auth-register .um-register .um-col-1:has(> .um-field-user_login) > :is(.um-field-user_login,.um-field-first_name,.um-field-last_name,.um-field-user_email,.um-field-type_password) { grid-column: auto; }
+body.hpr-auth-register .um-register .um-field-label label { font-size: 15px; font-weight: 400; line-height: 1.5; color: #344052; }
+body.hpr-auth-register .um-register .um-req { color: #c90020; }
+body.hpr-auth-register .um-register :is(input[type="text"],input[type="password"],input[type="email"],select,.select2-selection) { min-height: 48px; width: 100%; font-size: 16px; }
+body.hpr-auth-register .um-register .select2-container { width: 100% !important; max-width: 100%; }
+body.hpr-auth-register .um-register .select2-selection--single { display: flex; align-items: center; padding: 0 12px !important; }
+body.hpr-auth-register .um-register .select2-selection__rendered { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; padding-right: 22px !important; }
+body.hpr-auth-register .um-register .select2-selection__arrow { height: 46px !important; }
+body.hpr-auth-register .um-register .um-field-type_checkbox { padding: 12px 14px !important; border: 1px solid #e3dfdf; border-radius: 8px; background: #fafafa; }
+body.hpr-auth-register .um-register .um-field-type_checkbox .um-field-label { margin-bottom: 6px; }
+body.hpr-auth-register .um-register .um-field-type_checkbox label.um-field-checkbox { width: 100% !important; margin: 0 !important; }
+body.hpr-auth-register .um-register .um-field-checkbox-option { font-size: 15px; line-height: 1.5; color: #344052; }
+body.hpr-auth-register .um-register .um-field-checkbox-state { color: #c90020; }
+body.hpr-auth-register .um-register .um-col-alt { margin: 28px 0 0 !important; padding: 0 !important; }
+body.hpr-auth-register .um-register .um-center { width: 100%; max-width: 360px; margin: 0 auto !important; }
+body.hpr-auth-register .um-register .um-button { width: 100%; min-height: 50px !important; font-size: 15px !important; font-weight: 750 !important; margin: 0 !important; }
+@media (max-width: 600px) {
+  body.hpr-auth-register .hpr-auth-page { background-position: center 26px; padding-left: 16px; padding-right: 16px; }
+  body.hpr-auth-register .hpr-auth-card { padding: 20px; }
+  body.hpr-auth-register .um-register .um-col-1:has(> .um-field-user_login) { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  body.hpr-auth-register .um-register .um-col-1:has(> .um-field-user_login) > .um-field { grid-column: 1 / -1; }
+  body.hpr-auth-register .um-register .um-center { max-width: none; }
+}
+
+/* Keep registration confirmations padded within the field grid. */
+body.hpr-auth-register .um-register .um-col-1:has(> .um-field-user_login) > .um-field-type_checkbox { padding: 12px 14px !important; }
+body.hpr-auth-register .um-register .um-field-type_checkbox label.um-field-checkbox { min-height: 28px; }
+body.hpr-auth-register .um-register .um-center input.um-button { max-width: none !important; }
+
+
+
+/*acc*/
+.woocommerce-account .hpr-account-profile-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 260px;
+  padding: 11px 13px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background: #f0f0f0;
+  color: var(--hpr-ink) !important;
+  text-decoration: none;
+  width: 400px;
+}
+
+.woo-custom-stock-status.in_stock_color {
+  color: #2a8df0 !important;
+	font-weight: 600;
+}
+.woo-custom-stock-status.out_of_stock_color {
+  color: #c90020 !important;
+	font-weight: 600;
+}
+.woo-custom-stock-status.available_on_backorder_color {
+  color: #56d827 !important;
+	font-weight: 600;
+}
+
+.wc_bis_loop_signup_prompt_container {
+  font-size: 13px;
+  line-height: 15px;
+}
+.woo-custom-stock-status {
+  margin-top: 3px;
+  margin-bottom: 0px;
+}
+
+.wp-block-button.wc-block-components-product-button .wc-block-components-product-button__button {
+  border: 1px solid var(--hpr-red);
+}
+
+#wcal_gdpr_message_block p {
+  margin: 0px;
+}
+#wc_bis_product_form {
+  margin: 0 0 20px;
+}
+#wc_bis_product_form .wc_bis_form_title {
+  margin: 0 0 5px;
+}
+
+.hpr-auth-shell > h1 {
+  margin: 0 0 110px !important;
+}
+/*acc*/
